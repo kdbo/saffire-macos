@@ -1,5 +1,5 @@
 {
-  "driver_commit": "6470226d2aaea7ae429ab5397a813234c9e4551a",
+  "driver_commit": "7afc3ec98110cb823ffeed9fdc2750abefbfa297",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -2282,12 +2282,17 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.cpp": {
-      "blob": "09f96f30c3b855fb4af3953adb5e55eb917dd7a5",
+      "blob": "3c1beddb953ee7583b64b573b00b468bb8e282b8",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.hpp": {
-      "blob": "b75b8d2d64ecc1248034afa4e339b122efa25e1a",
+      "blob": "ba19701413236f77d9a5419eab90638bfc38bdfd",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/Protocols/DICE/TCAT/SaffireIdleEnable.hpp": {
+      "blob": "02f38db6e17b015ec8104ec74bf27e8252035290",
       "mode": "100644",
       "type": "blob"
     },
@@ -6687,7 +6692,7 @@
       "type": "blob"
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
-      "blob": "864ed8a913969f6447fde9d15e665ab867696a2c",
+      "blob": "77c37bb8f27f885d91f12a197e39440177a9e971",
       "mode": "100644",
       "type": "blob"
     },
@@ -6707,7 +6712,7 @@
       "type": "blob"
     },
     "tests/devices/DiceFamilyAdapterTests.cpp": {
-      "blob": "42924f5eda0b5e3b09bec109fd7872636fcc549f",
+      "blob": "921247505de2862010a7875426ed9c08f6db1bcc",
       "mode": "100644",
       "type": "blob"
     },
@@ -6852,7 +6857,7 @@
       "type": "blob"
     },
     "tests/devices/SPro24DspClockChangeTests.cpp": {
-      "blob": "082c2d67376fbfd31ef0cec4cc4a71a48509bfea",
+      "blob": "a0f315169a61afef0f1b20aca5a41ac0e634ed4a",
       "mode": "100644",
       "type": "blob"
     },
@@ -6867,7 +6872,7 @@
       "type": "blob"
     },
     "tests/devices/SessionTestSupport.hpp": {
-      "blob": "1244e22676ca3cb74d561c7696e83e3a003b351d",
+      "blob": "311ce288d690dccf7f49471b720742ca733eff6f",
       "mode": "100644",
       "type": "blob"
     },
@@ -8442,7 +8447,7 @@
       "type": "blob"
     },
     "tests/mocks/FakeTimerScheduler.hpp": {
-      "blob": "aefa4ca895cc24690c9c6bd99241916e8bfccddd",
+      "blob": "0fdf3c63ace17e7bae536b45865e498042c401ef",
       "mode": "100644",
       "type": "blob"
     },
@@ -8897,7 +8902,7 @@
       "type": "blob"
     },
     "tests/support/RecordingFireWireBus.hpp": {
-      "blob": "72eed913c0d4c8165b079185046315afc88c0546",
+      "blob": "13d5cb793fe6c2423e4323772dc42c16ce8541e4",
       "mode": "100644",
       "type": "blob"
     },
@@ -8927,7 +8932,7 @@
       "type": "blob"
     },
     "tests/support/SimulatedDiceDevice.hpp": {
-      "blob": "3f33ec47a4a2ea47013216ce954081ac025e9bc1",
+      "blob": "1e9daee5743bcfed358dea7a6be1047e9efba2cd",
       "mode": "100644",
       "type": "blob"
     },
@@ -10109,6 +10114,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "612828a78c9d515a3cc814fe8e9f70f4cf224591",
+  "tree": "4b2b409ee0b880b6a02a55a0b53be7e087985b00",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

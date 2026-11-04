@@ -19,6 +19,8 @@
 
 ## Development
 
+- [x] Restore Saffire idle FW LED enable in the ASFW 0.6 lifecycle, with verified handoff before audio/clock work and cancellation on reset/teardown.
+
 - [x] Preserve HAL/client/transport timing correlation with the ASFW 0.6 engine.
 - [x] Adapt timing-log capacity checks to the new diagnostic formats.
 
@@ -27,3 +29,5 @@
 - [ ] Add upstream change reporting against the pinned driver revision.
 
 - [ ] Validate model-specific Saffire clock sources on hardware, including Liquid 56 ADAT 2/Word Clock, optical input modes, missing-signal recovery and rate/start retention.
+
+- [ ] Validate idle FW LED on hardware after cold attach, audio/clock handoffs, reconnect and sleep/wake for each Saffire model.
