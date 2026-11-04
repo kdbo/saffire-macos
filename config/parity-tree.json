@@ -1,5 +1,5 @@
 {
-  "driver_commit": "3c319913f084bfc9e6ba07ac616e0a3756704d17",
+  "driver_commit": "ac6b68488374897e1801a383af3ca7b173c81f85",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1377,12 +1377,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriver.iig": {
-      "blob": "132aec801cb7697d24ba99b00c5406ef1229a8cc",
+      "blob": "5524f4662746695f8ca7e3ab6df9eb426591f0a2",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverControls.cpp": {
-      "blob": "f4bded1716528f773c9c373363701f394050e465",
+      "blob": "e2c96fa7bddc558891ddfce9c62de8d6ed506fe8",
       "mode": "100644",
       "type": "blob"
     },
@@ -1392,7 +1392,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverGraph.cpp": {
-      "blob": "e91407596ad3882087138dc360a6ba27a2893394",
+      "blob": "cffff31ee52e4400ebf1c068e17768993d00e69c",
       "mode": "100644",
       "type": "blob"
     },
@@ -1417,12 +1417,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverPrivate.hpp": {
-      "blob": "a49837e5e4d53833587a7fb55e95cae7f6aa8dc9",
+      "blob": "a232ebc1cdd29ae4cdf897c10610a4d320c98c8b",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverTeardown.cpp": {
-      "blob": "349e1945de2bced30532bb6d5b63bb458f5b23b1",
+      "blob": "7935a38bdcc850f342c396f3dd36555b25fb59ad",
       "mode": "100644",
       "type": "blob"
     },
@@ -1437,12 +1437,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.cpp": {
-      "blob": "378730072eb9caddeb62ac24a64ba08fdf05f3fc",
+      "blob": "0716288ee4a8c30039df232809ec60676f930f40",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.iig": {
-      "blob": "745bf9c6e5ef7bf9dd874711c8f3c053f6188654",
+      "blob": "62dc80aebbe4358eb0676b8028c729979a372f4c",
       "mode": "100644",
       "type": "blob"
     },
@@ -1583,6 +1583,16 @@
     },
     "ASFWDriver/Audio/DriverKit/Config/TimingLadder.hpp": {
       "blob": "d934f07d6ee81c21edbe682279c69be6c4b810a4",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/DriverKit/Controls/ASFWClockSourceControl.cpp": {
+      "blob": "092de18acdfb28b69e244d156316ac4245063b37",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/DriverKit/Controls/ASFWClockSourceControl.iig": {
+      "blob": "abf8039f185a7f44c925a08b52c705cdf1d50681",
       "mode": "100644",
       "type": "blob"
     },
@@ -2177,7 +2187,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Core/DICETypes.hpp": {
-      "blob": "3654c3cf6ccebc39ebe73b3f69fd09b16eebb5b8",
+      "blob": "a156ac17aae22405e0e3899445832f2ac3932d1c",
       "mode": "100644",
       "type": "blob"
     },
@@ -2197,7 +2207,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Core/DiceFamilyDriver.cpp": {
-      "blob": "4a74c6f928803768aa32a5817c942b285db96a2e",
+      "blob": "e6a61b6043158f59bfaf6bd4d5ca7302a1903597",
       "mode": "100644",
       "type": "blob"
     },
@@ -2267,12 +2277,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.cpp": {
-      "blob": "f79a1e0a47c69dd848539589fd3fa1e02e601b92",
+      "blob": "c47a57519a2938e66cb540bbc1aaea7e23e196a8",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.hpp": {
-      "blob": "070a18a6859d32ced8ce83485b8ef3c94d1d93a9",
+      "blob": "2b55563f48677d2aa7908c8f062f16c523e09616",
       "mode": "100644",
       "type": "blob"
     },
@@ -2287,7 +2297,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Duplex/AudioClockConfig.hpp": {
-      "blob": "19be14311954e8a79db77f9ea3631adc16aa5c29",
+      "blob": "29478c3bf3c1bcf197acbf398b605588c2fcd26f",
       "mode": "100644",
       "type": "blob"
     },
@@ -2307,7 +2317,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/FamilyProtocolConstruction.cpp": {
-      "blob": "f61a443341656c96ea1112279381c729e73e3daf",
+      "blob": "06ca068c9bb3f0a5563b6cc455d2969243c6835b",
       "mode": "100644",
       "type": "blob"
     },
@@ -2357,7 +2367,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/IDeviceProtocol.hpp": {
-      "blob": "936fb9a9428d554ce570b9082cf863db4645aafe",
+      "blob": "d824d0f27d8474378bdcdc500a4b2af8d3946478",
       "mode": "100644",
       "type": "blob"
     },
@@ -2657,7 +2667,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Session/SessionScheduler.cpp": {
-      "blob": "e3a3ca7faca861f3ab68e5e9c4ba434d9eef6df8",
+      "blob": "b97093a7612d6d3968c23d16216f1da1686eeb2e",
       "mode": "100644",
       "type": "blob"
     },
@@ -5967,7 +5977,7 @@
       "type": "blob"
     },
     "tests/audio/AudioDriverTeardownTests.cpp": {
-      "blob": "fcf1cb3435cb0eff3ab5327ce3876952a5a9683a",
+      "blob": "21ea41727ab146dfc65d0f3bdf9ba12e71a08cb1",
       "mode": "100644",
       "type": "blob"
     },
@@ -6672,7 +6682,7 @@
       "type": "blob"
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
-      "blob": "8f7ce6959dcd1174cd5d1478f329b950b63f6116",
+      "blob": "f24f5bf44b0ff75d2723af89897a032e9399ebe2",
       "mode": "100644",
       "type": "blob"
     },
@@ -8487,12 +8497,12 @@
       "type": "blob"
     },
     "tests/mocks/net.asfw.driver/ASFWAudioDriver.h": {
-      "blob": "6c3956649f569381b8798a5e2f31a0c40155af1f",
+      "blob": "3e4e3a3041d81c0bdc9064a6524f99b9196e1845",
       "mode": "100644",
       "type": "blob"
     },
     "tests/mocks/net.asfw.driver/ASFWAudioNub.h": {
-      "blob": "ebbd238cc8627b61323a077a695acbcd2bcf1f15",
+      "blob": "4d474ae55280d603d9f16b91371b348b983f7a55",
       "mode": "100644",
       "type": "blob"
     },
@@ -10094,6 +10104,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "e1c07bd3f8529ee968a0d447f80d490ea61aee54",
+  "tree": "cf7319b3a7de162e4070faadf7a0bae9bb04416c",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

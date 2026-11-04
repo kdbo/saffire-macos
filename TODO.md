@@ -25,3 +25,5 @@
 - [ ] Validate full application builds from the composed source tree.
 - [ ] Qualify the ASFireWire 0.6.0 audio and MIDI architecture.
 - [ ] Add upstream change reporting against the pinned driver revision.
+
+- [ ] Validate Pro 24 Internal, coaxial/optical S/PDIF and ADAT clock selection on hardware, including missing-signal recovery and rate changes.
