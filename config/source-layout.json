@@ -743,7 +743,7 @@
     "ASFWDriver/Info.plist": {
       "mode": "100644",
       "path": "build-support/ASFWDriver/Info.plist",
-      "sha256": "6155246a4852ff87ada152dcd8ae389cd0a3f24e353a6fe08de18bb231aa1f78"
+      "sha256": "8163ec3b447da397f44ff2e446e2172faaed91cce5b7ca61f92c711686ab445f"
     },
     "ASFWTests/ASFWCapabilitiesTests.swift": {
       "mode": "100644",
@@ -1113,7 +1113,7 @@
     "project.yml": {
       "mode": "100644",
       "path": "build-support/project.yml",
-      "sha256": "0addd355fde173cf29413526e8e4e9979043f78d5160a21db99ad41c27812000"
+      "sha256": "848fbe9fd60c4677963b496513a0680e23b0379389917b98c7c2d58197cab339"
     }
   },
   "replace_roots": [

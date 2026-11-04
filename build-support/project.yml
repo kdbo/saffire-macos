@@ -124,6 +124,16 @@ targets:
           $SRCROOT/bump.sh
     settings:
       base:
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/ASFWDriver/Audio/Model"
+          - "$(SRCROOT)/ASFWDriver/Audio/Controls"
+        ASFW_AVC_MULTIRATE_VALIDATION: "1"
+        ASFW_DICE_MULTIRATE_VALIDATION: "1"
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - "ASFW_AVC_MULTIRATE_VALIDATION=$(ASFW_AVC_MULTIRATE_VALIDATION)"
+          - "ASFW_DICE_MULTIRATE_VALIDATION=$(ASFW_DICE_MULTIRATE_VALIDATION)"
         SDKROOT: driverkit
         DRIVERKIT_DEPLOYMENT_TARGET: "24.0"
         PRODUCT_NAME: be.kdbo.saffire.driver
@@ -136,6 +146,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: ASFWDriver/Info.plist
         CLANG_CXX_LANGUAGE_STANDARD: gnu++23
+        # Load libc++ placement-new attributes before DriverKit 25.2 forward declarations.
+        OTHER_CPLUSPLUSFLAGS: "$(inherited) -include new"
         CLANG_ENABLE_MODULES: YES
         EXCLUDED_SOURCE_FILE_NAMES: "*.md"
         FRAMEWORK_SEARCH_PATHS:

@@ -71,6 +71,15 @@
 			<integer>1</integer>
 			<key>ASFWLogStatistics</key>
 			<true/>
+			<key>ASFWMidiNubProperties</key>
+			<dict>
+				<key>ASFWNubType</key>
+				<string>MIDI</string>
+				<key>IOClass</key>
+				<string>IOUserService</string>
+				<key>IOUserClass</key>
+				<string>ASFWMidiNub</string>
+			</dict>
 			<key>ASFWSBP2NubProperties</key>
 			<dict>
 				<key>ASFWNubType</key>
@@ -100,15 +109,33 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>IOUserServerOneProcess</key>
 			<true/>
-			<key>ASFWMIDINubProperties</key>
+		</dict>
+		<key>ASFWMIDIDriverService</key>
+		<dict>
+			<key>CFBundleIdentifier</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>IOClass</key>
+			<string>IOUserService</string>
+			<key>IOPropertyMatch</key>
 			<dict>
 				<key>ASFWNubType</key>
 				<string>MIDI</string>
-				<key>IOClass</key>
-				<string>IOUserService</string>
-				<key>IOUserClass</key>
-				<string>ASFWMIDINub</string>
 			</dict>
+			<key>IOProviderClass</key>
+			<string>IOUserService</string>
+			<key>IOUserClass</key>
+			<string>ASFWMIDIDriver</string>
+			<key>IOUserMIDIDriverUserClientProperties</key>
+			<dict>
+				<key>IOClass</key>
+				<string>IOUserUserClient</string>
+				<key>IOUserClass</key>
+				<string>IOUserMIDIDriverUserClient</string>
+			</dict>
+			<key>IOUserServerName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+			<key>IOUserServerOneProcess</key>
+			<true/>
 		</dict>
 		<key>ASFWSCSIControllerService</key>
 		<dict>
@@ -132,33 +159,6 @@
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>IOUserServerOneProcess</key>
 			<true/>
-		</dict>
-		<key>ASFWMIDIDriverService</key>
-		<dict>
-			<key>CFBundleIdentifier</key>
-			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-			<key>IOClass</key>
-			<string>IOUserService</string>
-			<key>IOProviderClass</key>
-			<string>IOUserService</string>
-			<key>IOPropertyMatch</key>
-			<dict>
-				<key>ASFWNubType</key>
-				<string>MIDI</string>
-			</dict>
-			<key>IOUserClass</key>
-			<string>ASFWMIDIDriver</string>
-			<key>IOUserServerName</key>
-			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
-			<key>IOUserServerOneProcess</key>
-			<true/>
-			<key>IOUserMIDIDriverUserClientProperties</key>
-			<dict>
-				<key>IOClass</key>
-				<string>IOUserUserClient</string>
-				<key>IOUserClass</key>
-				<string>IOUserMIDIDriverUserClient</string>
-			</dict>
 		</dict>
 	</dict>
 	<key>OSBundleUsageDescription</key>
