@@ -128,6 +128,7 @@ def verify_parity(output, root=ROOT):
         raise ValueError(json.dumps(dict(missing=missing, extra=extra, changed=changed)))
     return dict(source_product_commit=expected['source_commit'], reference_tree=expected['tree'],
         verified_paths=len(wanted), content_modes_and_symlinks_match=True,
+        product_changes=expected.get('product_changes', {}),
         cleanup_allowlist=dict(files=sorted(CLEANUP_FILES),directories=list(CLEANUP_DIRS)))
 
 

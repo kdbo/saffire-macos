@@ -423,12 +423,12 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "ab61a9b5b1ffac1d122ed0c221411c564a99e85b03f23d3be7ebb8ee67ed9484"
+      "sha256": "b4692f4951425bed81d031450526c078049c5d9d22c9c3856c78273a2a3c01b8"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireModelCatalog.swift",
-      "sha256": "ad1e104a5f4f2eccc82a8723c50b948f542b5b8e310ab81540c37ad833518ecf"
+      "sha256": "82906572345ba259db5c1aa06f0c07c2f511e141d0ead6f2524e8a30c8ec1036"
     },
     "ASFW/Models/SaffirePFLSession.swift": {
       "mode": "100644",

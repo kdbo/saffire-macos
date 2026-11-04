@@ -456,18 +456,49 @@ struct SaffireMixerSnapshot {
     }
 }
 enum SaffireLabels {
-    static let outputs = ["Monitor 1", "Monitor 2", "Line 3 / Headphones L",
-                          "Line 4 / Headphones R", "Line 5", "Line 6"]
-    static let sources: [(UInt8, String)] = {
-        var values: [(UInt8, String)] = [(0xf0, "Off")]
-        for channel in 0..<8 { values.append((UInt8(0xb0 + channel), "DAW \(channel + 1)")) }
-        values += [(0x42, "Analogue input 1"), (0x43, "Analogue input 2"),
-                   (0x40, "Analogue input 3"), (0x41, "Analogue input 4"),
-                   (0x06, "S/PDIF L"), (0x07, "S/PDIF R")]
-        for channel in 0..<8 { values.append((UInt8(0x10 + channel), "ADAT \(channel + 1)")) }
-        for channel in 0..<16 { values.append((UInt8(0x20 + channel), "Mix \(channel + 1)")) }
-        return values
-    }()
+    // Generated from Devices/Saffire/pro24.json.
+    static let outputs = ["Monitor 1", "Monitor 2", "Line 3 / Headphones L", "Line 4 / Headphones R", "Line 5", "Line 6"]
+    static let sources: [(UInt8, String)] = [
+        (0xf0, "Off"),
+        (0xb0, "DAW 1"),
+        (0xb1, "DAW 2"),
+        (0xb2, "DAW 3"),
+        (0xb3, "DAW 4"),
+        (0xb4, "DAW 5"),
+        (0xb5, "DAW 6"),
+        (0xb6, "DAW 7"),
+        (0xb7, "DAW 8"),
+        (0x42, "Analogue input 1"),
+        (0x43, "Analogue input 2"),
+        (0x40, "Analogue input 3"),
+        (0x41, "Analogue input 4"),
+        (0x06, "S/PDIF L"),
+        (0x07, "S/PDIF R"),
+        (0x10, "ADAT 1"),
+        (0x11, "ADAT 2"),
+        (0x12, "ADAT 3"),
+        (0x13, "ADAT 4"),
+        (0x14, "ADAT 5"),
+        (0x15, "ADAT 6"),
+        (0x16, "ADAT 7"),
+        (0x17, "ADAT 8"),
+        (0x20, "Mix 1"),
+        (0x21, "Mix 2"),
+        (0x22, "Mix 3"),
+        (0x23, "Mix 4"),
+        (0x24, "Mix 5"),
+        (0x25, "Mix 6"),
+        (0x26, "Mix 7"),
+        (0x27, "Mix 8"),
+        (0x28, "Mix 9"),
+        (0x29, "Mix 10"),
+        (0x2a, "Mix 11"),
+        (0x2b, "Mix 12"),
+        (0x2c, "Mix 13"),
+        (0x2d, "Mix 14"),
+        (0x2e, "Mix 15"),
+        (0x2f, "Mix 16"),
+    ]
     static func source(_ id: UInt8?) -> String {
         guard let id else { return "Unassigned" }
         return sources.first(where: { $0.0 == id })?.1 ?? String(format: "Source 0x%02X", id)

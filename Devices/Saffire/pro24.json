@@ -1,0 +1,393 @@
+{
+  "model": "pro24",
+  "display_name": "Saffire Pro 24",
+  "identity": {
+    "model_id": 7
+  },
+  "hardware": {
+    "analog_outputs": 6,
+    "selectable_mixes": 8,
+    "output_base": "0x0c",
+    "input_base": "0x58",
+    "notice_offset": "0x68",
+    "output_names": [
+      "Monitor 1",
+      "Monitor 2",
+      "Line 3 / Headphones L",
+      "Line 4 / Headphones R",
+      "Line 5",
+      "Line 6"
+    ]
+  },
+  "stream_geometry": {
+    "per_band": {
+      "32-48k": {
+        "capture_total": 16,
+        "playback_total": 8
+      },
+      "88.2-96k": {
+        "capture_total": 12,
+        "playback_total": 8
+      }
+    }
+  },
+  "router": {
+    "source_ids": [
+      {
+        "name": "Off",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0xf0",
+        "id_96k": "0xf0"
+      },
+      {
+        "name": "DAW 1",
+        "kind": "DAW",
+        "index": 0,
+        "id_48k": "0xb0",
+        "id_96k": "0xb0"
+      },
+      {
+        "name": "DAW 2",
+        "kind": "DAW",
+        "index": 1,
+        "id_48k": "0xb1",
+        "id_96k": "0xb1"
+      },
+      {
+        "name": "DAW 3",
+        "kind": "DAW",
+        "index": 2,
+        "id_48k": "0xb2",
+        "id_96k": "0xb2"
+      },
+      {
+        "name": "DAW 4",
+        "kind": "DAW",
+        "index": 3,
+        "id_48k": "0xb3",
+        "id_96k": "0xb3"
+      },
+      {
+        "name": "DAW 5",
+        "kind": "DAW",
+        "index": 4,
+        "id_48k": "0xb4",
+        "id_96k": "0xb4"
+      },
+      {
+        "name": "DAW 6",
+        "kind": "DAW",
+        "index": 5,
+        "id_48k": "0xb5",
+        "id_96k": "0xb5"
+      },
+      {
+        "name": "DAW 7",
+        "kind": "DAW",
+        "index": 6,
+        "id_48k": "0xb6",
+        "id_96k": "0xb6"
+      },
+      {
+        "name": "DAW 8",
+        "kind": "DAW",
+        "index": 7,
+        "id_48k": "0xb7",
+        "id_96k": "0xb7"
+      },
+      {
+        "name": "Analogue input 1",
+        "kind": "ANALOGUE",
+        "index": 0,
+        "id_48k": "0x42",
+        "id_96k": "0x42"
+      },
+      {
+        "name": "Analogue input 2",
+        "kind": "ANALOGUE",
+        "index": 0,
+        "id_48k": "0x43",
+        "id_96k": "0x43"
+      },
+      {
+        "name": "Analogue input 3",
+        "kind": "ANALOGUE",
+        "index": 0,
+        "id_48k": "0x40",
+        "id_96k": "0x40"
+      },
+      {
+        "name": "Analogue input 4",
+        "kind": "ANALOGUE",
+        "index": 0,
+        "id_48k": "0x41",
+        "id_96k": "0x41"
+      },
+      {
+        "name": "S/PDIF L",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x06",
+        "id_96k": "0x06"
+      },
+      {
+        "name": "S/PDIF R",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x07",
+        "id_96k": "0x07"
+      },
+      {
+        "name": "ADAT 1",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x10",
+        "id_96k": "0x10"
+      },
+      {
+        "name": "ADAT 2",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x11",
+        "id_96k": "0x11"
+      },
+      {
+        "name": "ADAT 3",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x12",
+        "id_96k": "0x12"
+      },
+      {
+        "name": "ADAT 4",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x13",
+        "id_96k": "0x13"
+      },
+      {
+        "name": "ADAT 5",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x14",
+        "id_96k": null
+      },
+      {
+        "name": "ADAT 6",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x15",
+        "id_96k": null
+      },
+      {
+        "name": "ADAT 7",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x16",
+        "id_96k": null
+      },
+      {
+        "name": "ADAT 8",
+        "kind": "DIGITAL",
+        "index": 0,
+        "id_48k": "0x17",
+        "id_96k": null
+      },
+      {
+        "name": "Mix 1",
+        "kind": "MIX",
+        "index": 0,
+        "id_48k": "0x20",
+        "id_96k": "0x20"
+      },
+      {
+        "name": "Mix 2",
+        "kind": "MIX",
+        "index": 1,
+        "id_48k": "0x21",
+        "id_96k": "0x21"
+      },
+      {
+        "name": "Mix 3",
+        "kind": "MIX",
+        "index": 2,
+        "id_48k": "0x22",
+        "id_96k": "0x22"
+      },
+      {
+        "name": "Mix 4",
+        "kind": "MIX",
+        "index": 3,
+        "id_48k": "0x23",
+        "id_96k": "0x23"
+      },
+      {
+        "name": "Mix 5",
+        "kind": "MIX",
+        "index": 4,
+        "id_48k": "0x24",
+        "id_96k": "0x24"
+      },
+      {
+        "name": "Mix 6",
+        "kind": "MIX",
+        "index": 5,
+        "id_48k": "0x25",
+        "id_96k": "0x25"
+      },
+      {
+        "name": "Mix 7",
+        "kind": "MIX",
+        "index": 6,
+        "id_48k": "0x26",
+        "id_96k": "0x26"
+      },
+      {
+        "name": "Mix 8",
+        "kind": "MIX",
+        "index": 7,
+        "id_48k": "0x27",
+        "id_96k": "0x27"
+      },
+      {
+        "name": "Mix 9",
+        "kind": "MIX",
+        "index": 8,
+        "id_48k": "0x28",
+        "id_96k": "0x28"
+      },
+      {
+        "name": "Mix 10",
+        "kind": "MIX",
+        "index": 9,
+        "id_48k": "0x29",
+        "id_96k": "0x29"
+      },
+      {
+        "name": "Mix 11",
+        "kind": "MIX",
+        "index": 10,
+        "id_48k": "0x2a",
+        "id_96k": "0x2a"
+      },
+      {
+        "name": "Mix 12",
+        "kind": "MIX",
+        "index": 11,
+        "id_48k": "0x2b",
+        "id_96k": "0x2b"
+      },
+      {
+        "name": "Mix 13",
+        "kind": "MIX",
+        "index": 12,
+        "id_48k": "0x2c",
+        "id_96k": "0x2c"
+      },
+      {
+        "name": "Mix 14",
+        "kind": "MIX",
+        "index": 13,
+        "id_48k": "0x2d",
+        "id_96k": "0x2d"
+      },
+      {
+        "name": "Mix 15",
+        "kind": "MIX",
+        "index": 14,
+        "id_48k": "0x2e",
+        "id_96k": "0x2e"
+      },
+      {
+        "name": "Mix 16",
+        "kind": "MIX",
+        "index": 15,
+        "id_48k": "0x2f",
+        "id_96k": "0x2f"
+      }
+    ],
+    "rows": [
+      {
+        "name": "Monitor 1 / 2",
+        "destinations_48k": [
+          "0x40",
+          "0x41"
+        ],
+        "destinations_96k": [
+          "0x40",
+          "0x41"
+        ],
+        "analog": true
+      },
+      {
+        "name": "Line 3 / 4 · Headphones",
+        "destinations_48k": [
+          "0x42",
+          "0x43"
+        ],
+        "destinations_96k": [
+          "0x42",
+          "0x43"
+        ],
+        "analog": true
+      },
+      {
+        "name": "Line 5 / 6",
+        "destinations_48k": [
+          "0x44",
+          "0x45"
+        ],
+        "destinations_96k": [
+          "0x48",
+          "0x49"
+        ],
+        "analog": true
+      },
+      {
+        "name": "S/PDIF",
+        "destinations_48k": [
+          "0x06",
+          "0x07"
+        ],
+        "destinations_96k": [
+          "0x06",
+          "0x07"
+        ],
+        "analog": false
+      },
+      {
+        "name": "Loopback",
+        "destinations_48k": [
+          "0xbe",
+          "0xbf"
+        ],
+        "destinations_96k": [
+          "0xba",
+          "0xbb"
+        ],
+        "analog": false
+      }
+    ],
+    "mixer_destinations": [
+      "0x20",
+      "0x21",
+      "0x22",
+      "0x23",
+      "0x24",
+      "0x25",
+      "0x26",
+      "0x27",
+      "0x28",
+      "0x29",
+      "0x2a",
+      "0x2b",
+      "0x2c",
+      "0x2d",
+      "0x2e",
+      "0x2f",
+      "0x30",
+      "0x31"
+    ]
+  }
+}

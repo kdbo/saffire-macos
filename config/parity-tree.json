@@ -891,12 +891,12 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "b2d166bf60847c1bcb7776e0ab05731b1a4ed8f7",
+      "blob": "9c5f57d4059c73879b3f65ca7176e1480a94e126",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
-      "blob": "b7cd946ff97ede09a6a83d70c7f08c9b13994dc8",
+      "blob": "7fc837d814eff2a50d1e6a92608adb577694b3f6",
       "mode": "100644",
       "type": "blob"
     },
@@ -7349,6 +7349,18 @@
       "blob": "d3696e7c2ac9bb066527c8fad740f854cacd2fac",
       "mode": "100644",
       "type": "blob"
+    }
+  },
+  "product_changes": {
+    "ASFW/Models/SaffireMixerModels.swift": {
+      "blob": "9c5f57d4059c73879b3f65ca7176e1480a94e126",
+      "original_blob": "b2d166bf60847c1bcb7776e0ab05731b1a4ed8f7",
+      "reason": "Generate Pro 24 model and routing tables from Devices/Saffire/pro24.json."
+    },
+    "ASFW/Models/SaffireModelCatalog.swift": {
+      "blob": "7fc837d814eff2a50d1e6a92608adb577694b3f6",
+      "original_blob": "b7cd946ff97ede09a6a83d70c7f08c9b13994dc8",
+      "reason": "Generate Pro 24 model and routing tables from Devices/Saffire/pro24.json."
     }
   },
   "source_commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
