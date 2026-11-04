@@ -1,0 +1,383 @@
+import Foundation
+import Combine
+
+struct FWDeviceInfo {
+    var vendorId: UInt32 = 0x130e
+    var modelId: UInt32 = 7
+    var modelName = "Saffire Pro 24"
+    var guid: UInt64 = 0x00130e0401c050ad
+    var nodeId: UInt16 = 1
+    var generation: UInt32 = 9
+}
+
+// Fake transport, compiling the real connector, section decoder and control models.
+// Setup/assertions surround the worker's completion handoff; mutable transport
+// state is otherwise confined to the one mixer queue in these fixtures.
+final class ASFWDriverConnector: @unchecked Sendable {
+    @Published var isConnected = true
+    var writeDelay: TimeInterval = 0
+    struct Result { var status: UInt32 = 0; var responseCode: UInt8 = 0 }
+    var device = FWDeviceInfo()
+    var discoveredDevices: [FWDeviceInfo]?
+    var memory: [UInt64: UInt8] = [:]
+    var writes: [(UInt64, Data)] = []
+    var failWrite = false
+    var corruptReadback = false
+    var commandError = false
+    var resetAfterWrite = false
+    var bytesRead = 0
+    var readWindows: [(Int, Int)] = []
+    var readPollIntervals: [TimeInterval] = []
+    var normalizeReservedBits = false
+    var mirrorLevelIntoUpperBits = false
+    var quadletWrites = 0
+    var blockWrites = 0
+    var onWrite: ((UInt64, Data) -> Void)?
+    var onRead: ((UInt64, Int) -> Void)?
+    let ext = DiceWire.extensionBase
+    func getDiscoveredDevices(reportActivity: Bool = true) -> [FWDeviceInfo]? { discoveredDevices ?? [device] }
+    func put(_ address: UInt64, _ bytes: Data) {
+        for (offset, byte) in bytes.enumerated() { memory[address + UInt64(offset)] = byte }
+    }
+    func word(_ address: UInt64, _ value: UInt32) { put(address, SaffireWire.bytes(value)) }
+    func readDiceBlock(node: UInt16, base: UInt64, offset: Int, length: Int, pollInterval: TimeInterval = 0.01,
+                       reportActivity: Bool = true) -> Data? {
+        bytesRead += length
+        readWindows.append((offset, length))
+        readPollIntervals.append(pollInterval)
+        guard node == (0xffc0 | UInt16(device.nodeId)) else { return nil }
+        onRead?(base + UInt64(offset), length)
+        return Data((0..<length).map { memory[base + UInt64(offset + $0)] ?? 0 })
+    }
+    func asyncWrite(destinationID: UInt16, addressHigh: UInt16, addressLow: UInt32, payload: Data,
+                    reportActivity: Bool = true) -> UInt16? {
+        // OHCI treats the fourth quadlet's data as raw bytes (Linux ohci.c,
+        // at_context_queue_packet). Build 8's simulated native-word conversion
+        // was incorrect and hid the byte swap.
+        quadletWrites += 1
+        guard payload.count == 4 else { fatalError("Quadlet selector requires four bytes") }
+        return acceptWire(addressHigh: addressHigh, addressLow: addressLow, payload: payload)
+    }
+    private func acceptWire(addressHigh: UInt16, addressLow: UInt32, payload: Data) -> UInt16? {
+        if writeDelay > 0 { Thread.sleep(forTimeInterval: writeDelay) }
+        let address = UInt64(addressHigh) << 32 | UInt64(addressLow)
+        writes.append((address, payload))
+        if !failWrite {
+            put(address, payload)
+            if address == ext + 0x5c {
+                if payload == Data([0x80, 0, 0, 5]) {
+                    word(ext + 0x5c, 5)
+                    word(ext + 0x60, commandError ? 1 : 0)
+                    return 1
+                }
+                let command = SaffireWire.word(payload, 0)
+                assert(command == 0x80010001 || command == 0x80020001 || command == 0x80040001)
+                let bankOffset: UInt64 = command == 0x80010001 ? 0 : (command == 0x80020001 ? 0x2000 : 0x4000)
+                let count = Int(SaffireWire.word(readDiceBlock(node: 0xffc1, base: ext, offset: 0x6e8, length: 4)!, 0))
+                if !commandError {
+                    put(ext + 0xd24 + bankOffset, readDiceBlock(node: 0xffc1, base: ext, offset: 0x6e8, length: 4 + count * 4)!)
+                }
+                word(ext + 0x5c, command & 0x7fffffff)
+                word(ext + 0x60, commandError ? 1 : 0)
+            }
+            if corruptReadback && address != ext + 0x6dcc { memory[address + 3] = 0xff }
+            if normalizeReservedBits && address == ext + 0x6dcc {
+                let address = ext + 0x6d7c
+                let value = SaffireWire.word(Data((0..<4).map { memory[address + UInt64($0)] ?? 0 }), 0)
+                word(address, value & 0xff00ffff)
+            }
+            if mirrorLevelIntoUpperBits && address == ext + 0x6dcc {
+                let address = ext + 0x6d7c
+                let value = SaffireWire.word(Data((0..<4).map { memory[address + UInt64($0)] ?? 0 }), 0)
+                word(address, (value & 0xff00ffff) | ((value & 0xff) << 16))
+            }
+        }
+        onWrite?(address, payload)
+        if resetAfterWrite { device.generation += 1 }
+        return 1
+    }
+    func asyncBlockWrite(destinationID: UInt16, addressHigh: UInt16, addressLow: UInt32, payload: Data,
+                         reportActivity: Bool = true) -> UInt16? {
+        blockWrites += 1
+        // Reject a block transaction to the EAP command register.
+        if addressLow == UInt32(truncatingIfNeeded: ext + 0x5c) { return nil }
+        return acceptWire(addressHigh: addressHigh, addressLow: addressLow, payload: payload)
+    }
+    func getTransactionResult(handle: UInt16) -> Result? { Result(status: failWrite ? 1 : 0) }
+    init() {
+        let sections: [(Int, Int)] = [(0x4c, 16), (0x5c, 8), (0x64, 1156), (0x4e8, 512),
+                                     (0x6e8, 516), (0x8ec, 1080), (0xd24, 24576),
+                                     (0x6d24, 64), (0x6d64, 8300)]
+        for (index, section) in sections.enumerated() {
+            word(ext + UInt64(index * 8), UInt32(section.0 / 4))
+            word(ext + UInt64(index * 8 + 4), UInt32(section.1 / 4))
+        }
+        word(DiceWire.generalBase, 10)
+        word(DiceWire.generalBase + 4, 24)
+        word(DiceWire.generalBase + 40 + 0x54, 0x201)
+        word(ext + 0x4c, 0x00800001)
+        word(ext + 0x50, 0x10120001)
+        word(ext + 0xd24, 8)
+        // Two unrelated capture routes precede six physical analogue routes.
+        word(ext + 0xd28, 0x42b0); word(ext + 0xd2c, 0x43b1)
+        for ch in 0..<6 { word(ext + 0xd30 + UInt64(ch * 4), UInt32((0xb0 + ch) << 8 | (0x40 + ch))) }
+        word(ext + 0xd24 + 0x2000, 8)
+        word(ext + 0xd28 + 0x2000, 0x42b0); word(ext + 0xd2c + 0x2000, 0x43b1)
+        for ch in 0..<6 { word(ext + 0xd30 + 0x2000 + UInt64(ch * 4), UInt32((0x20 + ch % 2) << 8 | (0x40 + ch))) }
+    }
+}
+
+#if !MIXER_VIEWMODEL_TEST
+@main struct TransactionTests {
+    static func expectFailure(_ work: () throws -> Void) {
+        do { try work(); fatalError("Expected failure") } catch is SaffireMixerError {} catch { fatalError("\(error)") }
+    }
+    static func allModelTransactions() throws {
+        let fixtures: [(UInt32,Int,Int,Int,Int?,Int)] = [
+            (7,6,8,0x0c,0x58,0x68), (8,6,10,0x0c,0x58,0x5ec),
+            (9,4,6,0x10,0x5c,0x0c), (18,6,8,0x10,nil,0x0c),
+            (5,10,16,0x0c,nil,0x68), (222,10,16,0x0c,nil,0x68),
+            (6,10,16,0x0c,nil,0x2c8)]
+        for (id,outputs,advertised,outputBase,inputBase,notice) in fixtures {
+            for rate: UInt32 in (id==6 ? [2,4,6] : [2,4]) {
+                let io=ASFWDriverConnector()
+                io.device.modelId=id
+                io.word(DiceWire.generalBase+40+0x54,rate<<8|1)
+                io.word(io.ext+0x50,UInt32(advertised)<<24|0x120001)
+                let bank=SaffireRateBank(rateIndex:rate)!
+                let endpoints=SaffireEndpointCatalog.endpoints(model:id,bank:bank)
+                let destinations=endpoints.destinations.sorted()
+                let routeBase=io.ext+0xd24+UInt64(bank.currentConfigOffset)
+                io.word(routeBase,UInt32(destinations.count))
+                for (index,destination) in destinations.enumerated() {
+                    io.word(routeBase+4+UInt64(index*4),0xf000|UInt32(destination))
+                }
+                let state=try io.readSaffireMixer()
+                assert(state.outputs.channelCount==outputs)
+                assert(state.caps.mixerOutputCount==UInt8(id==8 ? 8 : (id==6 && rate==6 ? 4 : advertised)))
+                let channel=outputs-1
+                let address=io.ext+0x6d64+UInt64(outputBase+8+channel/2*4)
+                io.word(address,0xabcd2020)
+                let changed=try io.changeSaffireMixer(.level(channel,70),guid:io.device.guid,cached:state)
+                let expected: UInt32 = channel%2==0 ? 0xabcd2039 : 0xabcd3920
+                assert(io.writes.suffix(2).first!.0==address && io.writes.suffix(2).first!.1==SaffireWire.bytes(expected))
+                assert(io.writes.last!.0==io.ext+0x6d64+UInt64(notice) && io.writes.last!.1==SaffireWire.bytes(1))
+                assert(changed.outputs.level(channel)==70)
+                let assigned=try io.changeSaffireMixer(.assignDim(channel,true),guid:io.device.guid,cached:changed)
+                assert(assigned.outputs.assigned(channel,dim:true))
+                assert(io.writes.suffix(2).first!.0==io.ext+0x6d64+UInt64(outputBase+0x30))
+                assert(io.writes.last!.1==SaffireWire.bytes(3))
+                if [5,6,222].contains(id) {
+                    let hardware=try io.changeSaffireMixer(.hardwareControl(channel,true),guid:io.device.guid)
+                    assert(hardware.outputs.hardwareControlled(channel))
+                    assert(io.writes.suffix(2).first!.0==io.ext+0x6d64+UInt64(outputBase+0x1c+channel/2*4))
+                    assert(io.writes.last!.0==io.ext+0x6d64+UInt64(notice) && io.writes.last!.1==SaffireWire.bytes(1))
+                    _=try io.changeSaffireMixer(.hardwareControl(channel,false),guid:io.device.guid)
+                } else {
+                    let before=io.writes.count
+                    expectFailure { _=try io.changeSaffireMixer(.hardwareControl(0,true),guid:io.device.guid) }
+                    assert(io.writes.count==before)
+                }
+                let inputWriteCount=io.writes.count
+                if let inputBase {
+                    let mode=try io.changeSaffireMixer(.instrument(1,true),guid:io.device.guid)
+                    assert(SaffireWire.word(mode.inputs,0)==0x20000)
+                    assert(io.writes.suffix(2).first!.0==io.ext+0x6d64+UInt64(inputBase))
+                    assert(io.writes.last!.0==io.ext+0x6d64+UInt64(notice) && io.writes.last!.1==SaffireWire.bytes(4))
+                    let gain=try io.changeSaffireMixer(.sensitiveLine(1,true),guid:io.device.guid)
+                    assert(SaffireWire.word(gain.inputs,4)==0x10000)
+                    assert(io.writes.suffix(2).first!.0==io.ext+0x6d64+UInt64(inputBase+4))
+                } else {
+                    expectFailure { _=try io.changeSaffireMixer(.instrument(0,true),guid:io.device.guid) }
+                    assert(io.writes.count==inputWriteCount)
+                }
+                let bus=Int(state.caps.mixerOutputCount)
+                _=try io.changeSaffireMixer(.gain(bus-1,17,1234),guid:io.device.guid)
+                let count=io.writes.count
+                expectFailure { _=try io.changeSaffireMixer(.gain(bus,0,1),guid:io.device.guid) }
+                expectFailure { _=try io.changeSaffireMixer(.matrix("invalid",[.init(output:bus,input:0,value:1)]),guid:io.device.guid) }
+                assert(io.writes.count==count)
+                let beforeRoutes=try io.readSaffireMixer()
+                let routes=SaffireRoutingPreset.dawTracking.changes(for:beforeRoutes)
+                let after=try io.changeSaffireMixer(.routes(routes),guid:io.device.guid)
+                assert(routes.allSatisfy{after.source(destination:$0.destination)==$0.source})
+                assert(io.writes.suffix(2).first!.0==io.ext+0x6e8)
+                assert(io.writes.last!.0==io.ext+0x5c && io.writes.last!.1==SaffireWire.bytes(bank.routingLoadCommand))
+                io.word(io.ext+0x54,2)
+                try io.saveSaffireToDevice(guid:io.device.guid)
+                assert(io.writes.last!.1==SaffireWire.bytes(0x80000005))
+            }
+        }
+        print("Live model transactions passed: 7 models, 15 rate banks, physical addresses, notices, preamp gates, mix bounds, routing and flash.")
+    }
+    static func main() throws {
+        try allModelTransactions()
+        let unlocked = ASFWDriverConnector()
+        unlocked.word(DiceWire.generalBase + 40 + 0x4c, 0x205) // 48 kHz requested, ADAT source
+        unlocked.word(DiceWire.generalBase + 40 + 0x54, 0) // no lock or measured nominal rate
+        let unlockedState = try unlocked.readSaffireMixer()
+        assert(!unlockedState.global.sourceLocked && unlockedState.global.clockSourceIndex == 5,
+               "An unlocked external source must remain readable so the control panel can correct it")
+        assert(!unlockedState.canRoute, "Routing must wait for a locked supported rate even while clock controls remain available")
+        let transport = ASFWDriverConnector()
+        let before = try transport.readSaffireMixer()
+        assert(before.source(destination: 0x42) == 0xb2)
+        let after = try transport.changeSaffireMixer(.route(2, 0xb0), guid: transport.device.guid)
+        assert(after.source(destination: 0x42) == 0xb0)
+        assert(transport.writes.count == 2)
+        assert(transport.writes[0].0 == transport.ext + 0x6e8)
+        assert(transport.writes[1].0 == transport.ext + 0x5c)
+        var expected = before.routes
+        expected.replaceSubrange(20..<24, with: Data([0, 0, 0xb0, 0x42]))
+        assert(after.routes == expected, "Unrelated routes changed")
+
+        let volume = ASFWDriverConnector()
+        _ = try volume.changeSaffireMixer(.level(2, 20), guid: volume.device.guid)
+        assert(volume.writes.count == 2)
+        assert(volume.writes[0].0 == volume.ext + 0x6d7c)
+        assert(volume.writes[0].1 == Data([0, 0, 0, 107]))
+        assert(volume.writes[1].0 == volume.ext + 0x6dcc)
+        assert(volume.writes[1].1 == Data([0, 0, 0, 1]))
+        let cached = try volume.readSaffireMixer()
+        // Another controller changes the paired right channel after our snapshot.
+        volume.word(volume.ext + 0x6d7c, 0x00002a6b)
+        volume.bytesRead = 0
+        let updated = try volume.changeSaffireMixer(.level(2, 30), guid: volume.device.guid, cached: cached)
+        assert(updated.outputs.level(2) == 30 && updated.outputs.level(3) == 85)
+        assert(volume.bytesRead == 12, "A cached simple edit reads only its fresh register, staged value and final readback")
+
+        let gain = ASFWDriverConnector()
+        gain.device.modelId=5
+        _ = try gain.changeSaffireMixer(.gain(15, 17, 16384), guid: gain.device.guid)
+        assert(gain.writes.count == 1 && gain.writes[0].0 == gain.ext + 0x4e4)
+        let smallGain = ASFWDriverConnector()
+        let gainResult = try smallGain.changeSaffireMixer(.gain(0, 0, 16), guid: smallGain.device.guid)
+        assert(smallGain.writes[0].1 == Data([0, 0, 0, 0x10]))
+        assert(gainResult.gain(output: 0, input: 0) == 16)
+        assert(smallGain.blockWrites == 1 && smallGain.quadletWrites == 0)
+        assert(volume.quadletWrites == 0 && volume.blockWrites == 4)
+        let normalizing = ASFWDriverConnector()
+        normalizing.normalizeReservedBits = true
+        normalizing.word(normalizing.ext + 0x6d7c, 0x1b160000)
+        let accepted = try normalizing.changeSaffireMixer(.level(2, 127), guid: normalizing.device.guid)
+        assert(SaffireWire.word(accepted.outputs.raw, 0x0c) == 0x1b000000,
+               "Confirmed state must contain the firmware readback, not the proposed word")
+        assert(accepted.outputs.level(2) == 127 && accepted.outputs.level(3) == 127)
+        let mirroring = ASFWDriverConnector()
+        mirroring.mirrorLevelIntoUpperBits = true
+        mirroring.word(mirroring.ext + 0x6d7c, 0x1b000000)
+        let mirrored = try mirroring.changeSaffireMixer(.level(2, 120), guid: mirroring.device.guid)
+        assert(SaffireWire.word(mirrored.outputs.raw, 0x0c) == 0x1b070007)
+        assert(mirrored.outputs.level(2) == 120 && mirrored.outputs.level(3) == 127)
+
+        let running = ASFWDriverConnector()
+        running.word(DiceWire.generalBase + 40 + 0x50, 1)
+        let live = try running.changeSaffireMixer(.route(0, 0xb0), guid: running.device.guid)
+        assert(live.source(destination: 0x40) == 0xb0)
+        assert(live.global.enable == 1, "Routing must leave the transport enabled")
+        assert(running.quadletWrites == 1 && running.blockWrites == 1)
+        assert(running.writes.count == 2, "Only stage and router commit may be written")
+        assert(running.writes[0].0 == running.ext + 0x6e8)
+        assert(running.writes[1].0 == running.ext + 0x5c)
+        let readOnly = ASFWDriverConnector()
+        readOnly.word(readOnly.ext + 0x4c, 0x00800003)
+        expectFailure { _ = try readOnly.changeSaffireMixer(.route(0, 0xb0), guid: readOnly.device.guid) }
+        assert(readOnly.writes.isEmpty)
+
+        let storage = ASFWDriverConnector()
+        storage.word(storage.ext + 0x54, 2)
+        try storage.saveSaffireToDevice(guid: storage.device.guid)
+        assert(storage.writes.count == 1 && storage.writes[0].1 == Data([0x80, 0, 0, 5]))
+        assert(storage.quadletWrites == 1 && storage.blockWrites == 0)
+        storage.commandError = true
+        expectFailure { try storage.saveSaffireToDevice(guid: storage.device.guid) }
+        let noStorage = ASFWDriverConnector()
+        expectFailure { try noStorage.saveSaffireToDevice(guid: noStorage.device.guid) }
+        assert(noStorage.writes.isEmpty)
+
+        let wrongModel = ASFWDriverConnector()
+        wrongModel.device.modelId = 0xffff
+        expectFailure { _ = try wrongModel.readSaffireMixer() }
+        let wrongRate = ASFWDriverConnector()
+        wrongRate.word(DiceWire.generalBase + 40 + 0x54, 0x601)
+        expectFailure { _ = try wrongRate.readSaffireMixer() }
+
+        for rateIndex: UInt32 in [3, 4] {
+            let mid = ASFWDriverConnector()
+            mid.word(DiceWire.generalBase + 40 + 0x54, rateIndex << 8 | 1)
+            let state = try mid.readSaffireMixer()
+            assert(state.rateBank == .mid && state.rateBank?.adatChannels == 4 && state.canRoute)
+            assert(state.source(destination: 0x40) == 0x20)
+            let lowBefore = mid.readDiceBlock(node: 0xffc1, base: mid.ext, offset: 0xd24, length: 36)!
+            let result = try mid.changeSaffireMixer(.route(0, 0xb1), guid: mid.device.guid)
+            assert(result.source(destination: 0x40) == 0xb1)
+            assert(mid.writes.last?.1 == SaffireWire.bytes(0x80020001))
+            assert(mid.readDiceBlock(node: 0xffc1, base: mid.ext, offset: 0xd24, length: 36)! == lowBefore,
+                   "Mid-rate routing must not overwrite the low-rate bank")
+            let count = mid.writes.count
+            expectFailure { _ = try mid.changeSaffireMixer(.route(0, 0x14), guid: mid.device.guid) }
+            assert(mid.writes.count == count, "ADAT5-8 must be refused before staging at mid rates")
+        }
+        for rateIndex: UInt32 in [1, 2, 3, 4] {
+            let loopback = ASFWDriverConnector()
+            loopback.word(DiceWire.generalBase + 40 + 0x54, rateIndex << 8 | 1)
+            for (offset, destinations): (UInt64, [UInt8]) in [(0, [0xbe, 0xbf]), (0x2000, [0xba, 0xbb])] {
+                let base = loopback.ext + 0xd24 + offset
+                loopback.word(base, 10)
+                for (side, destination) in destinations.enumerated() {
+                    loopback.word(base + 4 + UInt64((8 + side) * 4), 0xf000 | UInt32(destination))
+                }
+            }
+            let before = try loopback.readSaffireMixer()
+            let bank = before.rateBank!
+            let destinations: [UInt8] = rateIndex <= 2 ? [0xbe, 0xbf] : [0xba, 0xbb]
+            assert(bank.loopbackDestinations == destinations)
+            let changes = destinations.enumerated().map { side, destination in
+                SaffireRouteChange(destination: destination, source: UInt8(0x20 + side))
+            }
+            var preview = before
+            try preview.preview(.routes(changes))
+            assert(preview.source(destination: destinations[0]) == 0x20)
+            assert(preview.source(destination: destinations[1]) == 0x21)
+            let otherOffset = bank == .low ? 0x2000 : 0
+            let other = loopback.readDiceBlock(node: 0xffc1, base: loopback.ext,
+                                              offset: 0xd24 + otherOffset, length: 44)!
+            let result = try loopback.changeSaffireMixer(.routes(changes), guid: loopback.device.guid)
+            assert(result.routes == preview.routes, "Loopback must preserve every unrelated route")
+            assert(loopback.writes.last?.1 == SaffireWire.bytes(bank.routingLoadCommand))
+            assert(loopback.readDiceBlock(node: 0xffc1, base: loopback.ext,
+                                          offset: 0xd24 + otherOffset, length: 44)! == other)
+            let staleDestination: UInt8 = bank == .low ? 0xba : 0xbe
+            let stale = [SaffireRouteChange(destination: staleDestination, source: 0x20)]
+            expectFailure { try SaffireRouteChange.validate(stale, bank: bank) }
+            expectFailure { try preview.preview(.routes(stale)) }
+            let writes = loopback.writes.count
+            expectFailure { _ = try loopback.changeSaffireMixer(.routes(stale), guid: loopback.device.guid) }
+            assert(loopback.writes.count == writes, "An old loopback destination must fail before staging")
+        }
+        let changedBank = ASFWDriverConnector()
+        changedBank.word(DiceWire.generalBase + 40 + 0x54, 0x401)
+        let sameRoutes = changedBank.readDiceBlock(node: 0xffc1, base: changedBank.ext, offset: 0xd24 + 0x2000, length: 36)!
+        changedBank.put(changedBank.ext + 0xd24, sameRoutes)
+        changedBank.onWrite = { address, _ in
+            if address == changedBank.ext + 0x6e8 { changedBank.word(DiceWire.generalBase + 40 + 0x54, 0x201) }
+        }
+        expectFailure { _ = try changedBank.changeSaffireMixer(.route(0, 0xb1), guid: changedBank.device.guid) }
+        assert(changedBank.writes.count == 1 && changedBank.writes[0].0 == changedBank.ext + 0x6e8,
+               "An identical route table in another rate bank must not allow the staged command to execute")
+
+        for mode in 0..<4 {
+            let failed = ASFWDriverConnector()
+            failed.failWrite = mode == 0
+            failed.corruptReadback = mode == 1
+            failed.commandError = mode == 2
+            failed.resetAfterWrite = mode == 3
+            expectFailure {
+                _ = try failed.changeSaffireMixer(mode == 2 ? .route(0, 0xb1) : .masterMute(true),
+                                                  guid: failed.device.guid)
+            }
+        }
+        print("Mixer transaction fixtures passed: routing preservation, commit, notices, gain stride, live routing, explicit flash save, wrong model/rate, failures and bus reset.")
+    }
+}
+#endif

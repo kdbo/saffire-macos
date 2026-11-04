@@ -1,0 +1,1134 @@
+{
+  "overlay": {
+    "ASFW.xctestplan": {
+      "mode": "100644",
+      "path": "build-support/ASFW.xctestplan",
+      "sha256": "d3fd7465df8447e89743d4ad9290d072ad9cc82917cbf319d98797992a61fbb9"
+    },
+    "ASFW/ASFW-Bridging-Header.h": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ASFW-Bridging-Header.h",
+      "sha256": "01b000a8668a3da5ed200af400d76a1e05b93456b197395dbb0fac14d5ddd223"
+    },
+    "ASFW/ASFWApp.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ASFWApp.swift",
+      "sha256": "092199e04f99b92aaccad3027febe6361cb8b8f4a56117a515ef6343b326c973"
+    },
+    "ASFW/ASFWDriverConnector.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/ASFWDriverConnector.swift",
+      "sha256": "4e87426e3b4e802ac61b0aa551936c76bf759101f0d3d14ab016f6a8c797a61c"
+    },
+    "ASFW/App.entitlements": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/App.entitlements",
+      "sha256": "8e759df6b6f131180cb728e321606f9386f3ec6ff48408bad3d9f29417706cc3"
+    },
+    "ASFW/Assets.xcassets/AccentColor.colorset/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Assets.xcassets/AccentColor.colorset/Contents.json",
+      "sha256": "9af65086fa30b49252fae1a1225731691de794f7775af74d71befeb507d12b7c"
+    },
+    "ASFW/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "a93d059297d6108109bbdf46e8424cb53bb45d141a98de62122c9ab8ec8709b7"
+    },
+    "ASFW/Assets.xcassets/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Assets.xcassets/Contents.json",
+      "sha256": "0fd49ba3c3585c709678e0046a821c3c60685ec7063720d30d3a3448be3a208b"
+    },
+    "ASFW/CoreAudio/AudioWrappers.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/CoreAudio/AudioWrappers.swift",
+      "sha256": "594c7f0219b872bda2a53ef48584ecf3d888f6b788fb96cb82723ada568b46de"
+    },
+    "ASFW/CoreAudio/SaffireSampleRateObserver.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/CoreAudio/SaffireSampleRateObserver.swift",
+      "sha256": "7e31644998be13cca28b266cc473c82c7a9c5eae25fde2f2edf3a29a6d5df863"
+    },
+    "ASFW/DVCaptureAtomics.c": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DVCaptureAtomics.c",
+      "sha256": "85aa1167314e0a6ef26dbbfcff1041cefea48c9e75366b851b3de97b22b983b0"
+    },
+    "ASFW/DVCaptureAtomics.h": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DVCaptureAtomics.h",
+      "sha256": "b23685049b26e1bc37ad666a4d9293aa2a412b35ab97be1644d91cd42cdf4bfc"
+    },
+    "ASFW/DVFileWriter.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DVFileWriter.swift",
+      "sha256": "12ae330dc1973863c582a5d9c7541eb193007407591f6785ad51b84546490229"
+    },
+    "ASFW/DVFrameAssembler.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DVFrameAssembler.swift",
+      "sha256": "84a917c3d5b6db664e10db7ee41db0bfab953a2a6d13cd983339ac3566cb44ea"
+    },
+    "ASFW/DriverConnector+AVC.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+AVC.swift",
+      "sha256": "d927b9c41ac10e09d51608e0d639045bb5d491334868f30fe8f83f991320fa43"
+    },
+    "ASFW/DriverConnector+AudioStreaming.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+AudioStreaming.swift",
+      "sha256": "4e3f8ac8a18075e6b2b8bd9f73d4f1aef440e74362d2ebd120bfb18b06a5d0ca"
+    },
+    "ASFW/DriverConnector+AudioTelemetry.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+AudioTelemetry.swift",
+      "sha256": "60791efe19fbd93015ef96611a75c4d5a83893c0dbd9cdf249b408d6e4891d21"
+    },
+    "ASFW/DriverConnector+ConfigROM.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+ConfigROM.swift",
+      "sha256": "1fd08005892c887bfecc1f374797e696eaaa492083dc52e83c2205d6baddf7fe"
+    },
+    "ASFW/DriverConnector+DVCapture.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+DVCapture.swift",
+      "sha256": "0494aa14c017236e9e2dc6e2082947b696629d5c2436fe0e598a2fd601b4686b"
+    },
+    "ASFW/DriverConnector+Dice.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+Dice.swift",
+      "sha256": "d99326a302116da697615103e0819c26a9ec77364b28012e178a4c27fc529e8b"
+    },
+    "ASFW/DriverConnector+Discovery.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+Discovery.swift",
+      "sha256": "4230a176d0e44fe76a12e861a245ed3bd21dc8e8d0aea9b63d1acd6969f3c16e"
+    },
+    "ASFW/DriverConnector+Duet.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+Duet.swift",
+      "sha256": "79abc4e844f4d27e12f0d79265d2b8751e92c6770ac9fbcd42c55e0efa462d73"
+    },
+    "ASFW/DriverConnector+IRM.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+IRM.swift",
+      "sha256": "1ec4378282fb93028ad8666cb30436e9df25c8907c2b3cf3b276c2f2f5d1f938"
+    },
+    "ASFW/DriverConnector+LegacyIO.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+LegacyIO.swift",
+      "sha256": "53fc215ce025256c6d05a41dc81f763519fbc6fff26cae95d15f2a20588f9eec"
+    },
+    "ASFW/DriverConnector+Lifecycle.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+Lifecycle.swift",
+      "sha256": "b232fb554fa7be9947ec54a3aaf98762d6ce8cc1eb1222f7ebf2098b10c4372b"
+    },
+    "ASFW/DriverConnector+LogRing.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+LogRing.swift",
+      "sha256": "54445ff2feb82164a01c4580b453ba909cb7d4e4353096e545a96693e56134db"
+    },
+    "ASFW/DriverConnector+LoggingConfig.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+LoggingConfig.swift",
+      "sha256": "b028fbcfa90c86e1928c079e3320cce3aa712661acfabe979b7351de6687f4af"
+    },
+    "ASFW/DriverConnector+Saffire.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+Saffire.swift",
+      "sha256": "86ecf6209cc46ea8060a22bb4ba988816fb40842e506da74e8ab060270463507"
+    },
+    "ASFW/DriverConnector+SaffireDSP.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+SaffireDSP.swift",
+      "sha256": "339794eaf46db3cc4ca50042dc84e48bb066ef73aab8330c63b4e19101d28f2e"
+    },
+    "ASFW/DriverConnector+Status.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverConnector+Status.swift",
+      "sha256": "16de397db0c74db86be1022554d3d9c3b3d0abf526595687496be5c0c5c4b7e8"
+    },
+    "ASFW/DriverConnectorErrorState.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnectorErrorState.swift",
+      "sha256": "ebf2ca80f5c99c56585d4fb19ded66b341c3da1dc7e8f8b24e4c5b0dd8a27084"
+    },
+    "ASFW/DriverConnectorLogStore.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnectorLogStore.swift",
+      "sha256": "51f94b8c1ec384782193b986c1647f69b863deb11bd90ec51563fb04c9586055"
+    },
+    "ASFW/DriverConnectorTransport.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnectorTransport.swift",
+      "sha256": "ddede92da64cc3c1ac6c990124dc3bf152253c0fc7ba282db6b66849f0c8cf8d"
+    },
+    "ASFW/DriverExtensionRegistry.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverExtensionRegistry.swift",
+      "sha256": "1412c7445e6579ad147bdca5af023621d46798e79776ae17a566b1792489e3f2"
+    },
+    "ASFW/DriverInstallManager.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverInstallManager.swift",
+      "sha256": "66a2bab1c2219eac55690ab5900441576dab9aae77474177e16c01b3e85338c2"
+    },
+    "ASFW/DriverModels.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/DriverModels.swift",
+      "sha256": "0a42968ae0d91b64a3de1405d20cac5fb9fbde9b3510092e78ffc71091e97c40"
+    },
+    "ASFW/Item.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Item.swift",
+      "sha256": "9de1650c2ebe7ee6626ca01650ccbee7e0bb80e7198b3da789221079c437da0f"
+    },
+    "ASFW/MCP/ASFWMCPAudioStreamTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPAudioStreamTools.swift",
+      "sha256": "25a2173ee8d3fc5fd55eb8b65aaadb2cf5d28525045c7759bc4530c89c833fa8"
+    },
+    "ASFW/MCP/ASFWMCPAvcFcpTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPAvcFcpTools.swift",
+      "sha256": "f53f9f5a5f51e7dc548f48a9f2a76d35ba896a06e62dd436386f0a1f577ef529"
+    },
+    "ASFW/MCP/ASFWMCPBeBoBTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPBeBoBTools.swift",
+      "sha256": "8e37acb4e5e92e2e36527a3288e42c17097b7c8dd46256af57a421374e58f01c"
+    },
+    "ASFW/MCP/ASFWMCPBusResetTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPBusResetTools.swift",
+      "sha256": "139a72f23fa93a768a714c8cb6802befbc622b81c7d449f911e124bfcf1a5e88"
+    },
+    "ASFW/MCP/ASFWMCPCmpTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPCmpTools.swift",
+      "sha256": "d0237d14df0185a45e9229405364c77f0bd60f4c3dc6223f43d28de3bedf953c"
+    },
+    "ASFW/MCP/ASFWMCPConsoleLog.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPConsoleLog.swift",
+      "sha256": "b8e6f8bf2c66635570bef98e08710e8383d75396af579e3e5dbd560973573054"
+    },
+    "ASFW/MCP/ASFWMCPCore.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPCore.swift",
+      "sha256": "14e972aacc136f1eea87de1978a19d730491fa1d184a50ae4d09e095ba69cfee"
+    },
+    "ASFW/MCP/ASFWMCPDiceRegisterMap.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPDiceRegisterMap.swift",
+      "sha256": "b9f48d2b988675dba4080fe59919d148a0e5ff6fbdd7444e24f21e71c9522ef3"
+    },
+    "ASFW/MCP/ASFWMCPDiceTcatTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPDiceTcatTools.swift",
+      "sha256": "c01be8df6a559623cfaffb30278ab6b43efc5a607a4c38335cb67023de38751a"
+    },
+    "ASFW/MCP/ASFWMCPDriverControl.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPDriverControl.swift",
+      "sha256": "e1c2ce76af65478b7f6debd55b8095678026a6a2ac9ff3e20d4344f1b48db70a"
+    },
+    "ASFW/MCP/ASFWMCPHardwareSmokeRunner.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPHardwareSmokeRunner.swift",
+      "sha256": "844c2cf5f07b31c4ccc98884c450d9537c18d34d7e45fca9f6e0ca39a2057097"
+    },
+    "ASFW/MCP/ASFWMCPHost.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPHost.swift",
+      "sha256": "c27fa95a332a6b006d6e7794985f301207a88349a5af59ca0d00c3802e547700"
+    },
+    "ASFW/MCP/ASFWMCPIrmAllocationTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPIrmAllocationTools.swift",
+      "sha256": "a0ae3ad57a50fc85fb988b75d280e1d9eac38861c6d22b1e76dfa42494dece9e"
+    },
+    "ASFW/MCP/ASFWMCPIrmCasTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPIrmCasTools.swift",
+      "sha256": "335031f93e58cd367daf16965087993d4c48d23d29398792d42089ceca8c1950"
+    },
+    "ASFW/MCP/ASFWMCPLiveDriverControl.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPLiveDriverControl.swift",
+      "sha256": "2e342bd744e3aecab5f4ec62bd5d2d91b74f2a1e9ba37261743df94bd42acdcd"
+    },
+    "ASFW/MCP/ASFWMCPLogTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPLogTools.swift",
+      "sha256": "d9e570a940cca1bd9ffb50b0492dd8e5bad4ccfbc295d2969f1dc96bce8a61c4"
+    },
+    "ASFW/MCP/ASFWMCPMockTransport.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPMockTransport.swift",
+      "sha256": "a23f6f6e991dfd77922e811a6a05e3f48f0e79e8541fa12ca26b1b885e61f032"
+    },
+    "ASFW/MCP/ASFWMCPModels.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPModels.swift",
+      "sha256": "38657e93e15729006574371362d5610544e3dd728e7bb9c915df04a5d03a13a4"
+    },
+    "ASFW/MCP/ASFWMCPOhciTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPOhciTools.swift",
+      "sha256": "c81d42332561486db0d062973c17bde5560a84b88a09d74b6e96f3baa9dd3f09"
+    },
+    "ASFW/MCP/ASFWMCPRegisterTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPRegisterTools.swift",
+      "sha256": "4ad1ecde8b2560c7c135886f1dd5af936ba2ad09d7a5e7951f9a4b0540e18c16"
+    },
+    "ASFW/MCP/ASFWMCPResourceCatalog.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPResourceCatalog.swift",
+      "sha256": "7ed275e171c8ea474044395fa577eae9236b8ac8045199c53a7cd8932746882a"
+    },
+    "ASFW/MCP/ASFWMCPSDKBridge.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPSDKBridge.swift",
+      "sha256": "ad710da21cf0c30bc53b9fa7deea17985dd68df32976ad0ab104e84440abb2af"
+    },
+    "ASFW/MCP/ASFWMCPSbp2Tools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPSbp2Tools.swift",
+      "sha256": "65dd34d9e5ac992db49ba7047bdbd6c8f6fd849137216f6ef94ccac461ecb1af"
+    },
+    "ASFW/MCP/ASFWMCPTelemetryTools.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPTelemetryTools.swift",
+      "sha256": "bdc240d8be74cef8a1b70154f51689cadd8b848d3907275be48d4aca6e1005c2"
+    },
+    "ASFW/MCP/ASFWMCPTestGate.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPTestGate.swift",
+      "sha256": "7e82b8dca291f6db31d3e8814c77bc8e9940af0839004f00215c3dc7b83757cf"
+    },
+    "ASFW/MCP/ASFWMCPToolCatalog.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPToolCatalog.swift",
+      "sha256": "4a934546034d680f0cc8bb98c2d85b7ca8e0411d52ec07f56db70883f5143d5e"
+    },
+    "ASFW/MCP/ASFWMCPToolDispatch.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPToolDispatch.swift",
+      "sha256": "7b4aaf7fe18dc6a0e61faeb5c2028576bbc792209eb1b8558025ce3a3b463266"
+    },
+    "ASFW/MCP/ASFWMCPTransactionSchemas.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPTransactionSchemas.swift",
+      "sha256": "c9ae311d004a1f50c26c7068f087e63f5e3d107c64745d804e83972a18965f84"
+    },
+    "ASFW/MCP/ASFWMCPWritePolicy.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/MCP/ASFWMCPWritePolicy.swift",
+      "sha256": "fa0a363700dff5d22233dda10e9c8b63c4fac08fbf1e4ae351ba1509f3ac27c9"
+    },
+    "ASFW/Models/ASFWLogCategoryCatalog.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/ASFWLogCategoryCatalog.swift",
+      "sha256": "b2797fd5499a14833b480af86477a133045147b0e5d9524c1eb210de03150c94"
+    },
+    "ASFW/Models/ASFWLogCategoryDescriptor.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/ASFWLogCategoryDescriptor.swift",
+      "sha256": "c6b0bac41597ee868a09d6a0be83fc333d324b403bbb8ea44299e4fde0ab757f"
+    },
+    "ASFW/Models/ASFWLogCategoryPreset.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/ASFWLogCategoryPreset.swift",
+      "sha256": "b26df9200fdb07587d0bb0927dba5d6ecc6892f573cfe69337d8027faf30480d"
+    },
+    "ASFW/Models/BoundedDeque.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/BoundedDeque.swift",
+      "sha256": "ba4d1c463f94a853ecea38cfc647b6ff3128b29dca056eff1d87e0a73c398bb7"
+    },
+    "ASFW/Models/DriverConnectorModels.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/DriverConnectorModels.swift",
+      "sha256": "73498e537e319954652671eb7a27549c362d19c532be80fe19dfb65c887fc4b0"
+    },
+    "ASFW/Models/DuetModels.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/DuetModels.swift",
+      "sha256": "47d7ee6a07920f9f021802f5c60c17d9f639fd922e0196a83b932228e2df2f39"
+    },
+    "ASFW/Models/RomCache.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/RomCache.swift",
+      "sha256": "81342a1d218343999015f5cd56fc7a427492c63572399ec3fc52d5f243b6dc9c"
+    },
+    "ASFW/Models/RomInterpreter.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/RomInterpreter.swift",
+      "sha256": "fe2de9f88c0d896ccdabaeea08464d9c569936b0aaa5e9c5cf0b511d2358ec0a"
+    },
+    "ASFW/Models/RomModels.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/RomModels.swift",
+      "sha256": "23a4ac74fbaf622ea84211fb50c5ccd6d092312e40fddc905ab21b7bde625c05"
+    },
+    "ASFW/Models/RomParser.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/RomParser.swift",
+      "sha256": "d6222460ba0e2516bcb897b79ad27dd3b155acdad1cec0a08c58702d166fdd20"
+    },
+    "ASFW/Models/RomSummarizer.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Models/RomSummarizer.swift",
+      "sha256": "27647e8ea0176b200b2985dddec64c7c5a12cf45a834fa9ddf11b24f1f41d775"
+    },
+    "ASFW/Models/SaffireAudioSettingsModels.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireAudioSettingsModels.swift",
+      "sha256": "ca4a2a9e7a0b3a7b3e87ea85972d615263e1c0e0c4357e5e43080f6e03cb0698"
+    },
+    "ASFW/Models/SaffireDSPMath.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireDSPMath.swift",
+      "sha256": "d322b703d8d219414249032c2039774f057064358ddb16da038adc947353c92b"
+    },
+    "ASFW/Models/SaffireEffectsCodec.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireEffectsCodec.swift",
+      "sha256": "752c652281d1a3186e12df0847e5d684dff944b22339be6f959a5068e0e182e9"
+    },
+    "ASFW/Models/SaffireEffectsModels.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireEffectsModels.swift",
+      "sha256": "c1f777d43f0132463327de4fc4f48cca72070ff6855fc37e92f8fcecbff63dd6"
+    },
+    "ASFW/Models/SaffireEffectsSnapshot.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireEffectsSnapshot.swift",
+      "sha256": "cb6ae66bd131d29948e444ac122912b928bf1942bdcd97875f4668d319900e93"
+    },
+    "ASFW/Models/SaffireEffectsStore.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireEffectsStore.swift",
+      "sha256": "78cb7765ae05c0a727ff03d1b78e261bd848510542fb2bc51e08628caae7a34f"
+    },
+    "ASFW/Models/SaffireLiveGain.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireLiveGain.swift",
+      "sha256": "f7e177dba82e320ca04d2471fd991b005a226dad486de4d85e6c2ce666bcb2c9"
+    },
+    "ASFW/Models/SaffireMixerModels.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireMixerModels.swift",
+      "sha256": "ab61a9b5b1ffac1d122ed0c221411c564a99e85b03f23d3be7ebb8ee67ed9484"
+    },
+    "ASFW/Models/SaffireModelCatalog.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireModelCatalog.swift",
+      "sha256": "ad1e104a5f4f2eccc82a8723c50b948f542b5b8e310ab81540c37ad833518ecf"
+    },
+    "ASFW/Models/SaffirePFLSession.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffirePFLSession.swift",
+      "sha256": "d3c9e4cd2a88b7bb0060c6bf5c5fa23e9a6d03cd7d84db743edcfb0503ddce7a"
+    },
+    "ASFW/Models/SaffireSnapshotFile.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireSnapshotFile.swift",
+      "sha256": "642c556aafa3f0b443c4cea9372e0731a6ee4f14eb2b64d9300fe4aaa057363c"
+    },
+    "ASFW/Models/SaffireSnapshotSignals.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireSnapshotSignals.swift",
+      "sha256": "3f5ef540a6c1e3016f576cc3ce4ade5214d7e8c0d7a9641bbeb22c4fb24d4d24"
+    },
+    "ASFW/Models/SaffireVRMLibrary.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireVRMLibrary.swift",
+      "sha256": "6288ca7fa4a82a7fbe00662297d5a2a75208b1d67bfc2d2ebab1c6e216f3e2ec"
+    },
+    "ASFW/ViewModels/ASFWDiagnosticsClient.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/ASFWDiagnosticsClient.swift",
+      "sha256": "626ef409945e86ba4d24bbf64d71a6581627da52da03d9d6f6a805cadf2b219c"
+    },
+    "ASFW/ViewModels/ASFWMCPControlViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/ASFWMCPControlViewModel.swift",
+      "sha256": "919d13346304e2c8e328da0f27bb2a6846780411d5dcf51b297050388b67fb74"
+    },
+    "ASFW/ViewModels/AudioDebugViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/AudioDebugViewModel.swift",
+      "sha256": "f2dcaec95f633d191e5231fc8366ad02089c612cd4b42aefac314013353ffbc9"
+    },
+    "ASFW/ViewModels/DebugViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DebugViewModel.swift",
+      "sha256": "ba5c793b95141bc2eeea35c53f38a1c95bd72aff36bde91156a5ec2bb1566ac4"
+    },
+    "ASFW/ViewModels/DiagnosticsReport.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsReport.swift",
+      "sha256": "df658b7233ecbf7f5dee7b8a704b5faf2d71b0c8303f4e7cb4ac15158b00fb9d"
+    },
+    "ASFW/ViewModels/DiagnosticsStore.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsStore.swift",
+      "sha256": "3f6cfdb1aa24575d08d55715b971d8727b401e5aef483a68a1c76e546076779f"
+    },
+    "ASFW/ViewModels/DiagnosticsTextFormatter+Bus.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Bus.swift",
+      "sha256": "79d1409ee78bbed917c5be2a28c8e7e73cccd42161c53dd6358a08c751fee814"
+    },
+    "ASFW/ViewModels/DiagnosticsTextFormatter+Hardware.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Hardware.swift",
+      "sha256": "2c2054b030dabab1424e63c80eb7d10988455d7d2d1ad5463d2939604cb8e1ad"
+    },
+    "ASFW/ViewModels/DiagnosticsTextFormatter+Milestones.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Milestones.swift",
+      "sha256": "425b411fcb8486d0ad578f028f3a9d848f4d37d2f53c564edd1bf1effe276b0d"
+    },
+    "ASFW/ViewModels/DiagnosticsTextFormatter+Topology.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Topology.swift",
+      "sha256": "b31421ca9d61a704694cf5185ba543560b53ac640da1302119716804d58d03c6"
+    },
+    "ASFW/ViewModels/DiagnosticsTextFormatter.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter.swift",
+      "sha256": "2dca84009a7f1440ae344b11d1b8b8a43411f480c7c818556c57cef6b8bd1905"
+    },
+    "ASFW/ViewModels/DiceRegisterModel.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/ViewModels/DiceRegisterModel.swift",
+      "sha256": "8444f429edbd51716d2b406b3342700a1cd3f732b24d10e20e99e026a15c60f7"
+    },
+    "ASFW/ViewModels/DiceReportStore.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiceReportStore.swift",
+      "sha256": "9301946fed21d5f8af322ecbf9d19021deb43be91f4c9f73b714324057946ba2"
+    },
+    "ASFW/ViewModels/DiceReportTextFormatter.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DiceReportTextFormatter.swift",
+      "sha256": "a178f83fc713944f385124b006afbd2cdec97eeb480dc1c122015add2a8624b4"
+    },
+    "ASFW/ViewModels/DriverLogViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DriverLogViewModel.swift",
+      "sha256": "58062202b0cf73a3c08886a5664d872c9993ac2e5374f8e45d6f038618b28062"
+    },
+    "ASFW/ViewModels/DriverViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DriverViewModel.swift",
+      "sha256": "3f7dde533a106709630e6d92155a4a377440afbd4a95bff2dc267f98d09d12bc"
+    },
+    "ASFW/ViewModels/DuetControlViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/DuetControlViewModel.swift",
+      "sha256": "f776fa6b01c3c59af1a9a1a7b556f0393a00ebe1155cd887c78fba769c5af3f3"
+    },
+    "ASFW/ViewModels/PhyDiagnostics.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/PhyDiagnostics.swift",
+      "sha256": "b9b9e0ad316ca03aea91ac5ffd7b7214118c396b322fdbf7a451bb8dc824a84b"
+    },
+    "ASFW/ViewModels/RomExplorerViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/RomExplorerViewModel.swift",
+      "sha256": "332be5da3f54e1bb0857cebfc3c274ec5ff0db4621ef9970a695ba3421d3e606"
+    },
+    "ASFW/ViewModels/SaffireMixerViewModel.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
+      "sha256": "1d82836f980acea7dc0042fdf5c14bb7013cf40ed5ae54a8dfb1093a2fce99cc"
+    },
+    "ASFW/ViewModels/TopologyViewModel.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/ViewModels/TopologyViewModel.swift",
+      "sha256": "fd4c22c1619fc5facbd4de9554642dff3288b0a956d2fdff0006271142c37704"
+    },
+    "ASFW/Views/AVCCommandView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/AVCCommandView.swift",
+      "sha256": "5a9d7006896f8ed54cce7df829edff4ee17a9f77728d508fe18f5200d4e56a45"
+    },
+    "ASFW/Views/AVCDebugView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/AVCDebugView.swift",
+      "sha256": "dc2f7eaa24a38c8a4dc0a318b0a9245e46d3d7f3828a293a626aeb5611097674"
+    },
+    "ASFW/Views/AudioDebugView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/AudioDebugView.swift",
+      "sha256": "0774d8c5d49871bc476e2fb8dd1255150cae42c64575379596239eb4f34a25eb"
+    },
+    "ASFW/Views/AudioTelemetryView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/AudioTelemetryView.swift",
+      "sha256": "b899e900d66c16b910821d549b9eedbab764dd21bc521aad4b3225ac50489eb4"
+    },
+    "ASFW/Views/BusResetHistoryView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/BusResetHistoryView.swift",
+      "sha256": "812d74b4b824bb89cdd7985875e47a98560d4359bb1968ca6e10762c07563122"
+    },
+    "ASFW/Views/BusResetPacketDiagram.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/BusResetPacketDiagram.swift",
+      "sha256": "fce1322d18e08f396ee7568b297fbc2155c19723c31646791a9e5805eae2edc8"
+    },
+    "ASFW/Views/CommandsView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/CommandsView.swift",
+      "sha256": "7833c6096bcb87973eb1e8e0533dfe1401775e482327857551f08180bdb94e4f"
+    },
+    "ASFW/Views/CompareSwapView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/CompareSwapView.swift",
+      "sha256": "9371c73c7319393854383b35ba61ef37aaa1d81172186b99c4c0847704eab90b"
+    },
+    "ASFW/Views/Components/InfoRow.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/Components/InfoRow.swift",
+      "sha256": "6021d8d140fab7de9ac836ea05ef703823a3a204f8af3f3640d4de50624f0364"
+    },
+    "ASFW/Views/Components/MetricCard.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/Components/MetricCard.swift",
+      "sha256": "a8da32cea9905c94dad50ae5478e47908b73d8b4267d4cd633d0b8fb5758b483"
+    },
+    "ASFW/Views/ControllerDetailView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/ControllerDetailView.swift",
+      "sha256": "aff4b8b162ddbc618e249c0391f504e97796308cd08b8fcc5c6e174505a0aa80"
+    },
+    "ASFW/Views/DVCaptureView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/DVCaptureView.swift",
+      "sha256": "c9e2a36ad8247cd964e4534b923f292e152a3eff5248f7928c05e91d31e18986"
+    },
+    "ASFW/Views/DeviceDiscoveryView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/DeviceDiscoveryView.swift",
+      "sha256": "570b70ff92a6aadf374c207e6ed4715f2546351befac2482063ee80d48b8e62f"
+    },
+    "ASFW/Views/DiagnosticsView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/DiagnosticsView.swift",
+      "sha256": "17aca88f68bb663af0cded7e2df4dec740b42a029f7da140c39996b695cecf4a"
+    },
+    "ASFW/Views/DiceReportView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/DiceReportView.swift",
+      "sha256": "031146eec642a2d690169a329ca52800e8c6dbb70899474292352c5f45bf909b"
+    },
+    "ASFW/Views/DriverLogRow.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/DriverLogRow.swift",
+      "sha256": "06f662f0dc168b2b72c0d942b0f5c182f1e7c2777ac60230d7f866a80aaca285"
+    },
+    "ASFW/Views/DuetControlView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/DuetControlView.swift",
+      "sha256": "cf3775e30a5079d40c94c6bfd28a049567087a99d95bb5f3ef27349736db7f89"
+    },
+    "ASFW/Views/LoggingSettingsView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/LoggingSettingsView.swift",
+      "sha256": "9ba7b8fc72d106e9f72bc2e139138c92702b308592cfd00d9bc469da5af9ebe7"
+    },
+    "ASFW/Views/MCPSettingsView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/MCPSettingsView.swift",
+      "sha256": "c16df6612499d69a35e375d623b9a28e255721a28b212d9d3889c65dc5496595"
+    },
+    "ASFW/Views/ModernContentView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/ModernContentView.swift",
+      "sha256": "9e157e183f054d5fc80d95f96b0efdf2016fbe2ab6b7bae2b5b948f1d38f8bbc"
+    },
+    "ASFW/Views/Modifiers/BoundedPlaceholder.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/Modifiers/BoundedPlaceholder.swift",
+      "sha256": "ad16f690e0eb1bcdcc3cb399d68286d3c377aa652cd781625c66dbf26e4d8127"
+    },
+    "ASFW/Views/OverviewView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/OverviewView.swift",
+      "sha256": "2357ad80014479ae5b0db9992d9e1d0598c99fb15f7f14b94fcad865db3c8764"
+    },
+    "ASFW/Views/PingView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/PingView.swift",
+      "sha256": "cbc4aa4d5db0576dd21897c798dbab6c68c233ca708c4d5f772c15ba7fa1d2e8"
+    },
+    "ASFW/Views/ReadWriteView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/ReadWriteView.swift",
+      "sha256": "c90ae3f550bca21bf2488134fc6b5df57ed371dff0e6d8f7a9e4cbb800920f72"
+    },
+    "ASFW/Views/RomExplorerView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/RomExplorerView.swift",
+      "sha256": "aeb5d938bdad47460aa32c25d8e60fe75c19c3784d90c4483ff9e5e00fc027c1"
+    },
+    "ASFW/Views/RxTelemetrySection.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/RxTelemetrySection.swift",
+      "sha256": "a5789fb582b0519b2490d616f0535fe0564e89f3a23d006c3d7c53cedb5ee2b3"
+    },
+    "ASFW/Views/SaffireDSPPanel.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
+      "sha256": "9f93fbe7c71fc9728a94e986e938c357c31f049913499640d537e46859d887b1"
+    },
+    "ASFW/Views/SaffireEffectsControls.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
+      "sha256": "b699e8e63eea57783306f53c6450ffca32a0be532e9f9f89805a11ef2fe4f6cf"
+    },
+    "ASFW/Views/SaffireMixerView.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireMixerView.swift",
+      "sha256": "4e5226364c36384ad589a363454c592fc6843db90df6a5961a4ae30884d65a04"
+    },
+    "ASFW/Views/SaffireMonitorHelp.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireMonitorHelp.swift",
+      "sha256": "3719cb19fc617c2b087bb937be756cce0b59a80f0175d7f9687328b50161d55f"
+    },
+    "ASFW/Views/SaffireSnapshotCommands.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireSnapshotCommands.swift",
+      "sha256": "75b0a452b57a6d4296839f8277e0065a5f25e00894d44ca550aefa144561ffee"
+    },
+    "ASFW/Views/SelfIDDetailView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/SelfIDDetailView.swift",
+      "sha256": "89b2d9c8f42c56a874edb0cdee2b8282f90f8b5a64d6bca5f32140ff3e06c3bb"
+    },
+    "ASFW/Views/SystemLogsView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/SystemLogsView.swift",
+      "sha256": "e4baf59275f8a809caf6aeb704ce9fcb185845c9fdc51739505633404d4eec81"
+    },
+    "ASFW/Views/TopologyView.swift": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/Views/TopologyView.swift",
+      "sha256": "905acc980d1f9e7437856f3e9fa2b42339a81d4cd59e2685b1963985f5500011"
+    },
+    "ASFW/fwicons.icon/Assets/FireWire_Logo.svg": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/fwicons.icon/Assets/FireWire_Logo.svg",
+      "sha256": "66f70d5fc8796ba8b05c23593d82890d71c51cbc9b1185dbe60b60fd90cfa960"
+    },
+    "ASFW/fwicons.icon/icon.json": {
+      "mode": "100644",
+      "path": "Apps/Diagnostics/fwicons.icon/icon.json",
+      "sha256": "c67032d93a62acfe67ac7190efb6a86a24d37898804659cfafc2b22cce9ba397"
+    },
+    "ASFWDriver/ASFWDriver.entitlements": {
+      "mode": "100644",
+      "path": "build-support/ASFWDriver/ASFWDriver.entitlements",
+      "sha256": "0f6327f0aee910dfc5581f73ab9f00985f0acf10430ae4542b2af7fdadb791da"
+    },
+    "ASFWDriver/Info.plist": {
+      "mode": "100644",
+      "path": "build-support/ASFWDriver/Info.plist",
+      "sha256": "6155246a4852ff87ada152dcd8ae389cd0a3f24e353a6fe08de18bb231aa1f78"
+    },
+    "ASFWTests/ASFWCapabilitiesTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/ASFWCapabilitiesTests.swift",
+      "sha256": "58898e25f962f00fae1334113bdda9e4daf806044b353d07a9e38626baf08410"
+    },
+    "ASFWTests/ASFWTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/ASFWTests.swift",
+      "sha256": "05f417a73d849fe2147dc1984aa1f1318f1d5669530658d38ab1d845085180df"
+    },
+    "ASFWTests/AVCNestedChannelTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/AVCNestedChannelTests.swift",
+      "sha256": "49a7e87883b9066a873b9f1a933a5dbd6e71c80629e2c02d074bb10a3bcd210b"
+    },
+    "ASFWTests/AVCSampleRateMappingTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/AVCSampleRateMappingTests.swift",
+      "sha256": "c6224aa32889e150117d55e146aed12cec5aedc34f7634888a2b6975a9559932"
+    },
+    "ASFWTests/AVCUnitWireParsingTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/AVCUnitWireParsingTests.swift",
+      "sha256": "fbd70919ba99215f34bc95fe16d729b86a4f6d83ebd017ba6e0444a4c5beb69a"
+    },
+    "ASFWTests/BoundedDequeTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/BoundedDequeTests.swift",
+      "sha256": "731a7bcfcd6551550d9748029cd912bf9966630e5bf9d11fd3df3255360963a8"
+    },
+    "ASFWTests/DVFrameAssemblerTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DVFrameAssemblerTests.swift",
+      "sha256": "67d87200987947e2af5cc53ffb3a5e114ad612475545979e30162b78c664a3aa"
+    },
+    "ASFWTests/DiceFixtures.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DiceFixtures.swift",
+      "sha256": "e1e507044af894fb503dc36a33da0454d491d46be5fc29fbbcc3d2f4e0bcf1cc"
+    },
+    "ASFWTests/DiceRegisterModelTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DiceRegisterModelTests.swift",
+      "sha256": "0304c27aa4c384d80e648903402a32ecaf8f0c247ede6b990492a9cdfbd439e5"
+    },
+    "ASFWTests/DiceReportTextFormatterTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DiceReportTextFormatterTests.swift",
+      "sha256": "4da4ad20e2aa79c11a32e263afa69990f18cab23add604d91412f24152b33bd5"
+    },
+    "ASFWTests/DiceWireTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DiceWireTests.swift",
+      "sha256": "fa1fef8a35c1fb8db286f4888624b49635b7711157530a0560a138bd13c78d80"
+    },
+    "ASFWTests/DriverExtensionHealthPolicyTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DriverExtensionHealthPolicyTests.swift",
+      "sha256": "b05ebef94accf0bd74500216a093fa27c0ce668b5ae704961a81b10628cfc6e1"
+    },
+    "ASFWTests/DriverLogViewModelTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DriverLogViewModelTests.swift",
+      "sha256": "98d0aeb85c364716454b2f526772a61cdf7ca7f8fa76f3613983d3e523ed951d"
+    },
+    "ASFWTests/DuetCodecTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DuetCodecTests.swift",
+      "sha256": "acdacade459f3d8480b19e20f3280083a820775e164dde30d73512cbcf3b5380"
+    },
+    "ASFWTests/DuetViewModelLogicTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/DuetViewModelLogicTests.swift",
+      "sha256": "0310d5dce8166fa926554e75b64b7cd00e88c0a2b63c48fba7d44002bbf9b028"
+    },
+    "ASFWTests/LogCategoryCatalogTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/LogCategoryCatalogTests.swift",
+      "sha256": "10658d42e60ef031b59bacbab277b8c350c04a45edf100dadc1be746680f6d7d"
+    },
+    "ASFWTests/MCP/ASFWMCPDiceRegisterMapTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/ASFWMCPDiceRegisterMapTests.swift",
+      "sha256": "16667e8ce7ff7b60ecf0ccbb2756f40de3244cd1e5bfbf664684f20001196a59"
+    },
+    "ASFWTests/MCP/MCPAvcFcpToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPAvcFcpToolsTests.swift",
+      "sha256": "cb83ec1f566c68876d1ed064ef4d53ebd4f841564e81201ea1ec5b717d1a2121"
+    },
+    "ASFWTests/MCP/MCPBeBoBToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPBeBoBToolsTests.swift",
+      "sha256": "be413c166579f93e2f85b569ce4db84c046932a97d280f9b47beed86be50283d"
+    },
+    "ASFWTests/MCP/MCPBusResetToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPBusResetToolsTests.swift",
+      "sha256": "7896ab827782c0e9493f92288ffcbbe2c30893b842696d78e5bed5a897dabe1b"
+    },
+    "ASFWTests/MCP/MCPCmpToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPCmpToolsTests.swift",
+      "sha256": "53bbd1a2d9bccdfdc914c4297df37008a530df0d8ce32277aae9fb3920bae55f"
+    },
+    "ASFWTests/MCP/MCPConsoleLogTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPConsoleLogTests.swift",
+      "sha256": "c22586b1943a54543d3c307250093cab0785a00ee214e8ec49979b9945eee1b6"
+    },
+    "ASFWTests/MCP/MCPControlViewModelTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPControlViewModelTests.swift",
+      "sha256": "c7103d6e3e130dedff7b239cc79ce014f2ff6116fb1436b1a16790f2996de58a"
+    },
+    "ASFWTests/MCP/MCPDiceTcatToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPDiceTcatToolsTests.swift",
+      "sha256": "dd67e5707be60db2d5dcc21443b108d09e62bf8a377261ab0438b5be2374eb3b"
+    },
+    "ASFWTests/MCP/MCPHardwareSmokeRunnerTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPHardwareSmokeRunnerTests.swift",
+      "sha256": "fb8038caffebf45ea1a47d299f27c1b5b655ed128f5ca74f32f7641d8f1f8695"
+    },
+    "ASFWTests/MCP/MCPHostTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPHostTests.swift",
+      "sha256": "d723f33a531f9e158bcafc3ea53e2865e7e2ef20c943606d50a38dd35b7891ae"
+    },
+    "ASFWTests/MCP/MCPHostedEndToEndTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPHostedEndToEndTests.swift",
+      "sha256": "9d0532c6d8e58ad0b89f5ccab0ed8cf051d95529fba03793874959325228515c"
+    },
+    "ASFWTests/MCP/MCPIrmCasToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPIrmCasToolsTests.swift",
+      "sha256": "41dbedec93466fbc6b571c1db418f341063d34afe6ec4191c5c3f6251de9775d"
+    },
+    "ASFWTests/MCP/MCPIrmReadToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPIrmReadToolsTests.swift",
+      "sha256": "cd0fe740bad415d37f6996ec4bff79c918c3eb16f62f9f2dade3894f08c5ce76"
+    },
+    "ASFWTests/MCP/MCPLiveDriverControlTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPLiveDriverControlTests.swift",
+      "sha256": "d6733efa8721456261dca59d2149eecbec88d6f5556e4e7ca8e8132b2171510c"
+    },
+    "ASFWTests/MCP/MCPLogToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPLogToolsTests.swift",
+      "sha256": "ca48dfde26a34e00f2101c4bec693762f6c06e9fa93a302f2a3ce2613eb36466"
+    },
+    "ASFWTests/MCP/MCPMockHarnessTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPMockHarnessTests.swift",
+      "sha256": "fdf6e48a4f05be0008de93db9fcc05670c09f969fd6fe7cdbd39ebfa80f2dbfc"
+    },
+    "ASFWTests/MCP/MCPRegisterToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPRegisterToolsTests.swift",
+      "sha256": "b5a7dbf997373c46c0a62b5bf8771231200e44d0dabf9391480bd63159b07650"
+    },
+    "ASFWTests/MCP/MCPSDKBridgeTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPSDKBridgeTests.swift",
+      "sha256": "f423447215a9ec96a83dc3e64019043106d0050dd7cc1061f000bb11ed218ec5"
+    },
+    "ASFWTests/MCP/MCPSbp2ToolsTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPSbp2ToolsTests.swift",
+      "sha256": "483482164b8d3131830d7d50aee73ca545fb8a83fff1d55db9be38cddd64c13c"
+    },
+    "ASFWTests/MCP/MCPTestGateTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPTestGateTests.swift",
+      "sha256": "f2e1e967b2a11d9e453e7a79d104d9b5d70ab6966de3dd4861ca1f9d0c304f41"
+    },
+    "ASFWTests/MCP/MCPToolDispatchTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPToolDispatchTests.swift",
+      "sha256": "2fb3de4a5f602c33a869fa3cedc53bf062e4032dac9cbde5fcfa6daab0ae0c26"
+    },
+    "ASFWTests/MCP/MCPTransactionSchemaTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPTransactionSchemaTests.swift",
+      "sha256": "33feda15f9cfe50417d6dffc2aadc8438132a31dd1e69a797b9b83db275219a7"
+    },
+    "ASFWTests/MCP/MCPWritePolicyTests.swift": {
+      "mode": "100644",
+      "path": "tests/Diagnostics/MCP/MCPWritePolicyTests.swift",
+      "sha256": "4d959dfdca375a15828a769555b5bf0ed6759bce3c6e75eed109f17ea6077741"
+    },
+    "Resources/VRM/README.md": {
+      "mode": "100644",
+      "path": "Resources/App/VRM/README.md",
+      "sha256": "725163261a1561298974c896299e3da38d7c0b91b3b1a006f7043ff4e08c521b"
+    },
+    "SaffireBranding.xcassets/Contents.json": {
+      "mode": "100644",
+      "path": "Resources/Branding/SaffireBranding.xcassets/Contents.json",
+      "sha256": "f5fb0e1f3a8142892ed092efb5955c1c2cc537003a89ad7bbdb9dade7fe8985f"
+    },
+    "SaffireBranding.xcassets/SaffireControlPanelMark.imageset/Contents.json": {
+      "mode": "100644",
+      "path": "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/Contents.json",
+      "sha256": "997a0f5a4f708a4d70c8e04b1a56e4127e1b37e2f7d4f165e5bff443fe054a41"
+    },
+    "SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel.png": {
+      "mode": "100644",
+      "path": "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel.png",
+      "sha256": "9eb278ecf89fd5a3af3c0faed1de52a62a922c1abfd99f9008780147fd15d5c5"
+    },
+    "SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel@2x.png": {
+      "mode": "100644",
+      "path": "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel@2x.png",
+      "sha256": "a66526ef84685c9a184978310a99680e8c9ce94773b04f4f4088fcda032d586c"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "7155e04b17691591a1f0b09c05b5280c670de80254d06e18bd204da67819db2f"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
+      "sha256": "9eb278ecf89fd5a3af3c0faed1de52a62a922c1abfd99f9008780147fd15d5c5"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
+      "sha256": "a66526ef84685c9a184978310a99680e8c9ce94773b04f4f4088fcda032d586c"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
+      "sha256": "f8b8e7ee653454a3492c5a1204f904a069fdcaae6302b8765f15ba6babed2b90"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
+      "sha256": "b3a342d8ad228772872bf2e4c429cc5580aa464212d268ad2f51be006bfd4889"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
+      "sha256": "a66526ef84685c9a184978310a99680e8c9ce94773b04f4f4088fcda032d586c"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
+      "sha256": "07393a8a208452e37032369e6ee1b2bc7b5dc468e6ea70143b936d00fa914c27"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
+      "sha256": "b3a342d8ad228772872bf2e4c429cc5580aa464212d268ad2f51be006bfd4889"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
+      "sha256": "13c3aefac53f9fbccda299d6ddaa99abf4bb2fd91f681a903fc8dc71e72d68bf"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
+      "sha256": "07393a8a208452e37032369e6ee1b2bc7b5dc468e6ea70143b936d00fa914c27"
+    },
+    "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
+      "sha256": "bdbecd5db8c4b9748953925934289b930aaa795b4acc10a8b8326ae37bfdf1d8"
+    },
+    "SaffireControlPanel/Assets.xcassets/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/Assets.xcassets/Contents.json",
+      "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    "SaffireControlPanel/ControlPanel.entitlements": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/ControlPanel.entitlements",
+      "sha256": "bca3b270fc85a510b90529fc246251843f4c0ac0cf8ceb9daf10eea9856fc07e"
+    },
+    "SaffireControlPanel/SaffireControlPanelApp.swift": {
+      "mode": "100644",
+      "path": "Apps/ControlPanel/SaffireControlPanelApp.swift",
+      "sha256": "b9d05f3078b5ee46123a00a1c8c203c8ecbdad5ad6a2767ba636ce7ea283d136"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "7155e04b17691591a1f0b09c05b5280c670de80254d06e18bd204da67819db2f"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
+      "sha256": "943203e5924a9b0ddf9b51a86f20f4904ae6891578267d9f53ac66683179c27f"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
+      "sha256": "b562e4bc901c374b439baa2a6934a57592e0d87b5b0c4979c21fe943f648479b"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
+      "sha256": "2cf653cdb42e7538c34a86e41f7f778c507e0e2c21696bab52636656ab42dd17"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
+      "sha256": "10cb5eb557aedecf57e5904e2d10f5ed01be2501f1115397bf01f0263c69bf2e"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
+      "sha256": "b562e4bc901c374b439baa2a6934a57592e0d87b5b0c4979c21fe943f648479b"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
+      "sha256": "f6325a03f464cf2f4ad18667bef1a5664ef13feb55fa445aad436973ed82953a"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
+      "sha256": "10cb5eb557aedecf57e5904e2d10f5ed01be2501f1115397bf01f0263c69bf2e"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
+      "sha256": "2220ea13121f00a532ea86a217bd9239a4ae8982d73311deef395c78373b6b39"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
+      "sha256": "f6325a03f464cf2f4ad18667bef1a5664ef13feb55fa445aad436973ed82953a"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
+      "sha256": "f3d0bfac989208e9fe15a2574204b83fc13c62d9c59a16c798da0bad50399bc1"
+    },
+    "SaffireDriverInstaller/Assets.xcassets/Contents.json": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Assets.xcassets/Contents.json",
+      "sha256": "10e3b5dc202f1cd9fad1f688c8fc9fe9e9669bf3f8295e67d216b10fd99b6f49"
+    },
+    "SaffireDriverInstaller/Installer.entitlements": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/Installer.entitlements",
+      "sha256": "43b217abba623f6e95c1887ff5d2846d717cf62641145b6e96eefae35403ed3b"
+    },
+    "SaffireDriverInstaller/SaffireDriverInstallerApp.swift": {
+      "mode": "100644",
+      "path": "Apps/DriverInstaller/SaffireDriverInstallerApp.swift",
+      "sha256": "9a8f36ff5bc66e9193fc5b6205983accfd0628e99c8a2a0e02ddeb31b0f64097"
+    },
+    "bump.sh": {
+      "mode": "100755",
+      "path": "build-support/bump.sh",
+      "sha256": "a60369b9f5e756608c6368aee98cc0974ae8d01a3b11ed769ed4c1565271cc5d"
+    },
+    "project.yml": {
+      "mode": "100644",
+      "path": "build-support/project.yml",
+      "sha256": "0addd355fde173cf29413526e8e4e9979043f78d5160a21db99ad41c27812000"
+    }
+  },
+  "replace_roots": [
+    "ASFW/",
+    "ASFWTests/",
+    "SaffireControlPanel/",
+    "SaffireDriverInstaller/",
+    "SaffireBranding.xcassets/",
+    "Resources/",
+    "ASFW.xctestplan",
+    "ASFWDriver/ASFWDriver.entitlements",
+    "ASFWDriver/Info.plist",
+    "bump.sh",
+    "project.yml"
+  ],
+  "schema_version": 1,
+  "source_commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e"
+}

@@ -1,0 +1,10 @@
+{
+  "team_id": "63NB2F4S55",
+  "app_id": "be.kdbo.saffire",
+  "driver_id": "be.kdbo.saffire.driver",
+  "signing_identity": "9D9CC34551802EEA8C31FCB315C0AAA0BFAB985E",
+  "upstream_commit": "ac8a124a683d2f8201cd14ee0d2de8265e4834f0",
+  "minimum_macos": "15.0",
+  "minimum_driverkit": "24.0",
+  "source_repository": "kdbo/saffire-macos"
+}

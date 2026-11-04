@@ -1,0 +1,203 @@
+import Foundation
+import Combine
+
+final class TestSampleRateObserver: SaffireSampleRateObserving {
+    var onChange: ((Double?) -> Void)?
+    var guid: UInt64?
+    var starts = 0
+    var stops = 0
+    func start(guid: UInt64) { self.guid = guid; starts += 1 }
+    func stop() { guid = nil; stops += 1 }
+    func emit(_ rate: Double?) { onChange?(rate) }
+}
+
+@MainActor @main struct MixerViewModelTests {
+    static func waitFor(_ predicate: () -> Bool) {
+        let limit = Date().addingTimeInterval(5)
+        while !predicate() && Date() < limit {
+            RunLoop.main.run(until: Date().addingTimeInterval(0.005))
+        }
+        assert(predicate(), "View model did not complete within the test deadline")
+    }
+    static func main() {
+        // Select the second of two real-connector discovery fixtures before
+        // the first snapshot. A retry after invalidation must keep that GUID.
+        let multi = ASFWDriverConnector()
+        var other = multi.device
+        other.guid += 1
+        multi.device.nodeId = 2
+        multi.discoveredDevices = [other, multi.device]
+        let observer = TestSampleRateObserver()
+        let selected = SaffireMixerViewModel(connector: multi, sampleRateObserver: observer, deviceGUID: multi.device.guid)
+        selected.startAutoRefresh()
+        waitFor { selected.snapshot != nil && !selected.isLoading }
+        assert(selected.snapshot?.device.guid == multi.device.guid && observer.guid == multi.device.guid)
+        selected.change(.level(0,55))
+        waitFor { !selected.isLoading && selected.pendingCount == 0 }
+        assert(selected.snapshot?.outputs.level(0) == 55)
+        multi.failWrite = true
+        selected.change(.level(0,20))
+        waitFor { selected.snapshot == nil && !selected.isLoading }
+        multi.failWrite = false
+        selected.refresh()
+        waitFor { selected.snapshot != nil && !selected.isLoading }
+        assert(selected.snapshot?.device.guid == multi.device.guid && observer.guid == multi.device.guid)
+        selected.stopAutoRefresh()
+        print("Live GUID selection passed: second device, CoreAudio binding, writes and retry after invalidation.")
+
+        let transport = ASFWDriverConnector()
+        transport.writeDelay = 0.02
+        let model = SaffireMixerViewModel(connector: transport)
+        model.refresh()
+        waitFor { model.snapshot != nil && !model.isLoading }
+        model.change(.level(2, 50))
+        model.change(.level(3, 60))
+        model.change(.level(3, 70))
+        assert(model.snapshot?.outputs.level(2) == 50)
+        assert(model.snapshot?.outputs.level(3) == 70)
+        assert(model.pendingCount == 2, "Latest unsent value should replace older slider value")
+        waitFor { !model.isLoading && model.pendingCount == 0 }
+        assert(model.snapshot?.outputs.level(2) == 50)
+        assert(model.snapshot?.outputs.level(3) == 70)
+        assert(transport.writes.count == 4, "Should send two parameters, each with its notice")
+
+        // Changes entered during an explicit refresh must not be lost.
+        model.refresh()
+        model.change(.level(2, 40))
+        waitFor { !model.isLoading && model.pendingCount == 0 }
+        assert(model.snapshot?.outputs.level(2) == 40)
+
+        transport.word(transport.ext + 0x54, 2)
+        model.refresh()
+        waitFor { !model.isLoading }
+        model.change(.level(2, 45))
+        let beforeSave = transport.writes.count
+        model.saveToDevice()
+        assert(!model.isSaving, "Save must not race pending edits")
+        waitFor { !model.isLoading }
+        model.saveToDevice()
+        assert(model.isSaving)
+        model.change(.level(2, 55))
+        waitFor { !model.isLoading }
+        assert(model.saveMessage != nil && model.errorMessage == nil)
+        assert(model.snapshot?.outputs.level(2) == 45, "Edits must not race flash storage")
+        assert(transport.writes.count == beforeSave + 3)
+
+        transport.failWrite = true
+        model.change(.level(2, 30))
+        model.change(.mute(3, true))
+        waitFor { model.errorMessage != nil }
+        assert(model.snapshot == nil && model.pendingCount == 0)
+        assert(model.errorMessage!.contains("cancelled"))
+        let completedWrites = transport.writes.count
+        RunLoop.main.run(until: Date().addingTimeInterval(0.1))
+        assert(transport.writes.count == completedWrites, "Failure must cancel unsent changes")
+        let rateBus = ASFWDriverConnector()
+        rateBus.word(DiceWire.generalBase + 40 + 0x5c, 48000)
+        let rateObserver = TestSampleRateObserver()
+        let rateModel = SaffireMixerViewModel(connector: rateBus, sampleRateObserver: rateObserver)
+        rateModel.startAutoRefresh()
+        waitFor { rateModel.snapshot != nil && !rateModel.isLoading }
+        assert(rateObserver.guid == rateBus.device.guid, "Observe only the selected physical GUID")
+        assert(rateModel.displayedSampleRate == 48000, "Use the device snapshot before a Core Audio rate is available")
+        let readsBeforeEvent = rateBus.bytesRead
+        rateObserver.emit(44100)
+        assert(rateModel.displayedSampleRate == 44100, "An external rate event must update the displayed rate immediately")
+        assert(rateModel.sampleRateText != "44", "44.1 kHz must not truncate to 44 kHz")
+        assert(rateModel.snapshot!.global.measuredRate == 48000, "A HAL nominal rate must not fabricate device clock/lock register state")
+        assert(rateBus.bytesRead == readsBeforeEvent && rateBus.writes.isEmpty, "Rate events must not refresh or write FireWire registers")
+        // ACKs may complete slowly under runner/system load. A stream which
+        // still makes verified progress must not expire from its pointer age.
+        rateBus.writeDelay = 0.09
+        rateModel.setStrip(mix: 0, inputs: [0], db: -6, pan: 0)
+        let gainBeforeEvent = rateModel.snapshot!.gain(output: 0, input: 0)
+        rateObserver.emit(48000)
+        assert(rateModel.displayedSampleRate == 48000 && rateModel.pendingCount == 1)
+        assert(rateModel.snapshot!.gain(output: 0, input: 0) == gainBeforeEvent, "Rate display updates must preserve pending mixer edits")
+        waitFor { !rateModel.isLoading && rateModel.pendingCount == 0 }
+        precondition(rateModel.errorMessage == nil,
+                     "Slow gain stream failed: \(rateModel.errorMessage ?? "none")")
+        let writesBeforeBankChange = rateBus.writes.count
+        rateBus.word(DiceWire.generalBase + 40 + 0x54, 0x401)
+        rateBus.word(DiceWire.generalBase + 40 + 0x5c, 96000)
+        rateObserver.emit(96000)
+        rateModel.routeOutputs([0x40], source: 0x14) // An old-bank click while the new snapshot is pending.
+        waitFor { !rateModel.isLoading && rateModel.snapshot?.rateBank == .mid }
+        assert(rateModel.snapshot!.source(destination: 0x40) == 0x20,
+               "A HAL rate-family change must automatically read the mid-rate route bank")
+        assert(rateModel.snapshot?.rateBank?.adatChannels == 4 && rateBus.writes.count == writesBeforeBankChange)
+        rateBus.word(DiceWire.generalBase + 40 + 0x54, 0x201)
+        rateBus.word(DiceWire.generalBase + 40 + 0x5c, 48000)
+        rateObserver.emit(48000)
+        waitFor { !rateModel.isLoading && rateModel.snapshot?.rateBank == .low }
+        assert(rateModel.snapshot!.source(destination: 0x40) == 0xb0 && rateBus.writes.count == writesBeforeBankChange,
+               "Returning to low rates must restore that bank's displayed routing without rewriting either bank")
+        rateObserver.emit(nil)
+        assert(rateModel.displayedSampleRate == 48000, "An unavailable HAL device falls back to the last register snapshot")
+        rateModel.stopAutoRefresh()
+        rateObserver.emit(44100)
+        assert(rateObserver.guid == nil && rateModel.coreAudioSampleRate == nil, "Hidden mixers must detach and ignore late callbacks")
+
+        // A bank read during clock settling can be unlocked. The later lock
+        // status must re-enable routing without a manual Refresh, including
+        // switches inside one rate family where no bank-change event occurs.
+        let lockBus = ASFWDriverConnector()
+        lockBus.word(DiceWire.generalBase + 40 + 0x4c, 0x20c)
+        lockBus.word(DiceWire.generalBase + 40 + 0x54, 0x201)
+        let lockObserver = TestSampleRateObserver()
+        let lockModel = SaffireMixerViewModel(connector: lockBus, sampleRateObserver: lockObserver)
+        lockModel.startAutoRefresh()
+        waitFor { lockModel.snapshot?.rateBank == .low && !lockModel.isLoading }
+        assert(lockModel.snapshot?.canRoute == true)
+        for (rate, index): (Double, UInt32) in [(96000, 4), (88200, 3), (48000, 2), (44100, 1)] {
+            lockBus.word(DiceWire.generalBase + 40 + 0x4c, index << 8 | 12)
+            lockBus.word(DiceWire.generalBase + 40 + 0x54, 0)
+            lockObserver.emit(rate)
+            waitFor { lockModel.clockLocked == false && !lockModel.isLoading &&
+                lockModel.snapshot?.rateBank == SaffireRateBank(rateHz: rate) }
+            assert(lockModel.snapshot?.canRoute == false, "Loss of lock must disable both input and output routing")
+            lockBus.word(DiceWire.generalBase + 40 + 0x54, index << 8 | 1)
+            lockBus.word(DiceWire.generalBase + 40 + 0x5c, UInt32(rate))
+            waitFor { lockModel.clockLocked == true && !lockModel.isLoading }
+            assert(lockModel.snapshot?.canRoute == true,
+                   "A Locked header must not leave the routing menus disabled after sample-rate settling")
+        }
+        assert(lockBus.writes.isEmpty, "Clock lock transitions must not write routing or mixer defaults")
+        lockModel.stopAutoRefresh()
+
+        // Meter samples must not invalidate all faders through the parent model.
+        var consoleNotifications = 0
+        var meterNotifications = 0
+        let consoleSubscription = rateModel.objectWillChange.sink { consoleNotifications += 1 }
+        let meterSubscription = rateModel.meterState.objectWillChange.sink { meterNotifications += 1 }
+        let meter = rateModel.meterState
+        meter.update(SaffireMeterLevels(inputs: [0: 1]), at: 10)
+        meter.update(SaffireMeterLevels(inputs: [0: 0]), at: 10.25)
+        assert(consoleNotifications == 0 && meterNotifications == 2,
+               "Meter refreshes must notify only meter views, preserving live fader gestures")
+        assert(abs(SaffireConsole.db(meter.levels.inputs[0]!) + 12) < 0.001)
+        meter.clear()
+        assert(!meter.available && meter.levels.inputs.isEmpty, "A disconnected device must clear its meters")
+        meter.update(SaffireMeterLevels(inputs: [0: 0.1]), at: 20)
+        assert(abs(meter.levels.inputs[0]! - 0.1) < 0.000001, "A new connection must not inherit old peaks")
+        withExtendedLifetime((consoleSubscription, meterSubscription)) {}
+
+        // Keep meters alive while a stream of fader changes is pending.
+        let meterBus = ASFWDriverConnector()
+        meterBus.word(meterBus.ext + 0x54, 4) // general peak capability
+        meterBus.writeDelay = 0.1
+        let meterModel = SaffireMixerViewModel(connector: meterBus, sampleRateObserver: TestSampleRateObserver())
+        meterModel.startAutoRefresh()
+        waitFor { meterModel.snapshot != nil && !meterModel.isLoading }
+        meterModel.meterState.clear()
+        meterModel.change(.level(0, 20))
+        meterModel.change(.level(1, 30))
+        meterModel.change(.level(2, 40))
+        waitFor { meterModel.metersAvailable }
+        assert(meterModel.pendingCount > 0, "Meters must update before a continuous control sequence finishes")
+        waitFor { !meterModel.isLoading && meterModel.pendingCount == 0 }
+        meterModel.stopAutoRefresh()
+        assert(!meterModel.metersAvailable, "Stopping the visible mixer clears the meter presentation")
+        print("Mixer UI queue tests passed: immediate preview, coalescing, failure cancellation and event-driven sample rate without register polling.")
+    }
+}

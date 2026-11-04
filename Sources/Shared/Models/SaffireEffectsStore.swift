@@ -1,0 +1,115 @@
+// Main-thread parameter projections; all device I/O remains on the mixer queue.
+import Foundation
+import Combine
+
+final class SaffireEffectsStore: ObservableObject {
+    @Published private(set) var revision=0
+    @Published private(set) var gainReduction=[0.0,0.0]
+    private(set) var session=SaffireEffectsSession()
+    private(set) var ready=false
+    private(set) var connected=false
+    private(set) var library:SaffireVRMLibrary?
+    private(set) var message:String?
+    private var guid:UInt64?
+    private var adoptionKey:Data?
+    var onEdit:((SaffireEffectsChange)->Bool)?
+    func clear() {adoptionKey=nil;connected=false;ready=false;gainReduction=[0,0];revision += 1}
+    func adopt(_ snapshot:SaffireMixerSnapshot) {
+        guard let hardware=snapshot.effectsHardware else {clear();return}
+        if guid != snapshot.device.guid {session=Self.load(snapshot.device.guid) ?? SaffireEffectsSession();ready=false;adoptionKey=nil;guid=snapshot.device.guid}
+        var key=Data()
+        if hardware.modelID==8,hardware.raw.count>=0x5e0 {
+            key.append(hardware.raw[0x70..<0x80]);key.append(hardware.raw[0x190..<0x5e0])
+        } else {key=hardware.raw}
+        key.append(SaffireWire.bytes(snapshot.global.nominalRateIndex));key.append(SaffireWire.bytes(snapshot.global.clockRateIndex))
+        guard adoptionKey != key else {return};adoptionKey=key
+        let previousRate=session.rate
+        if hardware.modelID==8 {
+            let candidate=(hardware.savedParameters.flatMap {matches($0,hardware:hardware) ? $0:nil}) ?? session
+            ready=matches(candidate,hardware:hardware)
+            if ready {session=candidate}
+            message=ready ? nil:"Current FX knob values are unavailable. Use FX defaults only if you want to replace the current effects."
+        } else {ready=true;message=nil}
+        SaffireEffectsSnapshot.read(hardware,into:&session)
+        let index=Int(snapshot.global.sourceLocked ? snapshot.global.nominalRateIndex:snapshot.global.clockRateIndex)
+        let rates=[32000,44100,48000,88200,96000,176400,192000]
+        if rates.indices.contains(index) {session.rate=rates[index]}
+        connected=hardware.running
+        if hardware.modelID==8,session.dspMode=="VRM",previousRate != session.rate {
+            if library != nil {
+                let expected=session
+                DispatchQueue.main.async { [weak self] in
+                    guard let self,self.connected,self.session==expected else {return}
+                    var previous=expected;previous.rate=previousRate
+                    self.submit(previous:previous,current:expected)
+                }
+            } else {message="Reload the VRM library to apply this listening scene at the new sample rate."}
+        }
+        if ready,let guid,let data=try? JSONEncoder().encode(session) {UserDefaults.standard.set(data,forKey:"Saffire.Effects.\(guid)")}
+        revision += 1
+    }
+    private static func load(_ guid:UInt64)->SaffireEffectsSession? {
+        guard let data=UserDefaults.standard.data(forKey:"Saffire.Effects.\(guid)") else {return nil}
+        return try? JSONDecoder().decode(SaffireEffectsSession.self,from:data)
+    }
+    private func matches(_ candidate:SaffireEffectsSession,hardware:SaffireEffectsHardware)->Bool {
+        var target=candidate;target.dspMode="FX"
+        guard let plan=try? SaffireEffectsCodec.plan(.init(previous:target,current:target,forceFX:true),hardware:hardware) else {return false}
+        for action in plan {
+            if case .write(let offset,let data)=action {
+                guard offset+data.count<=hardware.raw.count else {return false}
+                for i in stride(from:0,to:data.count,by:4) {
+                    let a=Float(bitPattern:SaffireWire.word(data,i)),b=Float(bitPattern:hardware.word(offset+i))
+                    if !b.isFinite || abs(a-b)>max(0.00001,abs(a)*0.00001) {return false}
+                }
+            }
+        }
+        return true
+    }
+    func update(_ edit:(inout SaffireEffectsSession)->Void) {
+        let previous=session;var next=session;edit(&next)
+        guard next != previous else {return}
+        submit(previous:previous,current:next)
+    }
+    private func submit(previous:SaffireEffectsSession,current:SaffireEffectsSession,force:Bool=false) {
+        guard connected || force else {return}
+        let change=SaffireEffectsChange(previous:previous,current:current,forceFX:force,library:library)
+        if onEdit?(change)==true {session=current;message=nil;revision += 1}
+    }
+    func dsp(_ index:Int,_ edit:(inout SaffireChannelEffects)->Void) {
+        guard ready else {return}
+        update {edit(&$0.dsp[index]);if $0.dspLink {$0.dsp[1]=$0.dsp[0]}}
+    }
+    func setInputMode(_ mode:String,channel:Int) {update {$0.inputModes[channel]=mode}}
+    func selectMode(_ mode:String) {
+        if mode=="VRM",library==nil {loadBundledLibrary()}
+        guard mode != "VRM" || library != nil else {return}
+        if mode=="VRM",let library,library.scene(session)==nil,let first=library.scenes.first {selectScene(first)}
+        else {update {$0.dspMode=mode}}
+    }
+    func defaults() {
+        var next=SaffireEffectsSession();next.rate=session.rate;next.dspMode="FX"
+        submit(previous:session,current:next,force:true)
+    }
+    func loadBundledLibrary(resources:URL?=Bundle.main.resourceURL) {
+        guard library==nil else {return}
+        do {installLibrary(try SaffireVRMLibrary.bundled(resources:resources))}
+        catch {message=error.localizedDescription;revision += 1}
+    }
+    // Explicit source injection supports offline fixtures and developer tools.
+    func loadLibrary(_ url:URL) {
+        do {installLibrary(try SaffireVRMLibrary(directory:url))}
+        catch {message=error.localizedDescription;revision += 1}
+    }
+    private func installLibrary(_ imported:SaffireVRMLibrary) {
+        library=imported;message=nil;revision += 1
+        if connected,session.dspMode=="VRM",imported.scene(session) != nil {
+            var previous=session;previous.rate=0
+            submit(previous:previous,current:session)
+        }
+    }
+    func selectScene(_ scene:SaffireVRMScene) {
+        update {$0.vrmRoomUID=scene.roomUID;$0.vrmSpeakerUID=scene.speakerUID;$0.vrmPositionUID=scene.positionUID;$0.room=scene.room;$0.speaker=scene.speaker;$0.dspMode="VRM"}
+    }
+    func setGainReduction(_ values:[Double]) {if gainReduction != values {gainReduction=values}}
+}

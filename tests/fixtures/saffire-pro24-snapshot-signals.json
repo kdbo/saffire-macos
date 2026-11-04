@@ -1,0 +1,618 @@
+{
+  "binarySHA256": "147157ca2ff8aaec57f0e5c286b67e96a6c887121761546fb74ebfe3129bd603",
+  "evidence": "Original Pro24_IpSigTab at 0x100151e00 (33 entries) and Pro24_OpSigTab at 0x100152430 (43 entries), 48 bytes per entry. Fields: type,index,aux,block/channel for low/mid/high rates, name pointer.",
+  "router": {
+    "source_ids": [
+      {
+        "type": 0,
+        "idx": 0,
+        "name": "Anlg In 1",
+        "id_48k": "0x42",
+        "id_96k": "0x42",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 1,
+        "name": "Anlg In 2",
+        "id_48k": "0x43",
+        "id_96k": "0x43",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 2,
+        "name": "Anlg In 3",
+        "id_48k": "0x40",
+        "id_96k": "0x40",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 3,
+        "name": "Anlg In 4",
+        "id_48k": "0x41",
+        "id_96k": "0x41",
+        "id_192k": null
+      },
+      {
+        "type": 2,
+        "idx": 0,
+        "name": "SPDIF 1",
+        "id_48k": "0x06",
+        "id_96k": "0x06",
+        "id_192k": null
+      },
+      {
+        "type": 2,
+        "idx": 1,
+        "name": "SPDIF 2",
+        "id_48k": "0x07",
+        "id_96k": "0x07",
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 0,
+        "name": "ADAT In 1",
+        "id_48k": "0x10",
+        "id_96k": "0x10",
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 1,
+        "name": "ADAT In 2",
+        "id_48k": "0x11",
+        "id_96k": "0x11",
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 2,
+        "name": "ADAT In 3",
+        "id_48k": "0x12",
+        "id_96k": "0x12",
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 3,
+        "name": "ADAT In 4",
+        "id_48k": "0x13",
+        "id_96k": "0x13",
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 4,
+        "name": "ADAT In 5",
+        "id_48k": "0x14",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 5,
+        "name": "ADAT In 6",
+        "id_48k": "0x15",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 6,
+        "name": "ADAT In 7",
+        "id_48k": "0x16",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 1,
+        "idx": 7,
+        "name": "ADAT In 8",
+        "id_48k": "0x17",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 0,
+        "name": "DAW 1",
+        "id_48k": "0xb0",
+        "id_96k": "0xb0",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 1,
+        "name": "DAW 2",
+        "id_48k": "0xb1",
+        "id_96k": "0xb1",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 2,
+        "name": "DAW 3",
+        "id_48k": "0xb2",
+        "id_96k": "0xb2",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 3,
+        "name": "DAW 4",
+        "id_48k": "0xb3",
+        "id_96k": "0xb3",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 4,
+        "name": "DAW 5",
+        "id_48k": "0xb4",
+        "id_96k": "0xb4",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 5,
+        "name": "DAW 6",
+        "id_48k": "0xb5",
+        "id_96k": "0xb5",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 6,
+        "name": "DAW 7",
+        "id_48k": "0xb6",
+        "id_96k": "0xb6",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 7,
+        "name": "DAW 8",
+        "id_48k": "0xb7",
+        "id_96k": "0xb7",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 0,
+        "name": "FromMix1",
+        "id_48k": "0x20",
+        "id_96k": "0x20",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 1,
+        "name": "FromMix2",
+        "id_48k": "0x21",
+        "id_96k": "0x21",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 2,
+        "name": "FromMix3",
+        "id_48k": "0x22",
+        "id_96k": "0x22",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 3,
+        "name": "FromMix4",
+        "id_48k": "0x23",
+        "id_96k": "0x23",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 4,
+        "name": "FromMix5",
+        "id_48k": "0x24",
+        "id_96k": "0x24",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 5,
+        "name": "FromMix6",
+        "id_48k": "0x25",
+        "id_96k": "0x25",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 6,
+        "name": "FromMix7",
+        "id_48k": "0x26",
+        "id_96k": "0x26",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 7,
+        "name": "FromMix8",
+        "id_48k": "0x27",
+        "id_96k": "0x27",
+        "id_192k": null
+      },
+      {
+        "type": 2,
+        "idx": 2,
+        "name": "SPDIF 3",
+        "id_48k": "0x04",
+        "id_96k": "0x04",
+        "id_192k": null
+      },
+      {
+        "type": 2,
+        "idx": 3,
+        "name": "SPDIF 4",
+        "id_48k": "0x05",
+        "id_96k": "0x05",
+        "id_192k": null
+      },
+      {
+        "type": 6,
+        "idx": 0,
+        "name": "Off",
+        "id_48k": "0xf0",
+        "id_96k": "0xf0",
+        "id_192k": "0xf0"
+      }
+    ],
+    "destination_ids": [
+      {
+        "type": 3,
+        "idx": 0,
+        "name": "ToHost1",
+        "id_48k": "0xb0",
+        "id_96k": "0xb0",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 1,
+        "name": "ToHost2",
+        "id_48k": "0xb1",
+        "id_96k": "0xb1",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 2,
+        "name": "ToHost3",
+        "id_48k": "0xb2",
+        "id_96k": "0xb2",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 3,
+        "name": "ToHost4",
+        "id_48k": "0xb3",
+        "id_96k": "0xb3",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 4,
+        "name": "ToHost5",
+        "id_48k": "0xb4",
+        "id_96k": "0xb4",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 5,
+        "name": "ToHost6",
+        "id_48k": "0xb5",
+        "id_96k": "0xb5",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 6,
+        "name": "ToHost7",
+        "id_48k": "0xb6",
+        "id_96k": "0xb6",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 7,
+        "name": "ToHost8",
+        "id_48k": "0xb7",
+        "id_96k": "0xb7",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 8,
+        "name": "ToHost9",
+        "id_48k": "0xb8",
+        "id_96k": "0xb8",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 9,
+        "name": "ToHost10",
+        "id_48k": "0xb9",
+        "id_96k": "0xb9",
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 10,
+        "name": "ToHost11",
+        "id_48k": "0xba",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 11,
+        "name": "ToHost12",
+        "id_48k": "0xbb",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 12,
+        "name": "ToHost13",
+        "id_48k": "0xbc",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 3,
+        "idx": 13,
+        "name": "ToHost14",
+        "id_48k": "0xbd",
+        "id_96k": null,
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 0,
+        "name": "Mon. 1 ",
+        "id_48k": "0x40",
+        "id_96k": "0x40",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 1,
+        "name": "Mon. 2",
+        "id_48k": "0x41",
+        "id_96k": "0x41",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 2,
+        "name": "Line 3",
+        "id_48k": "0x42",
+        "id_96k": "0x42",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 3,
+        "name": "Line 4",
+        "id_48k": "0x43",
+        "id_96k": "0x43",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 4,
+        "name": "Line 5",
+        "id_48k": "0x44",
+        "id_96k": "0x48",
+        "id_192k": null
+      },
+      {
+        "type": 0,
+        "idx": 5,
+        "name": "Line 6",
+        "id_48k": "0x45",
+        "id_96k": "0x49",
+        "id_192k": null
+      },
+      {
+        "type": 2,
+        "idx": 0,
+        "name": "SPDIF 1.1",
+        "id_48k": "0x06",
+        "id_96k": "0x06",
+        "id_192k": null
+      },
+      {
+        "type": 2,
+        "idx": 1,
+        "name": "SPDIF 1.2",
+        "id_48k": "0x07",
+        "id_96k": "0x07",
+        "id_192k": null
+      },
+      {
+        "type": 4,
+        "idx": 0,
+        "name": "Loop. 1",
+        "id_48k": "0xbe",
+        "id_96k": "0xba",
+        "id_192k": null
+      },
+      {
+        "type": 4,
+        "idx": 1,
+        "name": "Loop. 2",
+        "id_48k": "0xbf",
+        "id_96k": "0xbb",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 0,
+        "name": "ToMix1",
+        "id_48k": "0x20",
+        "id_96k": "0x20",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 1,
+        "name": "ToMix2",
+        "id_48k": "0x21",
+        "id_96k": "0x21",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 2,
+        "name": "ToMix3",
+        "id_48k": "0x22",
+        "id_96k": "0x22",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 3,
+        "name": "ToMix4",
+        "id_48k": "0x23",
+        "id_96k": "0x23",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 4,
+        "name": "ToMix5",
+        "id_48k": "0x24",
+        "id_96k": "0x24",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 5,
+        "name": "ToMix6",
+        "id_48k": "0x25",
+        "id_96k": "0x25",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 6,
+        "name": "ToMix7",
+        "id_48k": "0x26",
+        "id_96k": "0x26",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 7,
+        "name": "ToMix8",
+        "id_48k": "0x27",
+        "id_96k": "0x27",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 8,
+        "name": "ToMix9",
+        "id_48k": "0x28",
+        "id_96k": "0x28",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 9,
+        "name": "ToMix10",
+        "id_48k": "0x29",
+        "id_96k": "0x29",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 10,
+        "name": "ToMix11",
+        "id_48k": "0x2a",
+        "id_96k": "0x2a",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 11,
+        "name": "ToMix12",
+        "id_48k": "0x2b",
+        "id_96k": "0x2b",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 12,
+        "name": "ToMix13",
+        "id_48k": "0x2c",
+        "id_96k": "0x2c",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 13,
+        "name": "ToMix14",
+        "id_48k": "0x2d",
+        "id_96k": "0x2d",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 14,
+        "name": "ToMix15",
+        "id_48k": "0x2e",
+        "id_96k": "0x2e",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 15,
+        "name": "ToMix16",
+        "id_48k": "0x2f",
+        "id_96k": "0x2f",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 16,
+        "name": "ToMix17",
+        "id_48k": "0x30",
+        "id_96k": "0x30",
+        "id_192k": null
+      },
+      {
+        "type": 5,
+        "idx": 17,
+        "name": "ToMix18",
+        "id_48k": "0x31",
+        "id_96k": "0x31",
+        "id_192k": null
+      },
+      {
+        "type": 6,
+        "idx": 0,
+        "name": "Off",
+        "id_48k": "0xf0",
+        "id_96k": "0xf0",
+        "id_192k": "0xf0"
+      }
+    ]
+  }
+}

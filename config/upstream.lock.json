@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/kdbo/saffire-asfw.git",
+  "commit": "314a7738280bfd3a678ff3c67e3a050ee0500696",
+  "upstream_repository": "https://github.com/mrmidi/ASFireWire.git",
+  "upstream_base": "ac8a124a683d2f8201cd14ee0d2de8265e4834f0",
+  "source_product_commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+  "source_driver_tree": "26883b167bc7a1b33a8ca32d1aac9695228978bd",
+  "stage": "beta21-parity-composition",
+  "upstream_upgrade": false
+}

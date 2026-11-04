@@ -1,0 +1,2418 @@
+{
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "blob": "78a44d5d1a45ac16270eae7b828477819a19d941",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128.png": {
+    "blob": "a041eeb1921c44a8c3ea6fc060e6f473944ac352",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png": {
+    "blob": "bb7ccd9a210b62c5a11828f866fc314b530a3f42",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16.png": {
+    "blob": "7b6bd860f4059712a625aa3c516dad5785200196",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png": {
+    "blob": "21bab0abf46aeb8b7109306c902f21fddcf1855e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256.png": {
+    "blob": "bb7ccd9a210b62c5a11828f866fc314b530a3f42",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png": {
+    "blob": "ec41a6dd88f0b666f64e1e0a24908917ed7136ee",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32.png": {
+    "blob": "21bab0abf46aeb8b7109306c902f21fddcf1855e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png": {
+    "blob": "d9cd73c2ce9eb5b8aee6d279eae5782519a56ae6",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512.png": {
+    "blob": "ec41a6dd88f0b666f64e1e0a24908917ed7136ee",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png": {
+    "blob": "cddcf829be6a560eee4209793ce9161692ed999f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/Assets.xcassets/Contents.json": {
+    "blob": "f223229d3bb31f7cb8bd5ca05dec684d49f13a18",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/Assets.xcassets/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/ControlPanel.entitlements": {
+    "blob": "e2ef030a58e4562b8f96a7eac5b7adbc4e50a913",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/ControlPanel.entitlements",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/ControlPanel/SaffireControlPanelApp.swift": {
+    "blob": "714ddab8accb68803b0f58a6cc17f1267d2a4e5f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireControlPanel/SaffireControlPanelApp.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ASFW-Bridging-Header.h": {
+    "blob": "27d1d2232602bdd817b33c266ed44d7af4d21626",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ASFW-Bridging-Header.h",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ASFWApp.swift": {
+    "blob": "cce0af5e7ee02aa72d855e48a22eba569cc84781",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ASFWApp.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/App.entitlements": {
+    "blob": "02815370ac22e514ff43635cc15c28153b7c1107",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/App.entitlements",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Assets.xcassets/AccentColor.colorset/Contents.json": {
+    "blob": "eb8789700816459c1e1480e0b34781d9fb78a1ca",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Assets.xcassets/AccentColor.colorset/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "blob": "3f00db43ec3c8b462759505d635dc5545d4e8e50",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Assets.xcassets/AppIcon.appiconset/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Assets.xcassets/Contents.json": {
+    "blob": "73c00596a7fca3f3d4bdd64053b69d86745f9e10",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Assets.xcassets/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/CoreAudio/AudioWrappers.swift": {
+    "blob": "321fd8498fddc6a9551681fbd5e0ce74887169e9",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/CoreAudio/AudioWrappers.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DVCaptureAtomics.c": {
+    "blob": "70e5e03c20ef09ea16bee3198e6259fdbf4b1ffd",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DVCaptureAtomics.c",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DVCaptureAtomics.h": {
+    "blob": "931be072443ec536bb660d587e9e380f87815188",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DVCaptureAtomics.h",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DVFileWriter.swift": {
+    "blob": "dd2d3701006c88f3a86d8ba2f335d9d1606347ac",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DVFileWriter.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DVFrameAssembler.swift": {
+    "blob": "51942a101560e4de352fba11a710d146bb337b80",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DVFrameAssembler.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+AVC.swift": {
+    "blob": "b8a4efe1b44d218af491d761d808cb4420533457",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+AVC.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+AudioStreaming.swift": {
+    "blob": "7af3ed89e953a7bf728b10f5361b2e99ca1f4db3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+AudioStreaming.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+AudioTelemetry.swift": {
+    "blob": "f1296a0fb5a39ffdb8af9ebf21306336a235316d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+AudioTelemetry.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+ConfigROM.swift": {
+    "blob": "b8d408be23adc0e37658daeef6859021fafc0e9b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+ConfigROM.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+DVCapture.swift": {
+    "blob": "308f417c6ac560811522c6cfe68486c5e02e5b58",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+DVCapture.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+Duet.swift": {
+    "blob": "47183663ccad5b02d3d9088bd191a0a53c457e3e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+Duet.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+IRM.swift": {
+    "blob": "749d321fa70c0cd0e30858be7c1245f289fa0873",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+IRM.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+LogRing.swift": {
+    "blob": "6a932939f3489a1978665fd1f0fa7b73c1501736",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+LogRing.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+LoggingConfig.swift": {
+    "blob": "e791f729d8c48dbca07daa1be23207ac8648b9b0",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+LoggingConfig.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverConnector+Status.swift": {
+    "blob": "2a9471d8e3af9bcd02a90f94d26dde232ef20ba7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+Status.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/DriverModels.swift": {
+    "blob": "e8688521068d10b9c37f641dd1c075b91c16d2cc",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Item.swift": {
+    "blob": "ad440aa35b28e91929e79790968a2624f1cfbe42",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Item.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPAudioStreamTools.swift": {
+    "blob": "0b063ba6944e6926652d59acaeb29d8506b1dfc1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPAudioStreamTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPAvcFcpTools.swift": {
+    "blob": "44f282722d10ac2b2f35c0414206bf8f06ad088a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPAvcFcpTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPBeBoBTools.swift": {
+    "blob": "5789a76c50b4db634615f4a04791f4d76612dddc",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPBeBoBTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPBusResetTools.swift": {
+    "blob": "5e1e01dbde1f4fd81546275469fa32404c13e34d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPBusResetTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPCmpTools.swift": {
+    "blob": "2c2d71f780d30fff873c52aab25f0ff2721d1969",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPCmpTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPConsoleLog.swift": {
+    "blob": "32b361377a3f3541aed9237c9c97fc6bdc05a89c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPConsoleLog.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPCore.swift": {
+    "blob": "e7dffafd8225b02f94a7f81ac030016799ac81ce",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPCore.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPDiceRegisterMap.swift": {
+    "blob": "f2f7e5f355686319247cfeb11ab62d9dc4742df8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPDiceRegisterMap.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPDiceTcatTools.swift": {
+    "blob": "c21ab1a01d9419513d4537db08ce3f17952a65bf",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPDiceTcatTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPDriverControl.swift": {
+    "blob": "9571a35437342580500435cfbcd8e08b63a85ac4",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPDriverControl.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPHardwareSmokeRunner.swift": {
+    "blob": "07d1a55bd26e1e79ffa603c104d930173e0d96a3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPHardwareSmokeRunner.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPHost.swift": {
+    "blob": "7b6af05f43f6d7a371e369ed57e64c1406de18f7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPHost.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPIrmAllocationTools.swift": {
+    "blob": "a97db3d81857a1bd7032c21ff8535867fc399e3f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPIrmAllocationTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPIrmCasTools.swift": {
+    "blob": "33e36f37172f3c0ea003b05c46039a912bdabbf7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPIrmCasTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPLiveDriverControl.swift": {
+    "blob": "002f3dfd534c8fd6931547cc82f72512c8b30150",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPLiveDriverControl.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPLogTools.swift": {
+    "blob": "165250b7f4bb99662764ba325c45070c17154bad",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPLogTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPMockTransport.swift": {
+    "blob": "431890c33d826c07047dc5ecddf1d652187beb90",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPMockTransport.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPModels.swift": {
+    "blob": "2b1f478d2e870c6d9d6abcb7650ffe60b9a7be38",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPOhciTools.swift": {
+    "blob": "52b4c2e501f5295835e04b443a2eb4cb62ea0b40",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPOhciTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPRegisterTools.swift": {
+    "blob": "8a92c15dcb5b75a8bf2a644e8712b08dade38617",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPRegisterTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPResourceCatalog.swift": {
+    "blob": "ad4322fb3fbb1bf2dd7560702cee66ab9e578f9a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPResourceCatalog.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPSDKBridge.swift": {
+    "blob": "ea630e74b1cfaf4c5cf8c77649d307ec34ede748",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPSDKBridge.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPSbp2Tools.swift": {
+    "blob": "b9532ef05fe8e43b2b8a49c01c2a9f2d3ab00bc3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPSbp2Tools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPTelemetryTools.swift": {
+    "blob": "870e438deac85ea70693fdd2bb2644ab2a7fa14f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPTelemetryTools.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPTestGate.swift": {
+    "blob": "39e8332e7790e004fa626260d20b58d5775542e3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPTestGate.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPToolCatalog.swift": {
+    "blob": "5a31c5a016de93c94e0a13594fe13f551a26ebea",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPToolCatalog.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPToolDispatch.swift": {
+    "blob": "d540f4c2d766c02f274b06b7cb9db952a914903b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPToolDispatch.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPTransactionSchemas.swift": {
+    "blob": "b6f2a72925637e48967c27d7ef6c9c233ae66a15",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPTransactionSchemas.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/MCP/ASFWMCPWritePolicy.swift": {
+    "blob": "f371b9805fd0cd789f04a04928b4ca3aa6a43290",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/MCP/ASFWMCPWritePolicy.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/ASFWLogCategoryCatalog.swift": {
+    "blob": "b40a3d400657a2d81d2d3f2f0af03561621f2f3b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/ASFWLogCategoryCatalog.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/ASFWLogCategoryDescriptor.swift": {
+    "blob": "d4fbede98320775c0d08295e60cc1f879857f9ae",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/ASFWLogCategoryDescriptor.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/ASFWLogCategoryPreset.swift": {
+    "blob": "9e8fe5ace054bd5dfdd3349fb9ecc17c327db74f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/ASFWLogCategoryPreset.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/DuetModels.swift": {
+    "blob": "e0562bd915109f4bf2170c65f83730e1a1a3f35c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/DuetModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/RomCache.swift": {
+    "blob": "964a34a12f424c63c45ebf0352ad47502cf9f56a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/RomCache.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/RomInterpreter.swift": {
+    "blob": "da842ff2c0e7e51baf162178c818b5c5875fe874",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/RomInterpreter.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/RomModels.swift": {
+    "blob": "17b4993836fccba958e19edd43eb14e08f841a6b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/RomModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/RomParser.swift": {
+    "blob": "e39dc578471b68cc2dba12f9b776dc515c696933",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/RomParser.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Models/RomSummarizer.swift": {
+    "blob": "63fda556212c4e31c7a57a109327bce507428eea",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/RomSummarizer.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/ASFWDiagnosticsClient.swift": {
+    "blob": "f2992bfb5497a81a77c898702ee53a7462312391",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/ASFWDiagnosticsClient.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/ASFWMCPControlViewModel.swift": {
+    "blob": "498983ac5e6fa304414bc107d750740a15a3ba71",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/ASFWMCPControlViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/AudioDebugViewModel.swift": {
+    "blob": "37ccdd7337d7b04f796fbf1ea42676d5e4111aed",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/AudioDebugViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DebugViewModel.swift": {
+    "blob": "2575b0e3f2f51ebf4f803497f3353db954e6bda6",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DebugViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsReport.swift": {
+    "blob": "d06fc951903b2195d0550965a33f6e9d23697966",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsReport.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsStore.swift": {
+    "blob": "4c179110a3e50ff26a64e698710a11b403bd2d88",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsStore.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Bus.swift": {
+    "blob": "fb3a797d94b142008ad750a05670337a90538bba",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsTextFormatter+Bus.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Hardware.swift": {
+    "blob": "4335f9a938c8d1b05d25311866422db690ee851c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsTextFormatter+Hardware.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Milestones.swift": {
+    "blob": "e6660bf3ae46557dc5b8fda9c4cfa0f185e15779",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsTextFormatter+Milestones.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter+Topology.swift": {
+    "blob": "ea6c00b14c9c06979fb2db60ce250b51ab63d826",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsTextFormatter+Topology.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiagnosticsTextFormatter.swift": {
+    "blob": "481398d95e249c34c3a16e52f142fa20852bdb30",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiagnosticsTextFormatter.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiceReportStore.swift": {
+    "blob": "516e385916f1844200030b1092c4aaf1bfc75125",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiceReportStore.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DiceReportTextFormatter.swift": {
+    "blob": "c2146da9e4ee6241927d4f47bf70e0cd142e8496",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiceReportTextFormatter.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DriverLogViewModel.swift": {
+    "blob": "8f13bec7b596c27ffe91eef69e5e16f377343aa7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DriverLogViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DriverViewModel.swift": {
+    "blob": "ff09729ef412487e2858da2665cc19e99a76362e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DriverViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/DuetControlViewModel.swift": {
+    "blob": "3ea1d12fb5f71cafaf4bed46df43834f5175799a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DuetControlViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/PhyDiagnostics.swift": {
+    "blob": "377bb80552f0b7b2427cf4de3196cf7c9140ab78",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/PhyDiagnostics.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/RomExplorerViewModel.swift": {
+    "blob": "d0ddf556ad0fbe660903234957448ac7646c1284",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/RomExplorerViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/ViewModels/TopologyViewModel.swift": {
+    "blob": "f26ce9ec33d28f7059132cb981303c18102b2cd8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/TopologyViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/AVCCommandView.swift": {
+    "blob": "f624ef69e12db439d36fd02ce43633dcc93612fb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/AVCCommandView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/AVCDebugView.swift": {
+    "blob": "c73942601d7a3227434ea498f0698351fa6e32ba",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/AVCDebugView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/AudioDebugView.swift": {
+    "blob": "efb4527183dacefaa68e2a26559764b4d020cc23",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/AudioDebugView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/AudioTelemetryView.swift": {
+    "blob": "ed9b5ed56d156a53cc3e93ac34a1a703e0081b51",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/AudioTelemetryView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/BusResetHistoryView.swift": {
+    "blob": "64622b35b0f3806fc590cc8e5e0f02ad84001305",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/BusResetHistoryView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/BusResetPacketDiagram.swift": {
+    "blob": "a5acb72dea3a4f96076eb50095288139587c1c30",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/BusResetPacketDiagram.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/CommandsView.swift": {
+    "blob": "45d2163521ebb5a7c370c0dcf1b805f47d49c23a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/CommandsView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/CompareSwapView.swift": {
+    "blob": "8e3d1fc59ba624a35db857d97043fb86cd95ad12",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/CompareSwapView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/Components/InfoRow.swift": {
+    "blob": "bafb04d2ec61372fa1589e0a680221e8200c46ed",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/Components/InfoRow.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/Components/MetricCard.swift": {
+    "blob": "d092707ff8d23a91155d71747e30902cdb5c893c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/Components/MetricCard.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/ControllerDetailView.swift": {
+    "blob": "032ae7e29b4731aabdc41e653274e536a1a3f602",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/ControllerDetailView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/DVCaptureView.swift": {
+    "blob": "e1a339c27c6b5fc65324cc72db35a6b0d7ac1b7c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/DVCaptureView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/DeviceDiscoveryView.swift": {
+    "blob": "ae9b095f972b4d12de04bd32905d90b2f36037b7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/DeviceDiscoveryView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/DiagnosticsView.swift": {
+    "blob": "d634b2fc782d4e00900f2d55eb29d7a3f9e8ad33",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/DiagnosticsView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/DiceReportView.swift": {
+    "blob": "e8d1b7cc1a2166217ed2c0e11e734a8cde01da5c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/DiceReportView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/DriverLogRow.swift": {
+    "blob": "3b9e7a5f3d22145419584a4eaabae8d1043154ce",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/DriverLogRow.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/DuetControlView.swift": {
+    "blob": "736bc548b05c817d891d270c7253e278b7f86e75",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/DuetControlView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/LoggingSettingsView.swift": {
+    "blob": "06655087d60eddfc0c19c578f927db1fd48d0567",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/LoggingSettingsView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/MCPSettingsView.swift": {
+    "blob": "c562a7d0819cbc1d4b6981f7ae00f5ec1fe7242d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/MCPSettingsView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/ModernContentView.swift": {
+    "blob": "25d24d6293392390d245ba159e243598fddf07a5",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/ModernContentView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/Modifiers/BoundedPlaceholder.swift": {
+    "blob": "a7505db87b8de6b981996a09dc3608495330c5d5",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/Modifiers/BoundedPlaceholder.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/OverviewView.swift": {
+    "blob": "3b4a80cd59183a13804027d51ab6bcbb55f8cb87",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/OverviewView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/PingView.swift": {
+    "blob": "6ea7f3076f1e207adeb5b06a54069bcebf7e9dbd",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/PingView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/ReadWriteView.swift": {
+    "blob": "0c824ae456d3ea4fe708962825c5e1e50d1dbd64",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/ReadWriteView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/RomExplorerView.swift": {
+    "blob": "1a2c3ee1cd60ad66740d3645217f17022ddde6fd",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/RomExplorerView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/RxTelemetrySection.swift": {
+    "blob": "e7e27bee42f1b757b303271f862b4b79781f428f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/RxTelemetrySection.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/SelfIDDetailView.swift": {
+    "blob": "1f56de790498df5b0efb535bd7a4dffc9ff991b3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SelfIDDetailView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/SystemLogsView.swift": {
+    "blob": "3d53867c6497dc4d3da5d15b7a6b5454d07827a6",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SystemLogsView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/Views/TopologyView.swift": {
+    "blob": "d17005d62df541c98a7cde4735045b618b1a52aa",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/TopologyView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/fwicons.icon/Assets/FireWire_Logo.svg": {
+    "blob": "e868900be07a841658f80108ffd6e12ff7144e56",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/fwicons.icon/Assets/FireWire_Logo.svg",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/Diagnostics/fwicons.icon/icon.json": {
+    "blob": "5082e7ef1967e11a4d5a8a8eec60bb3c372d148f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/fwicons.icon/icon.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
+    "blob": "78a44d5d1a45ac16270eae7b828477819a19d941",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128.png": {
+    "blob": "4bc2c7d0550ae7af5ad2752e46b33168296b593e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png": {
+    "blob": "6c51c57ed7780be48f5c3c12d117a3d25b6fa20a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16.png": {
+    "blob": "b28a18d7552f503029e07023f11769c2452bd90f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png": {
+    "blob": "e6eed3bbd5d8cc62ebbc356a36636120d5bc9b48",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256.png": {
+    "blob": "6c51c57ed7780be48f5c3c12d117a3d25b6fa20a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png": {
+    "blob": "efaea6f2d1ea6a77a5f435c3c7052270d9bb6999",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32.png": {
+    "blob": "e6eed3bbd5d8cc62ebbc356a36636120d5bc9b48",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png": {
+    "blob": "61864e475657dce20f098023f501fd956980765a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512.png": {
+    "blob": "efaea6f2d1ea6a77a5f435c3c7052270d9bb6999",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png": {
+    "blob": "5fa1d0d4b068a13b5f998c43f68f37c56ddeb783",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Assets.xcassets/Contents.json": {
+    "blob": "f223229d3bb31f7cb8bd5ca05dec684d49f13a18",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Assets.xcassets/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/Installer.entitlements": {
+    "blob": "cd7582328d56bcd5c6f3e77ccbd1593bd652c0af",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/Installer.entitlements",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Apps/DriverInstaller/SaffireDriverInstallerApp.swift": {
+    "blob": "2919dd15cb62a5f0dfe4170706439f0a5b93b3fb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireDriverInstaller/SaffireDriverInstallerApp.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Devices/Saffire/ls56.json": {
+    "blob": "744db1efd17ff3d80160f9628e895ab28b16a19e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "docs/saffire-models/ls56.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Devices/Saffire/pro14.json": {
+    "blob": "dbbb1144820536a4f5afd1883a52fda1b2b28555",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "docs/saffire-models/pro14.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Devices/Saffire/pro24dsp.json": {
+    "blob": "2c6c3b3e490bf0019bdcdec61136ea49f4b2de26",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "docs/saffire-models/pro24dsp.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Devices/Saffire/pro26.json": {
+    "blob": "9510b1edecdf9e529f0f5e358dfcebf123525f1e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "docs/saffire-models/pro26.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Devices/Saffire/pro40.json": {
+    "blob": "16325c5d6c9ab1f7ad3099767d41a9c542d0cc7a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "docs/saffire-models/pro40.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Devices/Saffire/pro40d3.json": {
+    "blob": "e625290a61a28afc95dc6f0ed85eb97500365a6f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "docs/saffire-models/pro40d3.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "LICENSE": {
+    "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "LICENSE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "NOTICE": {
+    "blob": "037de08604eefae985fe5eea287a627674bd7322",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "NOTICE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "OPEN_SOURCE.md": {
+    "blob": "b3cb44edf9053b6989424b28061a4bbb6485e5f2",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "OPEN_SOURCE.md",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/App/VRM/README.md": {
+    "blob": "582031f044aaa7d48d8923981ebdcadd09712a35",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/Resources/VRM/README.md",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/Branding/SaffireBranding.xcassets/Contents.json": {
+    "blob": "74d6a722cf39b2dd5bef11f166e6ac9b99568a01",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireBranding.xcassets/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/Contents.json": {
+    "blob": "0511d200dd3c734ecfdd0c67382297df73c12916",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/Contents.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel.png": {
+    "blob": "a041eeb1921c44a8c3ea6fc060e6f473944ac352",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel@2x.png": {
+    "blob": "bb7ccd9a210b62c5a11828f866fc314b530a3f42",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel@2x.png",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/LICENSE": {
+    "blob": "261eeb9e9f8b2b4b0d119366dda99c6fd7d35c64",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/LICENSE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/eventsource/LICENSE.md": {
+    "blob": "1d7154314ce7df1bbcec09e1091e12ec5f5f985d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/eventsource/LICENSE.md",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-atomics/LICENSE.txt": {
+    "blob": "61b0c78195f2d00acaf658000eeca6ad406a3a29",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-atomics/LICENSE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-collections/LICENSE.txt": {
+    "blob": "61b0c78195f2d00acaf658000eeca6ad406a3a29",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-collections/LICENSE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-log/LICENSE.txt": {
+    "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-log/LICENSE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-log/NOTICE.txt": {
+    "blob": "ff1b6cafe69044c9a866bc146e54efae993a3752",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-log/NOTICE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-nio/LICENSE.txt": {
+    "blob": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-nio/LICENSE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-nio/NOTICE.txt": {
+    "blob": "f4389cb2a43ef6cfd85e1d060c6f8b8a90d753cc",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-nio/NOTICE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-nio/SHA1-NOTICE.txt": {
+    "blob": "9d03fb322e6b6354fd6f739feb33cf288d6d0bf1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-nio/SHA1-NOTICE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-nio/Sources/CNIOLLHTTP/LICENSE": {
+    "blob": "6c1512dd6bcd6de314673f8c2c7ff3fd6139f28e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-nio/Sources/CNIOLLHTTP/LICENSE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-nio/uSHET-LICENSE": {
+    "blob": "667e4cef6bdde58dfd18534383ff97ceabe55d9f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-nio/uSHET-LICENSE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-sdk/LICENSE": {
+    "blob": "4a93985763241755401a10678395303de4e720ba",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-sdk/LICENSE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Licenses/swift-system/LICENSE.txt": {
+    "blob": "004d67aff35d05d06650d50bf14a7ac789557e7c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Licenses/swift-system/LICENSE.txt",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/NOTICE": {
+    "blob": "037de08604eefae985fe5eea287a627674bd7322",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/NOTICE",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/Package.resolved": {
+    "blob": "eab32fe284f3c867f75ac756b488d45080af17d1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/Package.resolved",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/RECONSTRUCTION.json": {
+    "blob": "9f52e13b7c369e709d07039bf3c8a06029b54a5c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/RECONSTRUCTION.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/SOURCE-SHA256.json": {
+    "blob": "666bbfbec631096b9ef5fabd8c3dca380d0f5420",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/SOURCE-SHA256.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Resources/OpenSource/THIRD_PARTY_NOTICES.md": {
+    "blob": "4466b9bcd04df6a28403fa8a393e16fe4605b862",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "resources/OpenSource/THIRD_PARTY_NOTICES.md",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/ASFWDriverConnector.swift": {
+    "blob": "0ebc2ec2ee69e85f7f52585c8159accd261930b2",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ASFWDriverConnector.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/CoreAudio/SaffireSampleRateObserver.swift": {
+    "blob": "c3aeb8be849be74515f1443983ae7bc4455c2e6e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/CoreAudio/SaffireSampleRateObserver.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnector+Dice.swift": {
+    "blob": "8fd2a538ada67a91aa0a10e5bd44a90908cd6a4c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+Dice.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnector+Discovery.swift": {
+    "blob": "074570227607b68fdb0039ee9c68b57e6dae6128",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+Discovery.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnector+LegacyIO.swift": {
+    "blob": "1c37ddd380f4604fc126b1a801408fa8938fc362",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+LegacyIO.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnector+Lifecycle.swift": {
+    "blob": "84f569173fd3ea7a537b3257697a20d841a2dd40",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+Lifecycle.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnector+Saffire.swift": {
+    "blob": "68321703ab06ecb59a3b9d311869f6f531c9d941",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+Saffire.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnector+SaffireDSP.swift": {
+    "blob": "a13c95f134e846ba89bd803e0f1c2ff5ba4f1b11",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnector+SaffireDSP.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnectorErrorState.swift": {
+    "blob": "22b9bb244e2aa52bcb3832df3aa558e524ef1eb0",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnectorErrorState.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnectorLogStore.swift": {
+    "blob": "0e0094c563a2dd8b1f6cb9ce99282e9871160b30",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnectorLogStore.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverConnectorTransport.swift": {
+    "blob": "e219ad3430af3b96e765ef590cf4db1aa0706ec1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverConnectorTransport.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverExtensionRegistry.swift": {
+    "blob": "485b491e245cfd91e1816d3d9e71b33c61de538a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverExtensionRegistry.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/DriverInstallManager.swift": {
+    "blob": "710886f193577acc2c97257bea4f956512279aaf",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/DriverInstallManager.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/BoundedDeque.swift": {
+    "blob": "419bd344862dc040f766c9e4cd7feffce268ba98",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/BoundedDeque.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/DriverConnectorModels.swift": {
+    "blob": "c23879a49fc9d045c3e6269c5255c384ff4dda62",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/DriverConnectorModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireAudioSettingsModels.swift": {
+    "blob": "4b1c353f128e662b43859b69b1eefa142a9dbc1c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireAudioSettingsModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireDSPMath.swift": {
+    "blob": "acc86bf888798b4b199bd8af913f1a6203b50521",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireDSPMath.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireEffectsCodec.swift": {
+    "blob": "cd5eef1c4d5c1fa0df69f1404fa9cd28202c94a7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireEffectsCodec.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireEffectsModels.swift": {
+    "blob": "2ba0dffa6335f458bfa7556468eb83ad20141e41",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireEffectsModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireEffectsSnapshot.swift": {
+    "blob": "26d6c88f17e34f6d97799607c1e6890f5e1db645",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireEffectsSnapshot.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireEffectsStore.swift": {
+    "blob": "6858ba231ecd656fa6c0e61aecf222f924fc4025",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireEffectsStore.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireLiveGain.swift": {
+    "blob": "c94f720a565f8a6baedc531d51e8f81dc3772873",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireLiveGain.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireMixerModels.swift": {
+    "blob": "b2d166bf60847c1bcb7776e0ab05731b1a4ed8f7",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireMixerModels.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireModelCatalog.swift": {
+    "blob": "b7cd946ff97ede09a6a83d70c7f08c9b13994dc8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireModelCatalog.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffirePFLSession.swift": {
+    "blob": "760195baa01d83c47a360c29163021e93e621737",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffirePFLSession.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireSnapshotFile.swift": {
+    "blob": "40110279cf28543d9bc88fea94af67503732f408",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireSnapshotFile.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireSnapshotSignals.swift": {
+    "blob": "0144b5e47bc628a01de73cdfde838701ce356cc3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireSnapshotSignals.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Models/SaffireVRMLibrary.swift": {
+    "blob": "510e1a34a886092d1ea511b6899969d8ba1fed05",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Models/SaffireVRMLibrary.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/ViewModels/DiceRegisterModel.swift": {
+    "blob": "e56a1dc42a259789faee0ebc665edda0d3dffe3c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/DiceRegisterModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/ViewModels/SaffireMixerViewModel.swift": {
+    "blob": "5068dd2650b61eb308be87fe6d54df38c4c78ec3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/ViewModels/SaffireMixerViewModel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Views/SaffireDSPPanel.swift": {
+    "blob": "0a85ad22728ceb4e7b7cbe121b0f098288cf45d8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SaffireDSPPanel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Views/SaffireEffectsControls.swift": {
+    "blob": "33739031bf5ad530cffd09c1fda45d6f9ae64cd6",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SaffireEffectsControls.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Views/SaffireMixerView.swift": {
+    "blob": "e67b98f7e52e66dc4db39fc8ce4c7a89e8191251",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SaffireMixerView.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Views/SaffireMonitorHelp.swift": {
+    "blob": "bbfc44dcfffc457b743a4730ba339ce8bfcf5fb6",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SaffireMonitorHelp.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "Sources/Shared/Views/SaffireSnapshotCommands.swift": {
+    "blob": "2c736e2bab62cf926ad0a19eb892164327009f07",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW/Views/SaffireSnapshotCommands.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "build-support/ASFW.xctestplan": {
+    "blob": "d525008586bcf7600367ca37a39da7be75ecfcb9",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFW.xctestplan",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "build-support/ASFWDriver/ASFWDriver.entitlements": {
+    "blob": "aaf1b456ba008a1767faa9f89e5a502bf6117919",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWDriver/ASFWDriver.entitlements",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "build-support/ASFWDriver/Info.plist": {
+    "blob": "e42a97572a3f6f8b7bac5accd7dc9a7b05407fca",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWDriver/Info.plist",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "build-support/bump.sh": {
+    "blob": "157c6e164eca03b85d822642ba82f7fee0028444",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100755",
+    "path": "driver-source/bump.sh",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "build-support/project.yml": {
+    "blob": "7cea332c0476193695cacfc549c114fd3835b984",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/project.yml",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "config/development.json": {
+    "blob": "c1ebe689a2866f91550169140c76d9cd2c0bac9c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "config/development.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "config/distribution.json": {
+    "blob": "a941847f82a01a0b440a93afc709e623ddb8b914",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "config/distribution.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "config/release.json": {
+    "blob": "6ed9bfb5b722233a30e89c5622f440794720ebe8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "config/release.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "config/vrm-assets.json": {
+    "blob": "c24c6f570040c691f3662337ce6d4f8dc37709c8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "config/vrm-assets.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/check_profiles.py": {
+    "blob": "6eee902ce9947dae6b315fb8014d9078d275f998",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100755",
+    "path": "scripts/check_profiles.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/distribution_signing.py": {
+    "blob": "9ac871d6b12a887cf574e97312592a224cc12a83",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/distribution_signing.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/driver_compatibility.py": {
+    "blob": "4c9082ad628313c4f785236ce3904c6367d26e23",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/driver_compatibility.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/generate_saffire_catalog.py": {
+    "blob": "76af4fcac00e6f7255ce39a1b5d345b96ab151ac",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/generate_saffire_catalog.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/generate_saffire_snapshot_signals.py": {
+    "blob": "69aff289d2c2f6f8205a1e3f4f927794c3256cb1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/generate_saffire_snapshot_signals.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/import_signing.sh": {
+    "blob": "e474f73faa9b83fd0b7fb329a05048d075a8fb71",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/import_signing.sh",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/install_development.sh": {
+    "blob": "53b20bed0dd3304b8506fa4595d92026ff59b221",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100755",
+    "path": "scripts/install_development.sh",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/make_package.py": {
+    "blob": "e4bba1866f64850f46eac9fe6d119fde6c24f821",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/make_package.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/notarize_dmg.py": {
+    "blob": "128a4474fd6ceb2a6be026804023cee4f931a8b4",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/notarize_dmg.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/package_control_panel.py": {
+    "blob": "7d4ab6a70ab97010686268bd0b41e27189ec6328",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/package_control_panel.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/package_dmg.py": {
+    "blob": "199a6b4ab332341877e923e5f9411dc725fdb7f1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/package_dmg.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/release_version.py": {
+    "blob": "86ee7844605207b13c96e3109858c601c1e2f7da",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/release_version.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/sign_development.py": {
+    "blob": "8c18c85e5a0fd7302c567864ed904f2afbeee464",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100755",
+    "path": "scripts/sign_development.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/stage_vrm_assets.py": {
+    "blob": "aa5e6badc7069647405975bc9ea7606f92b550e6",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/stage_vrm_assets.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/test_driver_log_export.py": {
+    "blob": "8c1fcaae83fe845563567f74a80d005c2657fe08",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/test_driver_log_export.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/test_saffire_mixer.py": {
+    "blob": "280f0b4f11c1ac36e52a17e5699e42e1b55985eb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/test_saffire_mixer.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "scripts/test_saffire_snapshot_menu.py": {
+    "blob": "029eec1898ef83692131c06b64706b7569355fb8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "scripts/test_saffire_snapshot_menu.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/ASFWCapabilitiesTests.swift": {
+    "blob": "22c35f2013e09039a10a6108c3c8e91f26a5e8f8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/ASFWCapabilitiesTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/ASFWTests.swift": {
+    "blob": "81f75de9403b05473a20933aa9fd45e23bfbbdcf",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/ASFWTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/AVCNestedChannelTests.swift": {
+    "blob": "cfa5261c1762ea07a8ff24cfd730508b6c0ca4f9",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/AVCNestedChannelTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/AVCSampleRateMappingTests.swift": {
+    "blob": "89cb7d938d67d5c15d113069ac222d85b32535c1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/AVCSampleRateMappingTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/AVCUnitWireParsingTests.swift": {
+    "blob": "e277c3a118c3a171680e93f0cbbeec37a9ea034d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/AVCUnitWireParsingTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/BoundedDequeTests.swift": {
+    "blob": "cf1f40a2de50e6d331e3aa836952c352f339dc5e",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/BoundedDequeTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DVFrameAssemblerTests.swift": {
+    "blob": "a7ac0e89cfc987ade38bb8b490ceb22d0eb3dcb3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DVFrameAssemblerTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DiceFixtures.swift": {
+    "blob": "bfdfdad1d3b1c7ad0da9d50faabc4244b8b73dd2",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DiceFixtures.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DiceRegisterModelTests.swift": {
+    "blob": "fc0d7753392ed9255f4834e105941a7051c593f2",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DiceRegisterModelTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DiceReportTextFormatterTests.swift": {
+    "blob": "31674a50e06584a4650f900e7e89d5312801011a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DiceReportTextFormatterTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DiceWireTests.swift": {
+    "blob": "97b30e8524e3b0b3a09b19f9ecb43cbfc29d6b33",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DiceWireTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DriverExtensionHealthPolicyTests.swift": {
+    "blob": "6e55b8831eedbae6028f13ed11fe3671bb4b60bb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DriverExtensionHealthPolicyTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DriverLogViewModelTests.swift": {
+    "blob": "554bf5bb7e01d8be54961c43c13297df5b2e54ae",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DriverLogViewModelTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DuetCodecTests.swift": {
+    "blob": "f5f89ea076653d70ff85665b2355fe58baa5a958",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DuetCodecTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/DuetViewModelLogicTests.swift": {
+    "blob": "c41d6523997c575cb72de0101cf2d7a4b1985436",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/DuetViewModelLogicTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/LogCategoryCatalogTests.swift": {
+    "blob": "0149cd7063602d94d8715cba9a6cbe97048ce841",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/LogCategoryCatalogTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/ASFWMCPDiceRegisterMapTests.swift": {
+    "blob": "dfac04133065dfc31ec1bc4412acea15d57c06e0",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/ASFWMCPDiceRegisterMapTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPAvcFcpToolsTests.swift": {
+    "blob": "a68bfe0c7633b5a308e04451a6d0577b63bca515",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPAvcFcpToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPBeBoBToolsTests.swift": {
+    "blob": "d590862c1e0ae42d68f3461eff5db021d14817bd",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPBeBoBToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPBusResetToolsTests.swift": {
+    "blob": "c645f0c1e3396450e4c26c3f4396dfda55e1fd39",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPBusResetToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPCmpToolsTests.swift": {
+    "blob": "877e391143a8b756ce7ec1a98a25e528a110c7da",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPCmpToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPConsoleLogTests.swift": {
+    "blob": "37360f2f98b19ea020053e80ce4b1c62713ad33d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPConsoleLogTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPControlViewModelTests.swift": {
+    "blob": "7fa50e8f2017a1b7ae0cddd46bd68259892dab02",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPControlViewModelTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPDiceTcatToolsTests.swift": {
+    "blob": "543fd858c92bf09e92fa72e518b43489b70fce3d",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPDiceTcatToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPHardwareSmokeRunnerTests.swift": {
+    "blob": "4a2711abca9e0079910589ae19c657e873004ef5",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPHardwareSmokeRunnerTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPHostTests.swift": {
+    "blob": "cf2044bdc1eae97793d8a2613c9e03a40e7b0145",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPHostTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPHostedEndToEndTests.swift": {
+    "blob": "dc8f3d0dfd28227c2a7a6e9570eb38444c8a13bf",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPHostedEndToEndTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPIrmCasToolsTests.swift": {
+    "blob": "db55ca64fbb514c9f6e8424de2015d41648e2823",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPIrmCasToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPIrmReadToolsTests.swift": {
+    "blob": "2229f59bd0f7635984f76370719f9ba0a0d54ef3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPIrmReadToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPLiveDriverControlTests.swift": {
+    "blob": "5254316068a32199a552ecef44536772d5dcb766",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPLiveDriverControlTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPLogToolsTests.swift": {
+    "blob": "6460bc8ecfffcc90c7c65a9f8ae89fdf43f240b5",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPLogToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPMockHarnessTests.swift": {
+    "blob": "87a926d96bbd8556ac3580a4a2aad9b1369bc421",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPMockHarnessTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPRegisterToolsTests.swift": {
+    "blob": "939ae367afe20d23b5d1187921c4ce69907904e9",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPRegisterToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPSDKBridgeTests.swift": {
+    "blob": "6e665fcbe531c41680949eca41d5a0000d87f0e3",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPSDKBridgeTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPSbp2ToolsTests.swift": {
+    "blob": "1ee7a6bb75ad4446cbe3ae2f48f20ec4e3fd3a29",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPSbp2ToolsTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPTestGateTests.swift": {
+    "blob": "9480576d7c3522fff1954b4c9f6a7864af59a2a8",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPTestGateTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPToolDispatchTests.swift": {
+    "blob": "899bfebdf1669d019f1ee5bab555bd8095702bc1",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPToolDispatchTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPTransactionSchemaTests.swift": {
+    "blob": "a19a31bac7539b91c15c88470a20a3d953a0295b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPTransactionSchemaTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/Diagnostics/MCP/MCPWritePolicyTests.swift": {
+    "blob": "3ff6b8784165e74112b96ccfa56a9a80aa0c24b5",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "driver-source/ASFWTests/MCP/MCPWritePolicyTests.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/driver_connector_discovery_io.swift": {
+    "blob": "1d08131ce0fbc92f3de330c9eae46fab4e4cfebb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/driver_connector_discovery_io.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/driver_connector_error_state.swift": {
+    "blob": "9f8a96c2ce8f25f667aec372e9a779d7aedc7817",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/driver_connector_error_state.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/driver_connector_live_io.swift": {
+    "blob": "1c32e66072a30f18ed5dc4ce0f233da7cfeb5eda",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/driver_connector_live_io.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/driver_log_export.swift": {
+    "blob": "4b782a9d9490977d7455b88b0607ef0110ce2b24",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/driver_log_export.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/fixtures/saffire-dsp-oracle.json": {
+    "blob": "80d55723cbb04c3a23fb2ed6701a200f5b4a6388",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/fixtures/saffire-dsp-oracle.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/fixtures/saffire-pro24-snapshot-signals.json": {
+    "blob": "cd56a6f548cfb874c93f9547e45e1101bd761e75",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/fixtures/saffire-pro24-snapshot-signals.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/fixtures/saffire-snapshot-oracle.json": {
+    "blob": "68c8897505a6deb5bb70334a0404415a5c76e096",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/fixtures/saffire-snapshot-oracle.json",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/render_saffire_mixer.swift": {
+    "blob": "9030e1dd591d76b85a3fdfa0a4e1b70989e2d704",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/render_saffire_mixer.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_audio_settings.swift": {
+    "blob": "2546cdae7a3c0c8aa74b05ada8c02bd70c9c3e38",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_audio_settings.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_console.swift": {
+    "blob": "a28802712889d76b573e6e9ade7e78f3239d445b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_console.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_dsp_math.swift": {
+    "blob": "b807cc54f48d56c06ed7de4fbade0f7c8f2d7e51",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_dsp_math.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_dsp_transactions.swift": {
+    "blob": "84395b252dd431b8a45407013937a484944904f2",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_dsp_transactions.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_effects_store.swift": {
+    "blob": "8731c7f445659d19f629476a887bff1b625c1c2c",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_effects_store.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_live_gain.swift": {
+    "blob": "59bd598ee877d033b91c703729eae8036246a699",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_live_gain.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_mixer_transactions.swift": {
+    "blob": "76a7e01d8c58e70f3d75768e47c4771be9978791",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_mixer_transactions.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_mixer_viewmodel.swift": {
+    "blob": "3d166aecd32ecdef64848e607e21e37bdcaac5a0",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_mixer_viewmodel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_mixer_wire.swift": {
+    "blob": "7c9a45bc191d919ab80038eeee3e89e816211a95",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_mixer_wire.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_snapshot.swift": {
+    "blob": "825af8e31d36323fa448a022eb0821c2a50cfdfb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_snapshot.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_snapshot_menu.swift": {
+    "blob": "a0b2e329b471be5c9802b49df592e8822dc485d5",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_snapshot_menu.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_snapshot_viewmodel.swift": {
+    "blob": "5974e8937722dfe283172f18c753b4505f440ec4",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_snapshot_viewmodel.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/saffire_vrm_transactions.swift": {
+    "blob": "f6a83e38718da4cdc1e0d351e1844639e0f66e8b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/saffire_vrm_transactions.swift",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_control_panel_package.py": {
+    "blob": "27b4fcf816b09f82d74dec9fd7c198f80e84a931",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_control_panel_package.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_distribution_signing.py": {
+    "blob": "17252d746d8bf035b47e63d0b0ac60b25df6febe",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_distribution_signing.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_dmg_package.py": {
+    "blob": "ce2f5dce051071ec4d57a200b908f61eacf8c16f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_dmg_package.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_driver_compatibility.py": {
+    "blob": "b203f2a1cde42677d172ecaf85ff4dad480ea6f2",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_driver_compatibility.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_latency_log_messages.py": {
+    "blob": "3a22026ea5056064dbeead67f337a4d9f92ed895",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_latency_log_messages.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_notarization.py": {
+    "blob": "940e3e7764ddcae638c9afb55d38745c39d1a31a",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_notarization.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_optional_stream_restoration.py": {
+    "blob": "bd219715f821de7bb6f8512a5806f7161dd6fc29",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_optional_stream_restoration.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_profiles.py": {
+    "blob": "521c6949f347ad309c76d9541fe9cd0cb48edc5f",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_profiles.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_release_version.py": {
+    "blob": "e2d78a4fdf3b31cfebeb9e703c472af38cb6161b",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_release_version.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  },
+  "tests/test_vrm_assets.py": {
+    "blob": "536fb5146dffc334a7ac3db8369d68ba7f49ebcb",
+    "commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
+    "mode": "100644",
+    "path": "tests/test_vrm_assets.py",
+    "repository": "https://github.com/kdbo/saffire-macos",
+    "type": "blob"
+  }
+}

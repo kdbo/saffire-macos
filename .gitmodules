@@ -1,0 +1,3 @@
+[submodule "vendor/asfirewire"]
+	path = vendor/asfirewire
+	url = https://github.com/kdbo/saffire-asfw.git

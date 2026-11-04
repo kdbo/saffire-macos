@@ -1,0 +1,1736 @@
+{
+ "model": "pro26",
+ "display_name": "Saffire Pro 26",
+ "identity": {
+  "guid_model_bits_27_22": "0x12",
+  "kext_probe_name": "Saffire Pro26 (0x11 = \"Saffire Pro26 Tracker\")",
+  "mixcontrol_eFFDeviceType": 6,
+  "mixcontrol_descriptor": "Pro26Descriptor",
+  "mixcontrol_user_device": "CPro26UserDevice",
+  "firmware_resource": "Pro26Firmware.bin",
+  "chip": "DICE JR/Mini",
+  "our_driver_489dce1": "kSPro26ModelId=0x12, kNone (recognised only); 0x11 Tracker not listed",
+  "evidence": "Kext SaffireAudio::probe @0xc92: requires (GUID & 0xff00000000)==0x0400000000, model = (GUID low32 >> 22) compared with name table; Info.plist matches Unit_Spec_ID 0x130e / Unit_SW_Version 1 only. MixControl FFRoot::AssignDevice @0x100005388 accepts product IDs in mask 0xE03E0 (5,6,7,8,9,0x11,0x12,0x13); product ID from device+0x24c, or for flagged (DICE III) devices from device_firmware_info::productID (@0x100005452). FFRoot::Update jump table @0x100004cd2 maps product ID -> eFFDeviceType -> Descriptor::getDeviceType.",
+  "confidence": "verified"
+ },
+ "stream_geometry": {
+  "per_band": {
+   "32-48k": {
+    "capture_streams": {
+     "ATX0": {
+      "pcm_slots": 10,
+      "first": "ToHost1",
+      "last": "Loop. 2"
+     },
+     "ATX1": {
+      "pcm_slots": 8,
+      "first": "ToHost11",
+      "last": "ToHost18"
+     }
+    },
+    "playback_streams": {
+     "ARX0": {
+      "pcm_slots": 8,
+      "first": "DAW 1",
+      "last": "DAW 8"
+     }
+    },
+    "capture_total": 18,
+    "playback_total": 8
+   },
+   "88.2-96k": {
+    "capture_streams": {
+     "ATX0": {
+      "pcm_slots": 10,
+      "first": "ToHost1",
+      "last": "Loop. 2"
+     },
+     "ATX1": {
+      "pcm_slots": 4,
+      "first": "ToHost11",
+      "last": "ToHost14"
+     }
+    },
+    "playback_streams": {
+     "ARX0": {
+      "pcm_slots": 8,
+      "first": "DAW 1",
+      "last": "DAW 8"
+     }
+    },
+    "capture_total": 14,
+    "playback_total": 8
+   },
+   "176.4-192k": "not supported (Descriptor::canDoSampleRate)"
+  },
+  "method": "PCM slot count per AVS stream = highest router channel used for that AVS block +1 in MixControl <Model>_IpSigTab/_OpSigTab (48-byte entries: type, idx, aux, (blk,ch)@48k, (blk,ch)@96k, (blk,ch)@192k, name). For Pro 24 this reproduces the measured 16 capture / 8 playback @48k and 12/8 @96k.",
+  "confidence": "likely (router slot usage is a lower bound; the real stream sizes come from the device DICE TX/RX registers)",
+  "kext": "Kext has NO per-model geometry: Saffire::PopulateTxStruct @0xcb50 / PopulateRxStruct @0xcfde read TX/RX_NUMBER, TX/RX_SIZE and per stream ISO channel, #audio, #MIDI, speed and names from the device; PopulateDeviceStruct @0xc5b4 rejects >2 streams per direction (cmpl $0x3 at 0xc9d8). Bewezen.",
+  "midi": "MIDI quadlets per stream: read from device register (#MIDI field) by the kext; MixControl has no per-model MIDI info. Onbekend zonder hardware-read.",
+  "supported_rates_evidence": "Pro26Descriptor::canDoSampleRate"
+ },
+ "startup_init": {
+  "generic_kext_writes": "Kext is model-independent after probe: Saffire::RestartStreaming writes CLOCK_SELECT (global+0x4c) = (rateIndex<<8)|syncSource (or |8 variant) for every device @0xe3fe; ReportChannelAndSpeedToHardware writes TX/RX ISO channel/speed (4 AsyncWrites @0x1153e..0x1163b); StartStreams @0xff48 writes enable. No model branch in these paths (only GUID>>22 uses: probe @0xd36 and TCAT-eval-board check in PopulateDeviceStruct @0xc8d5). The Pro 24 CLOCK_SELECT-before-streaming write that fixed capture is therefore the same generic step for all models.",
+  "confidence": "verified (kext); effect per model unknown without hardware",
+  "mixcontrol": "Generic. clearAllSettings @0x10007fd70 is empty (ret). No input switches to restore."
+ },
+ "router": {
+  "block_ids": {
+   "0x0": "AES (S/PDIF coax ch6/7, optical-S/PDIF ch4/5 on JR/Mini; Pro40/LS56 coax ch0/1)",
+   "0x1": "ADAT",
+   "0x2": "Mixer (src: mix out 1-16; dst: mix in 1-16)",
+   "0x3": "Mixer in 17-18 (dst)",
+   "0x4": "InS0 (analog block 0)",
+   "0x5": "InS1 (analog block 1; Pro40/LS56)",
+   "0xa": "ARM (Pro24DSP DSP return)",
+   "0xb": "AVS0: src=ARX0 (host playback), dst=ATX0 (host capture)",
+   "0xc": "AVS1: src=ARX1, dst=ATX1",
+   "0xf": "Mute/Off"
+  },
+  "encoding": "EAP router entry = (src_byte<<8)|dst_byte, byte = block<<4|channel (same as SPro24RouterDefaults::EncodeEntry); MixControl IFFUserDevice::writePatch @0x10003c1ea loads per band with EAP opcode 0x80010001 (32-48k), 0x80020001 (88.2-96k), 0x80040001 (176.4-192k) via eap_impl_dice2::setRouting @0x1000101ce (flags|1).",
+  "default_profile": "Resources/Default.pro26, <..Router> xpoints \"ipType ipIdx opType opIdx\" translated through Pro26_IpSigTab/_OpSigTab",
+  "default_profile_attrs": {
+   "version": "3",
+   "active": "46"
+  },
+  "default_routes": [
+   {
+    "xml": [
+     0,
+     0,
+     3,
+     0
+    ],
+    "src": "Anlg In 1",
+    "dst": "ToHost1",
+    "eap_dst_src_48k": "0xb0<-0x40",
+    "eap_dst_src_96k": "0xb0<-0x40",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     1,
+     3,
+     1
+    ],
+    "src": "Anlg In 2",
+    "dst": "ToHost2",
+    "eap_dst_src_48k": "0xb1<-0x41",
+    "eap_dst_src_96k": "0xb1<-0x41",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     2,
+     3,
+     2
+    ],
+    "src": "Anlg In 3",
+    "dst": "ToHost3",
+    "eap_dst_src_48k": "0xb2<-0x42",
+    "eap_dst_src_96k": "0xb2<-0x42",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     3,
+     3,
+     3
+    ],
+    "src": "Anlg In 4",
+    "dst": "ToHost4",
+    "eap_dst_src_48k": "0xb3<-0x43",
+    "eap_dst_src_96k": "0xb3<-0x43",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     4,
+     3,
+     4
+    ],
+    "src": "Anlg In 5",
+    "dst": "ToHost5",
+    "eap_dst_src_48k": "0xb4<-0x44",
+    "eap_dst_src_96k": "0xb4<-0x44",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     5,
+     3,
+     5
+    ],
+    "src": "Anlg In 6",
+    "dst": "ToHost6",
+    "eap_dst_src_48k": "0xb5<-0x45",
+    "eap_dst_src_96k": "0xb5<-0x45",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     2,
+     0,
+     3,
+     6
+    ],
+    "src": "SPDIF 1",
+    "dst": "ToHost7",
+    "eap_dst_src_48k": "0xb6<-0x04",
+    "eap_dst_src_96k": "0xb6<-0x04",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     2,
+     1,
+     3,
+     7
+    ],
+    "src": "SPDIF 2",
+    "dst": "ToHost8",
+    "eap_dst_src_48k": "0xb7<-0x05",
+    "eap_dst_src_96k": "0xb7<-0x05",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     4,
+     0
+    ],
+    "src": "Off",
+    "dst": "Loop. 1",
+    "eap_dst_src_48k": "0xb8<-0xf0",
+    "eap_dst_src_96k": "0xb8<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     4,
+     1
+    ],
+    "src": "Off",
+    "dst": "Loop. 2",
+    "eap_dst_src_48k": "0xb9<-0xf0",
+    "eap_dst_src_96k": "0xb9<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     0,
+     3,
+     8
+    ],
+    "src": "ADAT In 1",
+    "dst": "ToHost11",
+    "eap_dst_src_48k": "0xc0<-0x18",
+    "eap_dst_src_96k": "0xc0<-0x14",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     1,
+     3,
+     9
+    ],
+    "src": "ADAT In 2",
+    "dst": "ToHost12",
+    "eap_dst_src_48k": "0xc1<-0x19",
+    "eap_dst_src_96k": "0xc1<-0x15",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     2,
+     3,
+     10
+    ],
+    "src": "ADAT In 3",
+    "dst": "ToHost13",
+    "eap_dst_src_48k": "0xc2<-0x1a",
+    "eap_dst_src_96k": "0xc2<-0x16",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     3,
+     3,
+     11
+    ],
+    "src": "ADAT In 4",
+    "dst": "ToHost14",
+    "eap_dst_src_48k": "0xc3<-0x1b",
+    "eap_dst_src_96k": "0xc3<-0x17",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     4,
+     3,
+     12
+    ],
+    "src": "ADAT In 5",
+    "dst": "ToHost15",
+    "eap_dst_src_48k": "0xc4<-0x1c",
+    "eap_dst_src_96k": null,
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     5,
+     3,
+     13
+    ],
+    "src": "ADAT In 6",
+    "dst": "ToHost16",
+    "eap_dst_src_48k": "0xc5<-0x1d",
+    "eap_dst_src_96k": null,
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     6,
+     3,
+     14
+    ],
+    "src": "ADAT In 7",
+    "dst": "ToHost17",
+    "eap_dst_src_48k": "0xc6<-0x1e",
+    "eap_dst_src_96k": null,
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     1,
+     7,
+     3,
+     15
+    ],
+    "src": "ADAT In 8",
+    "dst": "ToHost18",
+    "eap_dst_src_48k": "0xc7<-0x1f",
+    "eap_dst_src_96k": null,
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     5,
+     0,
+     0,
+     0
+    ],
+    "src": "FromMix1",
+    "dst": "Mon. 1",
+    "eap_dst_src_48k": "0x40<-0x20",
+    "eap_dst_src_96k": "0x40<-0x20",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     5,
+     1,
+     0,
+     1
+    ],
+    "src": "FromMix2",
+    "dst": "Mon. 2",
+    "eap_dst_src_48k": "0x41<-0x21",
+    "eap_dst_src_96k": "0x41<-0x21",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     5,
+     0,
+     0,
+     2
+    ],
+    "src": "FromMix1",
+    "dst": "Line 3",
+    "eap_dst_src_48k": "0x42<-0x20",
+    "eap_dst_src_96k": "0x42<-0x20",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     5,
+     1,
+     0,
+     3
+    ],
+    "src": "FromMix2",
+    "dst": "Line 4",
+    "eap_dst_src_48k": "0x43<-0x21",
+    "eap_dst_src_96k": "0x43<-0x21",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     5,
+     0,
+     0,
+     4
+    ],
+    "src": "FromMix1",
+    "dst": "Line 5",
+    "eap_dst_src_48k": "0x44<-0x20",
+    "eap_dst_src_96k": "0x44<-0x20",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     5,
+     1,
+     0,
+     5
+    ],
+    "src": "FromMix2",
+    "dst": "Line 6",
+    "eap_dst_src_48k": "0x45<-0x21",
+    "eap_dst_src_96k": "0x45<-0x21",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     2,
+     0
+    ],
+    "src": "Off",
+    "dst": "SPDIF 1.1",
+    "eap_dst_src_48k": "0x06<-0xf0",
+    "eap_dst_src_96k": "0x06<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     2,
+     1
+    ],
+    "src": "Off",
+    "dst": "SPDIF 1.2",
+    "eap_dst_src_48k": "0x07<-0xf0",
+    "eap_dst_src_96k": "0x07<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     0,
+     5,
+     0
+    ],
+    "src": "Anlg In 1",
+    "dst": "ToMix1",
+    "eap_dst_src_48k": "0x20<-0x40",
+    "eap_dst_src_96k": "0x20<-0x40",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     1,
+     5,
+     1
+    ],
+    "src": "Anlg In 2",
+    "dst": "ToMix2",
+    "eap_dst_src_48k": "0x21<-0x41",
+    "eap_dst_src_96k": "0x21<-0x41",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     2,
+     5,
+     2
+    ],
+    "src": "Anlg In 3",
+    "dst": "ToMix3",
+    "eap_dst_src_48k": "0x22<-0x42",
+    "eap_dst_src_96k": "0x22<-0x42",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     3,
+     5,
+     3
+    ],
+    "src": "Anlg In 4",
+    "dst": "ToMix4",
+    "eap_dst_src_48k": "0x23<-0x43",
+    "eap_dst_src_96k": "0x23<-0x43",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     4,
+     5,
+     4
+    ],
+    "src": "Anlg In 5",
+    "dst": "ToMix5",
+    "eap_dst_src_48k": "0x24<-0x44",
+    "eap_dst_src_96k": "0x24<-0x44",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     0,
+     5,
+     5,
+     5
+    ],
+    "src": "Anlg In 6",
+    "dst": "ToMix6",
+    "eap_dst_src_48k": "0x25<-0x45",
+    "eap_dst_src_96k": "0x25<-0x45",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     6
+    ],
+    "src": "Off",
+    "dst": "ToMix7",
+    "eap_dst_src_48k": "0x26<-0xf0",
+    "eap_dst_src_96k": "0x26<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     7
+    ],
+    "src": "Off",
+    "dst": "ToMix8",
+    "eap_dst_src_48k": "0x27<-0xf0",
+    "eap_dst_src_96k": "0x27<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     8
+    ],
+    "src": "Off",
+    "dst": "ToMix9",
+    "eap_dst_src_48k": "0x28<-0xf0",
+    "eap_dst_src_96k": "0x28<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     9
+    ],
+    "src": "Off",
+    "dst": "ToMix10",
+    "eap_dst_src_48k": "0x29<-0xf0",
+    "eap_dst_src_96k": "0x29<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     10
+    ],
+    "src": "Off",
+    "dst": "ToMix11",
+    "eap_dst_src_48k": "0x2a<-0xf0",
+    "eap_dst_src_96k": "0x2a<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     11
+    ],
+    "src": "Off",
+    "dst": "ToMix12",
+    "eap_dst_src_48k": "0x2b<-0xf0",
+    "eap_dst_src_96k": "0x2b<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     12
+    ],
+    "src": "Off",
+    "dst": "ToMix13",
+    "eap_dst_src_48k": "0x2c<-0xf0",
+    "eap_dst_src_96k": "0x2c<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     13
+    ],
+    "src": "Off",
+    "dst": "ToMix14",
+    "eap_dst_src_48k": "0x2d<-0xf0",
+    "eap_dst_src_96k": "0x2d<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     14
+    ],
+    "src": "Off",
+    "dst": "ToMix15",
+    "eap_dst_src_48k": "0x2e<-0xf0",
+    "eap_dst_src_96k": "0x2e<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     6,
+     0,
+     5,
+     15
+    ],
+    "src": "Off",
+    "dst": "ToMix16",
+    "eap_dst_src_48k": "0x2f<-0xf0",
+    "eap_dst_src_96k": "0x2f<-0xf0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     3,
+     0,
+     5,
+     16
+    ],
+    "src": "DAW 1",
+    "dst": "ToMix17",
+    "eap_dst_src_48k": "0x30<-0xb0",
+    "eap_dst_src_96k": "0x30<-0xb0",
+    "eap_dst_src_192k": null
+   },
+   {
+    "xml": [
+     3,
+     1,
+     5,
+     17
+    ],
+    "src": "DAW 2",
+    "dst": "ToMix18",
+    "eap_dst_src_48k": "0x31<-0xb1",
+    "eap_dst_src_96k": "0x31<-0xb1",
+    "eap_dst_src_192k": null
+   }
+  ],
+  "source_ids": [
+   {
+    "type": 0,
+    "idx": 0,
+    "name": "Anlg In 1",
+    "id_48k": "0x40",
+    "id_96k": "0x40",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 1,
+    "name": "Anlg In 2",
+    "id_48k": "0x41",
+    "id_96k": "0x41",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 2,
+    "name": "Anlg In 3",
+    "id_48k": "0x42",
+    "id_96k": "0x42",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 3,
+    "name": "Anlg In 4",
+    "id_48k": "0x43",
+    "id_96k": "0x43",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 4,
+    "name": "Anlg In 5",
+    "id_48k": "0x44",
+    "id_96k": "0x44",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 5,
+    "name": "Anlg In 6",
+    "id_48k": "0x45",
+    "id_96k": "0x45",
+    "id_192k": null
+   },
+   {
+    "type": 2,
+    "idx": 0,
+    "name": "SPDIF 1",
+    "id_48k": "0x04",
+    "id_96k": "0x04",
+    "id_192k": null
+   },
+   {
+    "type": 2,
+    "idx": 1,
+    "name": "SPDIF 2",
+    "id_48k": "0x05",
+    "id_96k": "0x05",
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 0,
+    "name": "ADAT In 1",
+    "id_48k": "0x18",
+    "id_96k": "0x14",
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 1,
+    "name": "ADAT In 2",
+    "id_48k": "0x19",
+    "id_96k": "0x15",
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 2,
+    "name": "ADAT In 3",
+    "id_48k": "0x1a",
+    "id_96k": "0x16",
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 3,
+    "name": "ADAT In 4",
+    "id_48k": "0x1b",
+    "id_96k": "0x17",
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 4,
+    "name": "ADAT In 5",
+    "id_48k": "0x1c",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 5,
+    "name": "ADAT In 6",
+    "id_48k": "0x1d",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 6,
+    "name": "ADAT In 7",
+    "id_48k": "0x1e",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 1,
+    "idx": 7,
+    "name": "ADAT In 8",
+    "id_48k": "0x1f",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 0,
+    "name": "DAW 1",
+    "id_48k": "0xb0",
+    "id_96k": "0xb0",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 1,
+    "name": "DAW 2",
+    "id_48k": "0xb1",
+    "id_96k": "0xb1",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 2,
+    "name": "DAW 3",
+    "id_48k": "0xb2",
+    "id_96k": "0xb2",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 3,
+    "name": "DAW 4",
+    "id_48k": "0xb3",
+    "id_96k": "0xb3",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 4,
+    "name": "DAW 5",
+    "id_48k": "0xb4",
+    "id_96k": "0xb4",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 5,
+    "name": "DAW 6",
+    "id_48k": "0xb5",
+    "id_96k": "0xb5",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 6,
+    "name": "DAW 7",
+    "id_48k": "0xb6",
+    "id_96k": "0xb6",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 7,
+    "name": "DAW 8",
+    "id_48k": "0xb7",
+    "id_96k": "0xb7",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 0,
+    "name": "FromMix1",
+    "id_48k": "0x20",
+    "id_96k": "0x20",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 1,
+    "name": "FromMix2",
+    "id_48k": "0x21",
+    "id_96k": "0x21",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 2,
+    "name": "FromMix3",
+    "id_48k": "0x22",
+    "id_96k": "0x22",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 3,
+    "name": "FromMix4",
+    "id_48k": "0x23",
+    "id_96k": "0x23",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 4,
+    "name": "FromMix5",
+    "id_48k": "0x24",
+    "id_96k": "0x24",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 5,
+    "name": "FromMix6",
+    "id_48k": "0x25",
+    "id_96k": "0x25",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 6,
+    "name": "FromMix7",
+    "id_48k": "0x26",
+    "id_96k": "0x26",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 7,
+    "name": "FromMix8",
+    "id_48k": "0x27",
+    "id_96k": "0x27",
+    "id_192k": null
+   },
+   {
+    "type": 2,
+    "idx": 2,
+    "name": "SPDIF 3",
+    "id_48k": "0x06",
+    "id_96k": "0x06",
+    "id_192k": null
+   },
+   {
+    "type": 2,
+    "idx": 3,
+    "name": "SPDIF 4",
+    "id_48k": "0x07",
+    "id_96k": "0x07",
+    "id_192k": null
+   },
+   {
+    "type": 6,
+    "idx": 0,
+    "name": "Off",
+    "id_48k": "0xf0",
+    "id_96k": "0xf0",
+    "id_192k": "0xf0"
+   }
+  ],
+  "destination_ids": [
+   {
+    "type": 3,
+    "idx": 0,
+    "name": "ToHost1",
+    "id_48k": "0xb0",
+    "id_96k": "0xb0",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 1,
+    "name": "ToHost2",
+    "id_48k": "0xb1",
+    "id_96k": "0xb1",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 2,
+    "name": "ToHost3",
+    "id_48k": "0xb2",
+    "id_96k": "0xb2",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 3,
+    "name": "ToHost4",
+    "id_48k": "0xb3",
+    "id_96k": "0xb3",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 4,
+    "name": "ToHost5",
+    "id_48k": "0xb4",
+    "id_96k": "0xb4",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 5,
+    "name": "ToHost6",
+    "id_48k": "0xb5",
+    "id_96k": "0xb5",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 6,
+    "name": "ToHost7",
+    "id_48k": "0xb6",
+    "id_96k": "0xb6",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 7,
+    "name": "ToHost8",
+    "id_48k": "0xb7",
+    "id_96k": "0xb7",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 8,
+    "name": "ToHost11",
+    "id_48k": "0xc0",
+    "id_96k": "0xc0",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 9,
+    "name": "ToHost12",
+    "id_48k": "0xc1",
+    "id_96k": "0xc1",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 10,
+    "name": "ToHost13",
+    "id_48k": "0xc2",
+    "id_96k": "0xc2",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 11,
+    "name": "ToHost14",
+    "id_48k": "0xc3",
+    "id_96k": "0xc3",
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 12,
+    "name": "ToHost15",
+    "id_48k": "0xc4",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 13,
+    "name": "ToHost16",
+    "id_48k": "0xc5",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 14,
+    "name": "ToHost17",
+    "id_48k": "0xc6",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 3,
+    "idx": 15,
+    "name": "ToHost18",
+    "id_48k": "0xc7",
+    "id_96k": null,
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 0,
+    "name": "Mon. 1",
+    "id_48k": "0x40",
+    "id_96k": "0x40",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 1,
+    "name": "Mon. 2",
+    "id_48k": "0x41",
+    "id_96k": "0x41",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 2,
+    "name": "Line 3",
+    "id_48k": "0x42",
+    "id_96k": "0x42",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 3,
+    "name": "Line 4",
+    "id_48k": "0x43",
+    "id_96k": "0x43",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 4,
+    "name": "Line 5",
+    "id_48k": "0x44",
+    "id_96k": "0x44",
+    "id_192k": null
+   },
+   {
+    "type": 0,
+    "idx": 5,
+    "name": "Line 6",
+    "id_48k": "0x45",
+    "id_96k": "0x45",
+    "id_192k": null
+   },
+   {
+    "type": 2,
+    "idx": 0,
+    "name": "SPDIF 1.1",
+    "id_48k": "0x06",
+    "id_96k": "0x06",
+    "id_192k": null
+   },
+   {
+    "type": 2,
+    "idx": 1,
+    "name": "SPDIF 1.2",
+    "id_48k": "0x07",
+    "id_96k": "0x07",
+    "id_192k": null
+   },
+   {
+    "type": 4,
+    "idx": 0,
+    "name": "Loop. 1",
+    "id_48k": "0xb8",
+    "id_96k": "0xb8",
+    "id_192k": null
+   },
+   {
+    "type": 4,
+    "idx": 1,
+    "name": "Loop. 2",
+    "id_48k": "0xb9",
+    "id_96k": "0xb9",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 0,
+    "name": "ToMix1",
+    "id_48k": "0x20",
+    "id_96k": "0x20",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 1,
+    "name": "ToMix2",
+    "id_48k": "0x21",
+    "id_96k": "0x21",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 2,
+    "name": "ToMix3",
+    "id_48k": "0x22",
+    "id_96k": "0x22",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 3,
+    "name": "ToMix4",
+    "id_48k": "0x23",
+    "id_96k": "0x23",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 4,
+    "name": "ToMix5",
+    "id_48k": "0x24",
+    "id_96k": "0x24",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 5,
+    "name": "ToMix6",
+    "id_48k": "0x25",
+    "id_96k": "0x25",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 6,
+    "name": "ToMix7",
+    "id_48k": "0x26",
+    "id_96k": "0x26",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 7,
+    "name": "ToMix8",
+    "id_48k": "0x27",
+    "id_96k": "0x27",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 8,
+    "name": "ToMix9",
+    "id_48k": "0x28",
+    "id_96k": "0x28",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 9,
+    "name": "ToMix10",
+    "id_48k": "0x29",
+    "id_96k": "0x29",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 10,
+    "name": "ToMix11",
+    "id_48k": "0x2a",
+    "id_96k": "0x2a",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 11,
+    "name": "ToMix12",
+    "id_48k": "0x2b",
+    "id_96k": "0x2b",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 12,
+    "name": "ToMix13",
+    "id_48k": "0x2c",
+    "id_96k": "0x2c",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 13,
+    "name": "ToMix14",
+    "id_48k": "0x2d",
+    "id_96k": "0x2d",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 14,
+    "name": "ToMix15",
+    "id_48k": "0x2e",
+    "id_96k": "0x2e",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 15,
+    "name": "ToMix16",
+    "id_48k": "0x2f",
+    "id_96k": "0x2f",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 16,
+    "name": "ToMix17",
+    "id_48k": "0x30",
+    "id_96k": "0x30",
+    "id_192k": null
+   },
+   {
+    "type": 5,
+    "idx": 17,
+    "name": "ToMix18",
+    "id_48k": "0x31",
+    "id_96k": "0x31",
+    "id_192k": null
+   },
+   {
+    "type": 6,
+    "idx": 0,
+    "name": "Off",
+    "id_48k": "0xf0",
+    "id_96k": "0xf0",
+    "id_192k": "0xf0"
+   }
+  ],
+  "confidence": "verified (tables decoded from binary + shipped XML); live device default router not read"
+ },
+ "control_panel": {
+  "app_space_items": [
+   {
+    "field": "hw_master_mute",
+    "object_field": "obj+0x18",
+    "item_index": 4,
+    "app_offset": "0x010",
+    "used_by": "master mute (0/1)",
+    "evidence": "IFFUserDevice::setHwMute @0x10003b6b6 reads obj+0x18, then SendAppSpace via vtable+0x220 (GetSwitchMessageIdx=2)",
+    "confidence": "verified",
+    "notice_message_index": 2
+   },
+   {
+    "field": "hw_master_dim",
+    "object_field": "obj+0x1c",
+    "item_index": 5,
+    "app_offset": "0x014",
+    "used_by": "master dim (0/1)",
+    "evidence": "IFFUserDevice::setHwDim @0x10003b63a reads obj+0x1c, msg vtable+0x220 (=2)",
+    "confidence": "verified",
+    "notice_message_index": 2
+   },
+   {
+    "field": "output_volume_pair0",
+    "object_field": "obj+0x20",
+    "item_index": 6,
+    "app_offset": "0x018",
+    "used_by": "outputs 1/2 attenuation, one byte per 16-bit lane (Pro24 Swift: 127-level)",
+    "evidence": "IFFUserDevice::setDacGain @0x10003bec0 / GetActiveDacAtten @0x10003c0d0 (reads obj+0x20); 5 items x 2 outputs; msg vtable+0x218 (GetVolumeMessageIdx=1)",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_volume_pair1",
+    "object_field": "obj+0x24",
+    "item_index": 7,
+    "app_offset": "0x01c",
+    "used_by": "outputs 3/4 attenuation, one byte per 16-bit lane (Pro24 Swift: 127-level)",
+    "evidence": "IFFUserDevice::setDacGain @0x10003bec0 / GetActiveDacAtten @0x10003c0d0 (reads obj+0x20); 5 items x 2 outputs; msg vtable+0x218 (GetVolumeMessageIdx=1)",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_volume_pair2",
+    "object_field": "obj+0x28",
+    "item_index": 8,
+    "app_offset": "0x020",
+    "used_by": "outputs 5/6 attenuation, one byte per 16-bit lane (Pro24 Swift: 127-level)",
+    "evidence": "IFFUserDevice::setDacGain @0x10003bec0 / GetActiveDacAtten @0x10003c0d0 (reads obj+0x20); 5 items x 2 outputs; msg vtable+0x218 (GetVolumeMessageIdx=1)",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_volume_pair3",
+    "object_field": "obj+0x2c",
+    "item_index": 9,
+    "app_offset": "0x024",
+    "used_by": "outputs 7/8 attenuation, one byte per 16-bit lane (Pro24 Swift: 127-level)",
+    "evidence": "IFFUserDevice::setDacGain @0x10003bec0 / GetActiveDacAtten @0x10003c0d0 (reads obj+0x20); 5 items x 2 outputs; msg vtable+0x218 (GetVolumeMessageIdx=1)",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_volume_pair4",
+    "object_field": "obj+0x30",
+    "item_index": 10,
+    "app_offset": "0x028",
+    "used_by": "outputs 9/10 attenuation, one byte per 16-bit lane (Pro24 Swift: 127-level)",
+    "evidence": "IFFUserDevice::setDacGain @0x10003bec0 / GetActiveDacAtten @0x10003c0d0 (reads obj+0x20); 5 items x 2 outputs; msg vtable+0x218 (GetVolumeMessageIdx=1)",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_mute_hwctl_pair0",
+    "object_field": "obj+0x34",
+    "item_index": 11,
+    "app_offset": "0x02c",
+    "used_by": "outputs 1/2: bit0/1 hw-knob control, bit2/3 mute",
+    "evidence": "IFFUserDevice::setDacMute @0x10003bdac (bits 2/3 per pair) and setMonitorGainSet @0x10003b95c (bits 0/1 = hw-control per pair) loop obj+0x34..0x44; msg 1",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_mute_hwctl_pair1",
+    "object_field": "obj+0x38",
+    "item_index": 12,
+    "app_offset": "0x030",
+    "used_by": "outputs 3/4: bit0/1 hw-knob control, bit2/3 mute",
+    "evidence": "IFFUserDevice::setDacMute @0x10003bdac (bits 2/3 per pair) and setMonitorGainSet @0x10003b95c (bits 0/1 = hw-control per pair) loop obj+0x34..0x44; msg 1",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_mute_hwctl_pair2",
+    "object_field": "obj+0x3c",
+    "item_index": 13,
+    "app_offset": "0x034",
+    "used_by": "outputs 5/6: bit0/1 hw-knob control, bit2/3 mute",
+    "evidence": "IFFUserDevice::setDacMute @0x10003bdac (bits 2/3 per pair) and setMonitorGainSet @0x10003b95c (bits 0/1 = hw-control per pair) loop obj+0x34..0x44; msg 1",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_mute_hwctl_pair3",
+    "object_field": "obj+0x40",
+    "item_index": 14,
+    "app_offset": "0x038",
+    "used_by": "outputs 7/8: bit0/1 hw-knob control, bit2/3 mute",
+    "evidence": "IFFUserDevice::setDacMute @0x10003bdac (bits 2/3 per pair) and setMonitorGainSet @0x10003b95c (bits 0/1 = hw-control per pair) loop obj+0x34..0x44; msg 1",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "output_mute_hwctl_pair4",
+    "object_field": "obj+0x44",
+    "item_index": 15,
+    "app_offset": "0x03c",
+    "used_by": "outputs 9/10: bit0/1 hw-knob control, bit2/3 mute",
+    "evidence": "IFFUserDevice::setDacMute @0x10003bdac (bits 2/3 per pair) and setMonitorGainSet @0x10003b95c (bits 0/1 = hw-control per pair) loop obj+0x34..0x44; msg 1",
+    "confidence": "verified",
+    "notice_message_index": 1
+   },
+   {
+    "field": "nickname",
+    "object_field": "obj+0x48",
+    "item_index": 17,
+    "app_offset": "0x044",
+    "used_by": "16-byte device nickname (4 quadlets)",
+    "evidence": "IFFUserDevice::setNickname @0x10003c442 writes 16 bytes at item obj+0x48",
+    "confidence": "verified"
+   },
+   {
+    "field": "unknown_0x4c",
+    "object_field": "obj+0x4c",
+    "item_index": 21,
+    "app_offset": "0x054",
+    "used_by": "unknown",
+    "evidence": "set in setAppSpaceOffsets; no named user found",
+    "confidence": "unknown"
+   },
+   {
+    "field": "unknown_0x50",
+    "object_field": "obj+0x50",
+    "item_index": 22,
+    "app_offset": "0x058",
+    "used_by": "unknown",
+    "evidence": "set in setAppSpaceOffsets; no named user found",
+    "confidence": "unknown"
+   },
+   {
+    "field": "unknown_0x54",
+    "object_field": "obj+0x54",
+    "item_index": 0,
+    "app_offset": "0x000",
+    "used_by": "unknown (item 0)",
+    "evidence": "set in setAppSpaceOffsets",
+    "confidence": "unknown"
+   },
+   {
+    "field": "unknown_0x58",
+    "object_field": "obj+0x58",
+    "item_index": 1,
+    "app_offset": "0x004",
+    "used_by": "unknown (item 1)",
+    "evidence": "set in setAppSpaceOffsets",
+    "confidence": "unknown"
+   },
+   {
+    "field": "firmware_revision",
+    "object_field": "obj+0x5c",
+    "item_index": 2,
+    "app_offset": "0x008",
+    "used_by": "firmware revision readback",
+    "evidence": "IFFUserDevice::getFirmwareRevision @0x10003c4ac reads item obj+0x5c",
+    "confidence": "verified"
+   },
+   {
+    "field": "monitor_switch_set",
+    "object_field": "obj+0x60",
+    "item_index": 16,
+    "app_offset": "0x040",
+    "used_by": "per-output dim/mute assign + mono pairs",
+    "evidence": "IFFUserDevice::setMonitorSwitchSet @0x10003b7e0 (bit n = mute-assign, bit n+10 = dim-assign, set together as 0x401<<n, preserves 0x7c000000) and setMonMono @0x10003b896 (bit 24+k per stereo pair, preserves 0xfffff); msg vtable+0x228 (GetSwitchCtrlMessageIdx=3)",
+    "confidence": "verified",
+    "notice_message_index": 3
+   },
+   {
+    "field": "standalone",
+    "object_field": "obj+0x68",
+    "item_index": 23,
+    "app_offset": "0x05c",
+    "used_by": "standalone-mode item (getStandaloneOffset)",
+    "evidence": "C*UserDevice::getStandaloneOffset returns obj+0x68 (e.g. CPro24UserDevice @0x100057c2c)",
+    "confidence": "likely"
+   },
+   {
+    "field": "sw_notice_message",
+    "object_field": "obj+0x6c",
+    "item_index": 3,
+    "app_offset": "0x00c",
+    "used_by": "write message index here to notify firmware",
+    "evidence": "IFFUserDevice::SendAppSpaceMsg @0x100050944 writes message index to item obj+0x6c",
+    "confidence": "verified"
+   },
+   {
+    "field": "app_storage_snapshot",
+    "object_field": "obj+0x70",
+    "item_index": 25,
+    "app_offset": "0x064",
+    "used_by": "start of stored MixControl snapshot (header + compressed XML)",
+    "evidence": "IFFUserDevice::read/writeApplicationStorageBlock @0x10003c528/@0x10003c4d0 use item obj+0x70 (snapshot area)",
+    "confidence": "verified"
+   },
+   {
+    "field": "obj+0x78/0x7c",
+    "values": [
+     96,
+     98
+    ],
+    "used_by": "unknown; values look like byte offsets (item*4) just below the message item",
+    "confidence": "unknown"
+   }
+  ],
+  "item_addressing": "app_offset = 4*item relative to EAP application section base (eap_impl_dice2::setAppSpaceItem @0x100010982)",
+  "notice_message_indices": {
+   "volume": 1,
+   "switch": 2,
+   "switch_ctrl": 3,
+   "audio_ctrl": -1,
+   "inputs": 4,
+   "evidence": "C*UserDevice::Get{Volume,Switch,SwitchCtrl,AudioCtrl}MessageIdx; vtable slots 0x218/0x220/0x228/0x230 verified in vtable for CPro24UserDevice @0x100152c40"
+  },
+  "inputs": {
+   "controls": [],
+   "note": "CPro26UserDevice::setIpMode/setIpGain @0x10007fd82/@0x10007fd96 return 0, getIpMode/getIpGain return -1, hasRouterIpModes()=0, Pro26AnalogIpCaps all 0, Default.pro26 isrc/igain = -1. No software-controlled input switches (verified); hardware switches only (likely)."
+  },
+  "input_soft_caps": {
+   "values": [
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0",
+    "0x0"
+   ],
+   "evidence": "Pro26Descriptor::GetAnalogInputSoftCaps",
+   "meaning": "bit semantics not decoded (unknown); see inputs for proven behaviour"
+  },
+  "monitor": "XML: hwc=0, monset 6 (1 1 0 0 0 0), gain 0 dB. canHWControl=0, hasMonitorPad=0, canDoMono=0, GetMonHPCaps=3. Pro26 also has a Blender section (numblends=3) in Default.pro26.",
+  "mixer": {
+   "num_mixes": 8,
+   "mixer_inputs": 18,
+   "mono_strips": 18,
+   "selectable_mixes": 8,
+   "default_mixer_inputs": [
+    {
+     "c": 0,
+     "name": "",
+     "sig": [
+      0,
+      0
+     ]
+    },
+    {
+     "c": 1,
+     "name": "",
+     "sig": [
+      0,
+      1
+     ]
+    },
+    {
+     "c": 2,
+     "name": "",
+     "sig": [
+      0,
+      2
+     ]
+    },
+    {
+     "c": 3,
+     "name": "",
+     "sig": [
+      0,
+      3
+     ]
+    },
+    {
+     "c": 4,
+     "name": "",
+     "sig": [
+      0,
+      4
+     ]
+    },
+    {
+     "c": 5,
+     "name": "",
+     "sig": [
+      0,
+      5
+     ]
+    },
+    {
+     "c": 6,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 7,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 8,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 9,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 10,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 11,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 12,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 13,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 14,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 15,
+     "name": "",
+     "sig": [
+      6,
+      0
+     ]
+    },
+    {
+     "c": 16,
+     "name": "",
+     "sig": [
+      3,
+      0
+     ]
+    },
+    {
+     "c": 17,
+     "name": "",
+     "sig": [
+      3,
+      1
+     ]
+    }
+   ],
+   "xml_attrs": {
+    "version": "3",
+    "nummixes": "8",
+    "numchans": "18"
+   },
+   "coeff_address": "EAP mixer base + 4 + 4*(output*mixerIns + input), 14 fractional bits (eap_impl_dice2::setMixerCoeffs @0x10000ff8e); mixerIns/outs read from device EAP section (mixerIns @0x100010f02)",
+   "evidence": "Pro26Descriptor::getNumMixes/getNumMixIps/getNumMixerMonoStrips/getNumSelectableMixes",
+   "confidence": "verified"
+  },
+  "analog_io": {
+   "inputs": 6,
+   "outputs": 6,
+   "adat": true,
+   "hw_control": false,
+   "monitor_pad": false,
+   "mono": false,
+   "mon_hp_caps": 3
+  }
+ },
+ "extras": "No DSP. GUID model 0x11 is named \"Saffire Pro26 Tracker\" in the kext; MixControl accepts 0x11 in the AssignDevice mask, but FFRoot::Update has no descriptor for 0x11 (\"Unrecognised Product ID\"). Nothing further was found about Tracker itself."
+}

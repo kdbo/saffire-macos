@@ -1,0 +1,8 @@
+{
+  "repository": "kdbo/vrm-engine",
+  "revision": "a4b3d0d21c7f2814243878ed950388aae730ec2a",
+  "sha256": {
+    "vrm.dat": "13cce978becf0038ffa56919232e10ae4292ed9b9e390c808617edc62608b02b",
+    "vrm.xml": "6d2dd2de1e618ce696d1de92c324899fde396fc6b6040d3f44394814bd3da35a"
+  }
+}

@@ -1,0 +1,1766 @@
+{
+  "cases": [
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -13.90625,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        5.999992370605469,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -14.755302429199219,
+        -34.58830261230469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -18.456253051757812,
+        -18.456253051757812
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -34.58830261230469,
+        -14.755302429199219
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        -0.8490524291992188,
+        -20.682052612304688
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        -4.5500030517578125,
+        -4.5500030517578125
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        -20.682052612304688,
+        -0.8490524291992188
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        -85.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.15093994140625,
+        -14.682060241699219
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        1.4499893188476562,
+        1.4499893188476562
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        -14.682060241699219,
+        5.15093994140625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        -85.0,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -14.755302429199219,
+        -34.58830261230469
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -18.456253051757812,
+        -18.456253051757812
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -34.58830261230469,
+        -14.755302429199219
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        -0.8490524291992188,
+        -20.682052612304688
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        -4.5500030517578125,
+        -4.5500030517578125
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        -20.682052612304688,
+        -0.8490524291992188
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        -85.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.15093994140625,
+        -14.682060241699219
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        1.4499893188476562,
+        1.4499893188476562
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        -14.682060241699219,
+        5.15093994140625
+      ]
+    },
+    {
+      "stereoInput": false,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        -85.0,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -13.911250114440918,
+        -18.46575164794922
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -13.916252136230469,
+        -13.916252136230469
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -18.46575164794922,
+        -13.911250114440918
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        -0.004999999888241291,
+        -4.559501647949219
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        -0.01000213623046875,
+        -0.01000213623046875
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        -4.559501647949219,
+        -0.004999999888241291
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        -85.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.994992256164551,
+        1.44049072265625
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        5.989990234375,
+        5.989990234375
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        1.44049072265625,
+        5.994992256164551
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 0,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        -85.0,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -13.911250114440918,
+        -18.46575164794922
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -13.916252136230469,
+        -13.916252136230469
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -18.46575164794922,
+        -13.911250114440918
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        -0.004999999888241291,
+        -4.559501647949219
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        -0.01000213623046875,
+        -0.01000213623046875
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        -4.559501647949219,
+        -0.004999999888241291
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        -85.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.994992256164551,
+        1.44049072265625
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        5.989990234375,
+        5.989990234375
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        1.44049072265625,
+        5.994992256164551
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": false,
+      "side": 1,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        -85.0,
+        5.999992370605469
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -13.90625,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -13.911250114440918,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -13.916252136230469,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -18.46575164794922,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        0.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        -0.004999999888241291,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        -0.01000213623046875,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        -4.559501647949219,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        5.999992370605469,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        5.994992256164551,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        5.989990234375,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        1.44049072265625,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 0,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -18.46575164794922
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -13.916252136230469
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -13.911250114440918
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.5,
+      "pan": 1,
+      "db": [
+        -85.0,
+        -13.90625
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        -4.559501647949219
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        -0.01000213623046875
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        -0.004999999888241291
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 0.774607,
+      "pan": 1,
+      "db": [
+        -85.0,
+        0.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0,
+      "db": [
+        -85.0,
+        -85.0
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.25,
+      "db": [
+        -85.0,
+        1.44049072265625
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.5,
+      "db": [
+        -85.0,
+        5.989990234375
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 0.75,
+      "db": [
+        -85.0,
+        5.994992256164551
+      ]
+    },
+    {
+      "stereoInput": true,
+      "stereoOutput": true,
+      "side": 1,
+      "gain": 1,
+      "pan": 1,
+      "db": [
+        -85.0,
+        5.999992370605469
+      ]
+    }
+  ],
+  "binarySHA256": "147157ca2ff8aaec57f0e5c286b67e96a6c887121761546fb74ebfe3129bd603",
+  "method": "Unicorn isolated FFMixerChannel::recalc at 0x100024486; original Mach-O segments mapped as data, powf stub hooked to host libm. No vendor host or FireWire code executed."
+}

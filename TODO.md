@@ -1,0 +1,24 @@
+# TODO
+
+## MIDI
+
+- [ ] Verify physical MIDI OUT-to-IN loopback and note-off handling.
+- [ ] Test long SysEx, running status, sustain, pitch bend and MIDI clock.
+- [ ] Test sustained load, overflow recovery, latency and jitter.
+- [ ] Test MIDI-only operation, audio start/stop, sample-rate changes,
+  disconnect/reconnect and sleep/wake without duplicate ports.
+- [ ] Preserve incoming timestamps through native MIDI delivery.
+
+## Audio and devices
+
+- [ ] Investigate FireWire discovery failures after boot through a dock.
+- [ ] Validate input/output channels, digital I/O, clock sources, sample rates
+  and buffer sizes across the supported models.
+- [ ] Test long playback/capture sessions and recovery after disconnect.
+- [ ] Validate multi-stream devices on physical hardware.
+
+## Development
+
+- [ ] Validate full application builds from the composed source tree.
+- [ ] Qualify the ASFireWire 0.6.0 audio and MIDI architecture.
+- [ ] Add upstream change reporting against the pinned driver revision.
