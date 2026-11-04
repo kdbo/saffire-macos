@@ -1,5 +1,5 @@
 {
-  "driver_commit": "6715af0b80f46ea2272bea43b2cb2b0f75aa76bf",
+  "driver_commit": "3c319913f084bfc9e6ba07ac616e0a3756704d17",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1392,7 +1392,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverGraph.cpp": {
-      "blob": "68d92712fd1a53a33f8561d4861ee9050859b05d",
+      "blob": "e91407596ad3882087138dc360a6ba27a2893394",
       "mode": "100644",
       "type": "blob"
     },
@@ -1797,7 +1797,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Host/DiceFamilyAdapter.cpp": {
-      "blob": "c8a40756f256a97f1b23e5bba918e2966de41310",
+      "blob": "3d2564d2e551cca2aa0897df2ddd3b8a57788ddd",
       "mode": "100644",
       "type": "blob"
     },
@@ -6692,7 +6692,7 @@
       "type": "blob"
     },
     "tests/devices/DiceFamilyAdapterTests.cpp": {
-      "blob": "b962321f6c6315d7bb77bfee43801f7dcaf0111c",
+      "blob": "42924f5eda0b5e3b09bec109fd7872636fcc549f",
       "mode": "100644",
       "type": "blob"
     },
@@ -10094,6 +10094,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "35aba146ef9a01b531a7b29e0516ffb3b2fc4f82",
+  "tree": "e1c07bd3f8529ee968a0d447f80d490ea61aee54",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }
