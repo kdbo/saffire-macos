@@ -35,10 +35,10 @@ def main():
     parser.add_argument('--build', required=True, type=int, help='New, unused positive build number')
     parser.add_argument('--source', type=Path, default=SOURCE, help='Prepared source tree to build and sign')
     parser.add_argument('--check', action='store_true', help='Check prerequisites only; no build or signing')
-    parser.add_argument('--app-profile', type=Path, default=Path.home() / 'Downloads/Saffire_AppProfiel.provisionprofile')
-    parser.add_argument('--driver-profile', type=Path, default=Path.home() / 'Downloads/Driverkit_Developmentprofiel.provisionprofile')
+    parser.add_argument('--app-profile', type=Path, default=Path.home() / 'Downloads/Saffire_App-Profiel.provisionprofile')
+    parser.add_argument('--driver-profile', type=Path, default=Path.home() / 'Downloads/Driverkit_Development-profiel.provisionprofile')
     parser.add_argument('--notes', type=Path, help='Optional English release notes to include')
-    parser.add_argument('--license-archive', type=Path, default=ROOT / 'artifacts/Saffire-input-20/ASFW.app/Contents/Resources/OpenSource')
+    parser.add_argument('--license-archive', type=Path, default=ROOT / 'Resources/OpenSource')
     args = parser.parse_args()
     SOURCE = args.source.resolve()
     if args.build < 1:
@@ -143,7 +143,7 @@ def main():
             output.write(f'\nDevelopment build {args.build}: existing licenses and notices preserved. '
                          'The locked integration fork retains driver modification history; ProjectDocs contains maintained product documentation. '
                          'SOURCE-SHA256.json identifies the prepared source used for this build.\n')
-        notes = (ROOT / 'docs/SELF-BUILD.md').read_text()
+        notes = (ROOT / 'docs/building.md').read_text()
         if args.notes:
             notes += '\n\n' + args.notes.read_text()
         (package / 'READ-ME.md').write_text(f'# Saffire {release["version"]} (development build {args.build})\n\n' + notes)

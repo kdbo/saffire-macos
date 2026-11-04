@@ -1,7 +1,7 @@
 {
   "team_id": "63NB2F4S55",
   "signing_identity": "673726F2155B5D4E5FD8E798CD862FD6E6FD6778",
-  "source_repository": "kdbo/saffire-macos",
+  "source_repository": "kdbo/saffire-macos-next",
   "driver_pci": [
     { "IOPCIPrimaryMatch": "0x000011c1&0x0000FFFF" }
   ]
