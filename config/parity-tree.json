@@ -1,5 +1,5 @@
 {
-  "driver_commit": "fb0089056a39a780f50be29de4087a57ba4c571d",
+  "driver_commit": "6715af0b80f46ea2272bea43b2cb2b0f75aa76bf",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1417,7 +1417,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverPrivate.hpp": {
-      "blob": "97e2323bf16d4b974accbc9df93a12bd5ae0c2fc",
+      "blob": "a49837e5e4d53833587a7fb55e95cae7f6aa8dc9",
       "mode": "100644",
       "type": "blob"
     },
@@ -1427,7 +1427,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverTxProducer.cpp": {
-      "blob": "eb8243900dcb12ad21a316ee86074d58171c75cf",
+      "blob": "cb744acdcee88869d0604aa41dd722b0ed8f3077",
       "mode": "100644",
       "type": "blob"
     },
@@ -5972,7 +5972,7 @@
       "type": "blob"
     },
     "tests/audio/AudioDriverTxProducerTests.cpp": {
-      "blob": "472675ec4a5707f58c0e06d19f2b229e00fdc217",
+      "blob": "67345601fdcbf23635984dfe1cc4e12731af6b50",
       "mode": "100644",
       "type": "blob"
     },
@@ -8857,7 +8857,7 @@
       "type": "blob"
     },
     "tests/support/LoggingStubs.cpp": {
-      "blob": "57a8b4ea7d0c20e70baebe33f86551eb7bb980df",
+      "blob": "8c822bbd4ae496f23f72c7f1a4de89a12b4e86f5",
       "mode": "100644",
       "type": "blob"
     },
@@ -10094,6 +10094,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "ba3530423dce24d555416b044bc453fad7c928e5",
+  "tree": "35aba146ef9a01b531a7b29e0516ffb3b2fc4f82",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

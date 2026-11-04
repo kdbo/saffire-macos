@@ -19,8 +19,8 @@
 
 ## Development
 
-- [ ] Preserve HAL/client/transport timing correlation with the ASFW 0.6 engine.
-- [ ] Adapt timing-log capacity checks to the new diagnostic formats.
+- [x] Preserve HAL/client/transport timing correlation with the ASFW 0.6 engine.
+- [x] Adapt timing-log capacity checks to the new diagnostic formats.
 
 - [ ] Validate full application builds from the composed source tree.
 - [ ] Qualify the ASFireWire 0.6.0 audio and MIDI architecture.
