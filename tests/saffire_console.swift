@@ -236,6 +236,29 @@ import Foundation
         check(attack.inputs[0] == 1 && attack.mixes[0] == 1, "An arriving peak must attack immediately")
         check(fullScale.following(silence, elapsed: 2).inputs[0] == 0, "Silence must eventually settle exactly to zero")
         check(fullScale.following(SaffireMeterLevels(), elapsed: 0.01).inputs.isEmpty, "Removed routes must not leave a decaying phantom meter")
+        // Firmware router tables may contain repeated unused destination slots.
+        // PFL must compare each row with itself, not another row sharing its ID.
+        for rateIndex in [1, 2, 3] {
+            let pflBus = ASFWDriverConnector()
+            pflBus.word(DiceWire.generalBase + 40 + 0x54, UInt32(rateIndex << 8 | 1))
+            pflBus.word(pflBus.ext + 0x6d64 + 0x0c + 0x30, 3)
+            let words: [UInt32] = [0x42b0, 0x43b1, 0x2040, 0x2141, 0xb242, 0xb343,
+                                   0xb444, 0xb545, 0x4220, 0x4321, 0x00f0, 0xf0f0]
+            for bankOffset: UInt64 in [0, 0x2000] {
+                pflBus.word(pflBus.ext + 0xd24 + bankOffset, UInt32(words.count))
+                for (index, word) in words.enumerated() {
+                    pflBus.word(pflBus.ext + 0xd28 + bankOffset + UInt64(index * 4), word)
+                }
+            }
+            let initial = try pflBus.readSaffireMixer()
+            let session = SaffirePFLSession(defaults: defaults)
+            let audition = try session.apply(.pfl([0]), connector: pflBus, snapshot: initial)
+            check(audition.source(destination: 0x40) == 0x42 && audition.source(destination: 0x41) == 0x42,
+                  "Analog 1 PFL must reach both monitored outputs")
+            let restored = try session.apply(.pfl(nil), connector: pflBus, snapshot: audition)
+            check(restored.routes == initial.routes, "PFL restore must preserve every original route and unused slot")
+        }
+
         print("Console: \(assertions) assertions passed (stereo separation, pan, persistence, grouped writes, route preservation, mute/solo and meters).")
     }
 }

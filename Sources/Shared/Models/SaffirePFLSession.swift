@@ -108,7 +108,10 @@ final class SaffirePFLSession: @unchecked Sendable {
         for index in 0..<working.routeCount {
             let word=SaffireWire.word(working.routes,4+index*4)
             let destination=UInt8(truncatingIfNeeded:word),source=UInt8(truncatingIfNeeded:word>>8)
-            if before.source(destination:destination) != source {changes.append(.init(destination:destination,source:source))}
+            // Compare the same table row. Repeated unused destinations must
+            // not turn unrelated padding into an apparent routing edit.
+            let previous=SaffireWire.word(before.routes,4+index*4)
+            if UInt8(truncatingIfNeeded:previous>>8) != source {changes.append(.init(destination:destination,source:source))}
         }
         // Existing router validation, generation checks and commit/readback
         // remain the only path that writes device routing.

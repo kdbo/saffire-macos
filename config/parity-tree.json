@@ -477,7 +477,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffirePFLSession.swift": {
-      "blob": "760195baa01d83c47a360c29163021e93e621737",
+      "blob": "5d87933fb17d9783c8d5c23f5ead444008c111ef",
       "mode": "100644",
       "type": "blob"
     },
@@ -742,7 +742,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "e67b98f7e52e66dc4db39fc8ce4c7a89e8191251",
+      "blob": "9d36229bfa289e4e21393c9dc83f3e0fbd69da3e",
       "mode": "100644",
       "type": "blob"
     },
@@ -10114,6 +10114,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "4b2b409ee0b880b6a02a55a0b53be7e087985b00",
+  "tree": "3b1aa66248431d1a9437ac75bee94a8b12d35c0d",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

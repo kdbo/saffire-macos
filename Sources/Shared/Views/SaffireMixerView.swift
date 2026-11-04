@@ -322,9 +322,16 @@ struct SaffireMixerView: View {
                     viewModel.toggleStereoInput(inputs[0], mix: selectedMix)
                 }
             }
-            Toggle("PFL", isOn: Binding(get:{viewModel.snapshot?.pflInputs == inputs},set:{_ in viewModel.togglePFL(inputs)}))
-                .font(.system(size:9,weight:.semibold)).toggleStyle(SaffireLEDStyle(ledColor:.green))
-                .disabled(!state.canRoute).help("Pre-fade listen on monitor outputs 1/2; click again to restore routing")
+            GeometryReader { geometry in
+                stripButton("PFL", active: viewModel.snapshot?.pflInputs == inputs, color: .green) {
+                    viewModel.togglePFL(inputs)
+                }
+                .frame(width: max(0, (geometry.size.width - 30) / 2))
+                .frame(maxWidth: .infinity)
+                .disabled(!state.canRoute)
+                .accessibilityLabel("Pre-fade listen")
+                .help("Pre-fade listen on monitor outputs 1/2; click again to restore routing")
+            }.frame(height: 23)
             TextField("Channel", text: Binding(
                 get: { viewModel.inputName(inputs, state: state) },
                 set: { viewModel.renameInput(inputs[0], name: $0) }))
