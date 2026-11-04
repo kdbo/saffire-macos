@@ -141,7 +141,7 @@ def main():
             output.write(f'\nDevelopment build {args.build}: existing licenses and notices preserved. '
                          'The locked integration fork retains driver modification history; ProjectDocs contains maintained product documentation. '
                          'SOURCE-SHA256.json identifies the prepared source used for this build.\n')
-        notes = (ROOT / 'docs/building.md').read_text()
+        notes = (ROOT / 'docs/diagnostics-install.md').read_text()
         if args.notes:
             notes += '\n\n' + args.notes.read_text()
         (package / 'READ-ME.md').write_text(f'# Saffire {release["version"]} (development build {args.build})\n\n' + notes)
