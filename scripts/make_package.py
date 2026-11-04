@@ -11,7 +11,7 @@ import sys
 import tempfile
 import tarfile
 from pathlib import Path
-from release_version import release_info
+from release_version import diagnostic_info
 from stage_vrm_assets import FILES as VRM_FILES, PROVENANCE as VRM_PROVENANCE, verify_bundle
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,11 +44,9 @@ def main():
     if args.build < 1:
         parser.error('--build must be positive')
     try:
-        release = release_info()
+        release = diagnostic_info(args.build)
     except ValueError as error:
         parser.error(str(error))
-    if args.build != release['build']:
-        parser.error('--build must match the pinned build in config/release.json')
     destination = ROOT / f'artifacts/Saffire-development-{args.build}'
     archive = destination.with_suffix('.zip')
     if destination.exists() or archive.exists():

@@ -26,6 +26,19 @@ def release_info(root=ROOT):
                 artifact_name=f'Saffire-{version}.dmg')
 
 
+def diagnostic_info(build, root=ROOT):
+    info = release_info(root)
+    if type(build) is not int or not 1 <= build <= 9999:
+        raise ValueError('Diagnostic build must be an integer between 1 and 9999')
+    if build == info['build']:
+        raise ValueError('Diagnostic build must differ from the pinned DMG build')
+    info.update(build=build, driver_version=f'{info["version"]}+build.{build}',
+                artifact_name=f'Saffire-development-{build}.zip')
+    if len(info['driver_version']) > 31:
+        raise ValueError('Release/build identifier exceeds the driver version field (31 characters)')
+    return info
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--github-env', type=Path)

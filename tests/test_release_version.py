@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from release_version import release_info
+from release_version import release_info, diagnostic_info
 
 
 class ReleaseVersionTests(unittest.TestCase):
@@ -50,11 +50,27 @@ class ReleaseVersionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'driver version field'):
             self.read('12345678901234567890.1.0-beta1')
 
-    def test_diagnostic_package_rejects_a_different_build_before_building(self):
+    def test_diagnostics_keep_beta_with_an_independent_build(self):
+        self.read('0.1.0-beta22', build=1051)
+        original = (self.root / 'config/release.json').read_bytes()
+        result = diagnostic_info(1052, self.root)
+        self.assertEqual(result['version'], '0.1.0-beta22')
+        self.assertEqual(result['marketing_version'], '0.1.0')
+        self.assertEqual(result['driver_version'], '0.1.0-beta22+build.1052')
+        self.assertEqual(result['artifact_name'], 'Saffire-development-1052.zip')
+        self.assertEqual(release_info(self.root)['build'], 1051)
+        self.assertEqual((self.root / 'config/release.json').read_bytes(), original)
+
+    def test_diagnostic_build_rejects_invalid_or_colliding_numbers(self):
+        self.read('0.1.0-beta22', build=1051)
+        for build in (None, True, '1052', 0, 10000, 1051):
+            with self.subTest(build=build), self.assertRaises(ValueError):
+                diagnostic_info(build, self.root)
+
+    def test_diagnostic_package_rejects_dmg_build_before_building(self):
         root = Path(__file__).resolve().parents[1]
-        wrong_build = release_info()['build'] % 9999 + 1
         result = subprocess.run([sys.executable, str(root / 'scripts/make_package.py'),
-                                 '--build', str(wrong_build), '--check'],
+                                 '--build', str(release_info()['build']), '--check'],
                                 capture_output=True, text=True)
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn('--build must match the pinned build', result.stderr)
+        self.assertIn('Diagnostic build must differ', result.stderr)
