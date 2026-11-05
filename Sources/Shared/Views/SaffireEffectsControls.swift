@@ -21,12 +21,16 @@ struct SaffireLiveFXKnob:View {
         let clamped=max(0,min(1,n))
         value=logarithmic ? range.lowerBound*pow(range.upperBound/range.lowerBound,clamped) : range.lowerBound+clamped*(range.upperBound-range.lowerBound)
     }
+    private func resetToDefault() {
+        dragStart=nil
+        value=max(range.lowerBound,min(range.upperBound,reset))
+    }
     var body:some View {
         VStack(alignment:compact ? .leading : .center,spacing:compact ? 4 : 6) {
             Text(title).font(.system(size:compact ? 9 : 12)).foregroundStyle(SaffireTheme.secondary)
                 .frame(width:compact ? 76 : nil,alignment:compact ? .leading : .center).lineLimit(1).minimumScaleFactor(0.85)
             if compact {
-                HStack(spacing:4) {
+                HStack(spacing:0) {
                     dial
                     readout.frame(width:36,alignment:.leading)
                 }.frame(width:76,alignment:.leading)
@@ -34,7 +38,7 @@ struct SaffireLiveFXKnob:View {
                 dial
                 readout
             }
-        }.frame(width:compact ? 76 : nil,height:compact ? 52 : nil,alignment:.topLeading)
+        }.frame(width:compact ? 76 : nil,height:compact ? 54 : nil,alignment:.topLeading)
          .frame(minWidth:compact ? nil : 75,maxWidth:compact ? nil : .infinity)
          .padding(.vertical,compact ? 2 : 0)
          .help("Drag up/down; double-click to reset")
@@ -51,23 +55,24 @@ struct SaffireLiveFXKnob:View {
             for tick in 0..<11 {
                 let angle = -135+Double(tick)*27
                 var line=Path();line.move(to:point(angle,radius-1));line.addLine(to:point(angle,radius-(compact ? 3 : 4)))
-                context.stroke(line,with:.color(SaffireTheme.secondary.opacity(tick.isMultiple(of:5) ? 0.65 : 0.28)),style:StrokeStyle(lineWidth:1,lineCap:.round))
+                context.stroke(line,with:.color(SaffireTheme.secondary.opacity(tick.isMultiple(of:5) ? 0.95 : 0.6)),style:StrokeStyle(lineWidth:1,lineCap:.round))
             }
             let rect=CGRect(origin:.zero,size:size)
-            let rim=rect.insetBy(dx:compact ? 4 : 7,dy:compact ? 4 : 7)
-            context.fill(Path(ellipseIn:rim),with:.linearGradient(Gradient(colors:[Color(red:0.35,green:0.42,blue:0.51),Color(red:0.08,green:0.12,blue:0.18)]),startPoint:rim.origin,endPoint:CGPoint(x:rim.maxX,y:rim.maxY)))
-            let cap=rect.insetBy(dx:compact ? 5 : 9,dy:compact ? 5 : 9)
-            context.fill(Path(ellipseIn:cap),with:.linearGradient(Gradient(colors:[Color(red:0.19,green:0.24,blue:0.31),Color(red:0.075,green:0.11,blue:0.17)]),startPoint:cap.origin,endPoint:CGPoint(x:cap.minX,y:cap.maxY)))
-            context.stroke(Path(ellipseIn:cap),with:.color(.white.opacity(0.07)),lineWidth:0.5)
+            let rim=rect.insetBy(dx:compact ? 3 : 7,dy:compact ? 3 : 7)
+            context.fill(Path(ellipseIn:rim),with:.linearGradient(Gradient(colors:compact ? [Color(red:0.82,green:0.87,blue:0.92),Color(red:0.34,green:0.42,blue:0.53)] : [Color(red:0.35,green:0.42,blue:0.51),Color(red:0.08,green:0.12,blue:0.18)]),startPoint:rim.origin,endPoint:CGPoint(x:rim.maxX,y:rim.maxY)))
+            let cap=rect.insetBy(dx:compact ? 4 : 9,dy:compact ? 4 : 9)
+            context.fill(Path(ellipseIn:cap),with:.linearGradient(Gradient(colors:compact ? [Color(red:0.72,green:0.78,blue:0.85),Color(red:0.38,green:0.47,blue:0.58)] : [Color(red:0.19,green:0.24,blue:0.31),Color(red:0.075,green:0.11,blue:0.17)]),startPoint:cap.origin,endPoint:CGPoint(x:cap.minX,y:cap.maxY)))
+            context.stroke(Path(ellipseIn:cap),with:.color(.white.opacity(compact ? 0.4 : 0.07)),lineWidth:0.5)
             let angle = -135+normalized*270
-            var pointer=Path();pointer.move(to:point(angle,compact ? 4 : 6));pointer.addLine(to:point(angle,compact ? 12 : 17))
-            context.stroke(pointer,with:.color(fxCyan),style:StrokeStyle(lineWidth:compact ? 1.8 : 2.5,lineCap:.round))
-        }.frame(width:compact ? 36 : 54,height:compact ? 36 : 54).contentShape(Circle())
-                .gesture(DragGesture(minimumDistance:0).onChanged { point in
+            var pointer=Path();pointer.move(to:point(angle,compact ? 4 : 6));pointer.addLine(to:point(angle,compact ? 14 : 17))
+            context.stroke(pointer,with:.color(compact ? Color(red:0.025,green:0.06,blue:0.12):fxCyan),style:StrokeStyle(lineWidth:compact ? 2.2 : 2.5,lineCap:.round))
+        }.frame(width:compact ? 40 : 54,height:compact ? 40 : 54).contentShape(Circle())
+                .gesture(DragGesture(minimumDistance:3).onChanged { point in
                     if dragStart==nil {dragStart=normalized}
                     assign((dragStart ?? normalized)-point.translation.height/150)
                 }.onEnded{_ in dragStart=nil})
-                .onTapGesture(count:2){value=max(range.lowerBound,min(range.upperBound,reset))}
+                .simultaneousGesture(TapGesture(count:2).onEnded {resetToDefault()})
+                .accessibilityAction(named:Text("Reset to default")) {resetToDefault()}
                 .accessibilityElement().accessibilityLabel(title)
                 .accessibilityValue("\(value.formatted()) \(unit)")
                 .accessibilityAdjustableAction { direction in assign(normalized+(direction == .increment ? 0.01 : -0.01)) }
@@ -157,7 +162,7 @@ struct SaffireLiveFXControls:View {
                             Color.clear.frame(height:16)
                             knob("Input",index,\.eqInputGain,-36...36,unit:"dB")
                             knob("Output",index,\.eqOutput,-36...36,unit:"dB")
-                        }.frame(width:76,height:222,alignment:.top)
+                        }.frame(width:76,height:228,alignment:.top)
                     }.overlay {
                         GeometryReader { geometry in
                             Path { path in
@@ -169,7 +174,7 @@ struct SaffireLiveFXControls:View {
                         }.allowsHitTesting(false)
                     }
                 }.frame(width:396)
-                Rectangle().fill(SaffireTheme.border).frame(width:0.5,height:244)
+                Rectangle().fill(SaffireTheme.border).frame(width:0.5,height:250)
                 VStack(alignment:.leading,spacing:8) {
                     HStack(spacing:4) {
                         toggle("Comp",index,\.compressor)
@@ -191,7 +196,7 @@ struct SaffireLiveFXControls:View {
                         }
                     }
                 }.frame(width:160)
-            }.frame(height:244,alignment:.top)
+            }.frame(height:250,alignment:.top)
         }.padding(8).background(fxPanel,in:RoundedRectangle(cornerRadius:6))
     }
     private func eqBand(_ channel:Int,_ band:Int)->some View {
@@ -204,13 +209,13 @@ struct SaffireLiveFXControls:View {
                 else {Text("Peak").font(.caption).foregroundStyle(.secondary).frame(height:16)}
                 bandKnob("Freq",channel,\.frequencies,band,[40.0...320,100...3200,2000...12000,6000...18000][band],unit:"Hz",log:true,reset:[80,400,2500,10000][band])
                 if pass.wrappedValue {
-                    bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:1)
+                    bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:[0.7,1,1,0.7][band])
                 } else {
                     bandKnob("Gain",channel,\.bands,band,-18...18,unit:"dB")
                 }
-                bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:1)
+                bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:[0.7,1,1,0.7][band])
                     .opacity(outer ? 0 : 1).allowsHitTesting(!outer).accessibilityHidden(outer)
-            }.frame(width:76,height:222,alignment:.top)
+            }.frame(width:76,height:228,alignment:.top)
         }
     }
 }

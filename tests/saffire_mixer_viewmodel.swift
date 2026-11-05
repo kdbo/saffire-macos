@@ -45,6 +45,23 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         selected.stopAutoRefresh()
         print("Live GUID selection passed: second device, CoreAudio binding, writes and retry after invalidation.")
 
+        // Front-panel changes must reach the UI without a full refresh or a
+        // software write, in both directions and for the DSP model as well.
+        for id:UInt32 in [7,8] {
+            let hardware=ASFWDriverConnector();hardware.device.modelId=id
+            let monitor=SaffireMixerViewModel(connector:hardware)
+            monitor.startAutoRefresh()
+            waitFor {monitor.snapshot != nil && !monitor.isLoading}
+            let state=monitor.snapshot!,base=hardware.ext+UInt64(state.sections["application"]!.byteOffset+SaffireHardwareModel.find(id)!.outputBase)
+            let writeCount=hardware.writes.count
+            hardware.word(base,1);hardware.word(base+4,1)
+            waitFor {monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true}
+            hardware.word(base,0);hardware.word(base+4,0)
+            waitFor {monitor.snapshot?.outputs.mute==false && monitor.snapshot?.outputs.dim==false}
+            assert(hardware.writes.count==writeCount,"Polling hardware mute/dim must remain read-only")
+            monitor.stopAutoRefresh()
+        }
+
         let transport = ASFWDriverConnector()
         transport.writeDelay = 0.02
         let model = SaffireMixerViewModel(connector: transport)

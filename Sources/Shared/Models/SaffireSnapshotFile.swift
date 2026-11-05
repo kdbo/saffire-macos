@@ -154,6 +154,9 @@ final class SaffireSnapshotFile: @unchecked Sendable {
             }
             let src=try Self.signal(s[0],s[1],model:modelID,bank:bank,source:true)
             let dest=try Self.signal(s[2],s[3],model:modelID,bank:bank,source:false)
+            // Off is padding in fixed-size DICE route tables, not a physical
+            // destination. Multiple padding slots may carry different sources.
+            if dest==0xf0 {continue}
             if let existing=changes.first(where:{$0.destination==dest}) {
                 guard existing.source==src else {throw Self.invalid("Conflicting destination aliases.")}
             } else {changes.append(.init(destination:dest,source:src))}
@@ -285,12 +288,23 @@ extension SaffireSnapshotFile {
         if let old=original?.document.rootElement()?.elements(forName:format.prefix+"Router").first {
             for attr in old.attributes ?? [] where !["version","active"].contains(attr.name ?? "") {router.addAttribute(attr.copy() as! XMLNode)}
         }
-        let xp=element("xpoints",["count":String(state.routeCount)])
+        let xp=element("xpoints",[:])
+        var exported:[UInt8:UInt8]=[:]
+        var exportedCount=0
         for i in 0..<state.routeCount {
             let word=SaffireWire.word(state.routes,4+i*4),dest=UInt8(truncatingIfNeeded:word)
             let src=state.pflOriginalRoutes[dest] ?? UInt8(truncatingIfNeeded:word>>8)
-            xp.addChild(element("xp",["ix":String(i)],try sig(src,source:true)+" "+sig(dest,source:false)))
-        };router.addChild(xp);replace(router)
+            if dest==0xf0 {continue}
+            if let previous=exported[dest] {
+                guard previous==src else {throw invalid("Conflicting live routes for destination 0x\(String(dest,radix:16)).")}
+                continue
+            }
+            exported[dest]=src
+            xp.addChild(element("xp",["ix":String(exportedCount)],try sig(src,source:true)+" "+sig(dest,source:false)))
+            exportedCount += 1
+        }
+        set(xp,"count",String(exportedCount));set(router,"active",String(exportedCount+2))
+        router.addChild(xp);replace(router)
         let mon=element(format.prefix+"Monitor",["version":"3"])
         mon.addChild(element("hwc",[:],state.outputs.hardwareControlled(0) ? "1":"0"))
         let modes=(0..<state.outputs.channelCount).map {i in state.outputs.assigned(i,dim:false) ? 1:(state.outputs.muted(i) ? -1:0)}

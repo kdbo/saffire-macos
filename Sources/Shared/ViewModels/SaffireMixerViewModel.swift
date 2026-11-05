@@ -546,10 +546,19 @@ final class SaffireMeterState: ObservableObject {
         let connector = connector
         queue.async { [weak self] in
             let result = Result { try connector.readSaffireClockStatus(state) }
+            let outputs = try? connector.readSaffireOutputs(state)
             DispatchQueue.main.async {
                 guard let self, self.epoch == ticket else { return }
                 self.clockReadActive = false
-                guard self.visible else { return }
+                guard self.visible,self.confirmed?.device.guid==state.device.guid,
+                      self.confirmed?.device.generation==state.device.generation else { return }
+                // Do not let a delayed poll overwrite a local edit or a newer
+                // acknowledged output snapshot. This read never writes hardware.
+                if let outputs,self.active==nil,self.pendingCount==0,
+                   self.confirmed?.outputs.raw==state.outputs.raw,outputs.raw != state.outputs.raw {
+                    self.confirmed?.outputs=outputs
+                    self.publishPreview()
+                }
                 if case .success(let global) = result {
                     if self.clockLocked != global.sourceLocked { self.clockLocked = global.sourceLocked }
                     if self.clockSource != global.clockSourceIndex { self.clockSource = global.clockSourceIndex }

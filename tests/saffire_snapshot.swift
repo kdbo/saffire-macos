@@ -35,6 +35,21 @@ import Foundation
             if id==6 {fx=SaffireEffectsSession();fx!.liquid[0].emulation=3;fx!.liquid[1].harmonics=7}
             let data=try SaffireSnapshotFile.encode(state:state,console:console,effects:fx,name:"Test & snapshot")
             let file=try SaffireSnapshotFile(data:data,modelID:id)
+            if id==8 {
+                var padded=state
+                let first=SaffireWire.word(state.routes,4)
+                for word:UInt32 in [0x20f0,0xb0f0,first] {padded.routes.append(SaffireWire.bytes(word))}
+                SaffireWire.replace(&padded.routes,at:0,mask:.max,value:UInt32(state.routeCount+3))
+                let exported=try SaffireSnapshotFile.encode(state:padded,console:console,effects:fx,name:"Padding")
+                let reread=try SaffireSnapshotFile(data:exported,modelID:id)
+                check(reread.routes==file.routes,"Off padding and identical duplicate routes must not break Save As")
+                check(!reread.routes.contains{$0.destination==0xf0},"Off padding is not a physical route")
+                var conflicting=state
+                conflicting.routes.append(SaffireWire.bytes((first & 0xff)|0xb000))
+                SaffireWire.replace(&conflicting.routes,at:0,mask:.max,value:UInt32(state.routeCount+1))
+                rejects {_ = try SaffireSnapshotFile.encode(state:conflicting,console:console,effects:fx,name:"Conflict")}
+            }
+
             check(file.format == (try SaffireSnapshotFormat.model(id)),"Model format")
             check(file.console.layout.channelNames[0]=="Guitar & <amp>","XML name escaping")
             check(file.console.layout.mixNames[0]=="Phones","Mix names")

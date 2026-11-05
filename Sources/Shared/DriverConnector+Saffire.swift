@@ -130,6 +130,13 @@ extension ASFWDriverConnector {
         return result
     }
 
+    func readSaffireOutputs(_ state:SaffireMixerSnapshot) throws -> SaffireOutputState {
+        guard let model=SaffireHardwareModel.find(state.device.modelId),let application=state.sections["application"],
+              model.outputBase+80<=application.byteSize else {
+            throw SaffireMixerError.unavailable("Output state is unavailable for this interface.")
+        }
+        return try SaffireOutputState(saffireRead(state.device,offset:application.byteOffset+model.outputBase,count:80),channelCount:model.analogOutputs)
+    }
     func saffireWrite(_ snapshot: SaffireMixerSnapshot, section: String,
                               offset: Int, data: Data, quadlet: Bool = false) throws {
         guard let s = snapshot.sections[section], offset >= 0,

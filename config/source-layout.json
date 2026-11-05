@@ -138,12 +138,12 @@
     "ASFW/DriverConnector+Saffire.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Saffire.swift",
-      "sha256": "54432fee9a98cd2c5951ad11b77a244614bef06ce88c22edb11d8a6dc4f11f7b"
+      "sha256": "9f579c3a6af40f2b951d25be1d1df1b13c7e4899229f0011e5a17e8fbc9a8b84"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireDSP.swift",
-      "sha256": "c9705d4b25288ba397bec92f1f460f73d9c049d213187a7e13006adc8d3e8e71"
+      "sha256": "d513ff5117c9828acc951c2554924582f0185a287c34f8a12d1abf2259ce9ac6"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
@@ -438,7 +438,7 @@
     "ASFW/Models/SaffireSnapshotFile.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireSnapshotFile.swift",
-      "sha256": "642c556aafa3f0b443c4cea9372e0731a6ee4f14eb2b64d9300fe4aaa057363c"
+      "sha256": "6709e7b4400967897da69465af79f949b96664d57ccbdf4bc306daea47d505b2"
     },
     "ASFW/Models/SaffireSnapshotSignals.swift": {
       "mode": "100644",
@@ -548,7 +548,7 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "1d82836f980acea7dc0042fdf5c14bb7013cf40ed5ae54a8dfb1093a2fce99cc"
+      "sha256": "84f2f3b8fefbd8e19ee02dc851a0653b5bf91e260bd80e298a40412c798f2b96"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
@@ -688,12 +688,12 @@
     "ASFW/Views/SaffireDSPPanel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
-      "sha256": "53cd6a0aecaa25ceef98d8545a64c6285b0dec44929d6601f4997218287c5d77"
+      "sha256": "a030409baaa7a2b6c9ef250bddfc5fe63b0e19a2eb698fef43389e3aa865eff0"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
-      "sha256": "b699e8e63eea57783306f53c6450ffca32a0be532e9f9f89805a11ef2fe4f6cf"
+      "sha256": "b344243a379ad4dc78d89d472fdc079bcac070446efe1b66aaefe332e50f4450"
     },
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",

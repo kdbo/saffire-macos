@@ -1,6 +1,10 @@
 // Model-specific DSP operations use the same connector, GUID/generation checks
 // and serial mixer queue as ordinary routing/fader transactions.
 import Foundation
+import OSLog
+import CryptoKit
+
+private let saffireDSPLogger=Logger(subsystem:"be.kdbo.saffire",category:"DSP")
 
 extension ASFWDriverConnector {
     func readSaffireEffects(_ state:SaffireMixerSnapshot) throws -> SaffireEffectsHardware? {
@@ -61,6 +65,10 @@ extension ASFWDriverConnector {
             guard fresh.global.sourceLocked,actual==change.current.rate else {throw SaffireDSPError.invalid("DSP sample rate changed. Refresh before retrying.")}
         }
         let actions=try SaffireEffectsCodec.plan(change,hardware:hardware)
+        if change.current.dspMode=="VRM" {
+            let scene="room=\(change.current.vrmRoomUID ?? 0) speaker=\(change.current.vrmSpeakerUID ?? 0) position=\(change.current.vrmPositionUID ?? 0) rate=\(change.current.rate)"
+            saffireDSPLogger.info("VRM request \(scene,privacy:.public)")
+        }
         // Validate the complete plan before any register or mode is changed.
         for action in actions {
             switch action {
@@ -76,10 +84,17 @@ extension ASFWDriverConnector {
         var verifiedHardware=hardware
         try saffireEffectsWaitMailbox(fresh)
         try saffireEffectsWaitIdle(fresh)
+        // Cold FX initialization stages coefficients before boot, then the
+        // plan replays its notifications once the DSP reports running.
+        var awaitingInitialBoot=change.forceFX && !hardware.running
         for action in actions {
             try saffireEffectsCheckClock(fresh)
             switch action {
             case .write(let offset,let bytes):
+                if change.current.dspMode=="VRM",bytes.count>4096 {
+                    let summary="offset=0x\(String(offset,radix:16)) bytes=\(bytes.count) sha256=\(SHA256.hash(data:bytes).map {String(format:"%02x",$0)}.joined())"
+                    saffireDSPLogger.info("VRM coefficient transfer \(summary,privacy:.public)")
+                }
                 for start in stride(from:0,to:bytes.count,by:512) {
                     if !interactive {try saffireEffectsCheckClock(fresh)}
                     let block=Data(bytes[start..<min(start+512,bytes.count)])
@@ -98,6 +113,7 @@ extension ASFWDriverConnector {
                 guard (SaffireWire.word(readback,0) & mask)==(desired & mask) else {throw SaffireDSPError.invalid("DSP control readback mismatch.")}
                 if interactive {verifiedHardware.raw.replaceSubrange(offset..<offset+4,with:readback)}
             case .notice(let value):
+                if awaitingInitialBoot && value != 0x1c && value != 0x20 {continue}
                 try saffireEffectsNotice(fresh,value:value,requireRunning:value != 0x1c && value != 0x20)
             case .waitRunning(let mode):
                 // Original MixControl waits 100 ms before trusting post-reboot status.
@@ -110,6 +126,7 @@ extension ASFWDriverConnector {
                     Thread.sleep(forTimeInterval:0.02)
                 }
                 guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within fifteen seconds.")}
+                awaitingInitialBoot=false
             }
         }
         if interactive {
@@ -127,6 +144,13 @@ extension ASFWDriverConnector {
             return fresh
         }
         var result=try readSaffireMixer(guid:fresh.device.guid)
+        guard let actual=result.effectsHardware,actual.running,actual.mode==change.current.dspMode else {
+            throw SaffireDSPError.invalid("The requested DSP program is not running. Refresh before retrying.")
+        }
+        if change.current.dspMode=="VRM" {
+            let actualState="mode=\(actual.mode) status=0x\(String(actual.word(0x74),radix:16)) room=\(actual.word(0x5d0)) speaker=\(actual.word(0x5d8)) position=\(actual.word(0x5d4))"
+            saffireDSPLogger.info("VRM transfer completed \(actualState,privacy:.public)")
+        }
         result.effectsHardware?.savedParameters=change.current
         return result
     }
@@ -160,14 +184,19 @@ extension ASFWDriverConnector {
         try saffireEffectsWaitMailbox(state)
         if model.id==8 {
             let status=try saffireEffectsRead(state,offset:0x74,count:4)
-            if SaffireWire.word(status,0)&1==0 && requireRunning {return} // original MaybeSendDspMsg
+            if SaffireWire.word(status,0)&1==0 && requireRunning {
+                throw SaffireDSPError.invalid("DSP is not running; the requested command was not sent.")
+            }
         }
         try saffireEffectsWaitIdle(state)
         try saffireWrite(state,section:"application",offset:model.noticeOffset,data:SaffireWire.bytes(value),quadlet:true)
-        let completed=Date().addingTimeInterval(value==0x20 ? 7:2)
+        let completed=Date().addingTimeInterval(value==0x20 ? 15:2)
         while true {
             let message=try saffireEffectsRead(state,offset:model.noticeOffset,count:4)
-            if SaffireWire.word(message,0)==0 {return}
+            if SaffireWire.word(message,0)==0 {
+                if [0x1b,0x1c,0x20].contains(value) {saffireDSPLogger.info("DSP command acknowledged: \(value,privacy:.public)")}
+                return
+            }
             guard Date()<completed else {throw SaffireDSPError.invalid("DSP command acknowledgement timed out; refresh before retrying.")}
             Thread.sleep(forTimeInterval:0.005)
         }
