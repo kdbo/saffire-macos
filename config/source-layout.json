@@ -1118,7 +1118,7 @@
     "project.yml": {
       "mode": "100644",
       "path": "build-support/project.yml",
-      "sha256": "848fbe9fd60c4677963b496513a0680e23b0379389917b98c7c2d58197cab339"
+      "sha256": "8264cc27a4c75af57b9f2cb8a2fed5e0276187d6abcf569607898007daf6b77e"
     }
   },
   "replace_roots": [
