@@ -252,11 +252,24 @@ import Foundation
             }
             let initial = try pflBus.readSaffireMixer()
             let session = SaffirePFLSession(defaults: defaults)
+            var pflReads: [(UInt64, Int)] = []
+            pflBus.onRead = { pflReads.append(($0, $1)) }
             let audition = try session.apply(.pfl([0]), connector: pflBus, snapshot: initial)
             check(audition.source(destination: 0x40) == 0x42 && audition.source(destination: 0x41) == 0x42,
                   "Analog 1 PFL must reach both monitored outputs")
             let restored = try session.apply(.pfl(nil), connector: pflBus, snapshot: audition)
             check(restored.routes == initial.routes, "PFL restore must preserve every original route and unused slot")
+            let mixerSection = initial.sections["mixer"]!
+            check(!pflReads.contains { $0.0 >= pflBus.ext + UInt64(mixerSection.byteOffset) && $0.0 < pflBus.ext + UInt64(mixerSection.byteOffset + mixerSection.byteSize) }, "PFL must not reread mixer coefficients")
+            pflBus.onRead = nil
+            let writesBeforeRateChange = pflBus.writes.count
+            pflBus.word(DiceWire.generalBase + 40 + 0x54, UInt32((rateIndex == 3 ? 1 : 3) << 8 | 1))
+            do {
+                _ = try session.apply(.pfl([0]), connector: pflBus, snapshot: restored)
+                check(false, "PFL must reject a changed sample-rate bank")
+            } catch {
+                check(pflBus.writes.count == writesBeforeRateChange, "Changed clock must reject PFL before any write")
+            }
         }
 
         print("Console: \(assertions) assertions passed (stereo separation, pan, persistence, grouped writes, route preservation, mute/solo and meters).")

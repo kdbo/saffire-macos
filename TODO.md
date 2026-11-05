@@ -11,6 +11,9 @@
 
 ## Audio and devices
 
+- [ ] Validate PRO 24 DSP FX control response on hardware after reducing full-state reads, including rapid knob changes, PFL and FX/VRM transitions.
+- [ ] Recover existing PRO 24 DSP FX knob values without requiring replacement with FX defaults when the saved parameter metadata is unavailable.
+
 - [ ] Investigate FireWire discovery failures after boot through a dock.
 - [ ] Validate input/output channels, digital I/O, clock sources, sample rates
   and buffer sizes across the supported models.

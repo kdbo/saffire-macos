@@ -24,8 +24,32 @@ extension ASFWDriverConnector {
         }
         return result
     }
+    // Knob edits reuse the generation-pinned coefficient cache. Refresh layout,
+    // clock and live DSP flags, without reading mixer matrices or saved XML.
+    private func saffireFXContext(_ snapshot:SaffireMixerSnapshot) throws -> SaffireMixerSnapshot {
+        let data=try saffireRead(snapshot.device,offset:0,count:72)
+        guard let table=DiceSectionTable.decode(data,names:DiceSectionTable.extensionNames),
+              table.names==snapshot.sections.names,
+              table.sections.count==snapshot.sections.sections.count,
+              zip(table.sections,snapshot.sections.sections).allSatisfy({pair in
+                  pair.0.offsetQuadlets==pair.1.offsetQuadlets && pair.0.sizeQuadlets==pair.1.sizeQuadlets
+              }),var hardware=snapshot.effectsHardware,hardware.modelID==8,hardware.raw.count==0x5ec else {
+            throw SaffireDSPError.invalid("DSP layout changed. Refresh before retrying.")
+        }
+        var result=snapshot
+        try saffireEffectsCheckClock(snapshot)
+        hardware.raw.replaceSubrange(0x70..<0x80,with:try saffireEffectsRead(snapshot,offset:0x70,count:16))
+        result.effectsHardware=hardware
+        return result
+    }
     func changeSaffireEffects(_ change:SaffireEffectsChange,snapshot:SaffireMixerSnapshot) throws -> SaffireMixerSnapshot {
-        let fresh=try readSaffireMixer(guid:snapshot.device.guid)
+        let candidate=snapshot.device.modelId==8 && !change.forceFX &&
+            change.previous.dspMode=="FX" && change.current.dspMode=="FX" &&
+            snapshot.effectsHardware?.mode=="FX"
+        var fresh=try candidate ? saffireFXContext(snapshot):readSaffireMixer(guid:snapshot.device.guid)
+        let interactive=candidate && fresh.effectsHardware?.mode=="FX" &&
+            fresh.effectsHardware?.running==true && fresh.effectsHardware?.busy==false
+        if candidate && !interactive {fresh=try readSaffireMixer(guid:snapshot.device.guid)}
         guard fresh.device.generation==snapshot.device.generation,let hardware=fresh.effectsHardware,
               let application=fresh.sections["application"],let bank=fresh.rateBank,bank==snapshot.rateBank else {
             throw SaffireDSPError.invalid("The DSP connection or sample rate changed. Refresh before retrying.")
@@ -49,6 +73,7 @@ extension ASFWDriverConnector {
             default:break
             }
         }
+        var verifiedHardware=hardware
         try saffireEffectsWaitMailbox(fresh)
         try saffireEffectsWaitIdle(fresh)
         for action in actions {
@@ -56,11 +81,14 @@ extension ASFWDriverConnector {
             switch action {
             case .write(let offset,let bytes):
                 for start in stride(from:0,to:bytes.count,by:512) {
-                    try saffireEffectsCheckClock(fresh)
+                    if !interactive {try saffireEffectsCheckClock(fresh)}
                     let block=Data(bytes[start..<min(start+512,bytes.count)])
                     try saffireWrite(fresh,section:"application",offset:offset+start,data:block,quadlet:block.count==4)
                     let readback=try saffireEffectsRead(fresh,offset:offset+start,count:block.count)
                     guard readback==block else {throw SaffireDSPError.invalid("DSP coefficient readback mismatch; pending changes were cancelled.")}
+                    if interactive {
+                        verifiedHardware.raw.replaceSubrange(offset+start..<offset+start+block.count,with:readback)
+                    }
                 }
             case .patch(let offset,let mask,let value):
                 let old=try saffireEffectsRead(fresh,offset:offset,count:4)
@@ -68,6 +96,7 @@ extension ASFWDriverConnector {
                 try saffireWrite(fresh,section:"application",offset:offset,data:SaffireWire.bytes(desired),quadlet:true)
                 let readback=try saffireEffectsRead(fresh,offset:offset,count:4)
                 guard (SaffireWire.word(readback,0) & mask)==(desired & mask) else {throw SaffireDSPError.invalid("DSP control readback mismatch.")}
+                if interactive {verifiedHardware.raw.replaceSubrange(offset..<offset+4,with:readback)}
             case .notice(let value):
                 try saffireEffectsNotice(fresh,value:value,requireRunning:value != 0x1c && value != 0x20)
             case .waitRunning(let mode):
@@ -82,6 +111,20 @@ extension ASFWDriverConnector {
                 }
                 guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within seven seconds.")}
             }
+        }
+        if interactive {
+            // A cleared mailbox can precede the DSP finishing its work. Avoid
+            // publishing a transient busy status as a failed knob transaction.
+            try saffireEffectsWaitIdle(fresh)
+            try saffireEffectsCheckClock(fresh)
+            let status=try saffireEffectsRead(fresh,offset:0x70,count:16)
+            verifiedHardware.raw.replaceSubrange(0x70..<0x80,with:status)
+            guard verifiedHardware.mode=="FX",verifiedHardware.running,!verifiedHardware.busy else {
+                throw SaffireDSPError.invalid("DSP mode changed during the edit. Refresh before retrying.")
+            }
+            verifiedHardware.savedParameters=change.current
+            fresh.effectsHardware=verifiedHardware
+            return fresh
         }
         var result=try readSaffireMixer(guid:fresh.device.guid)
         result.effectsHardware?.savedParameters=change.current

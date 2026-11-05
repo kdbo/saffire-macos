@@ -65,7 +65,7 @@ extension ASFWDriverConnector {
         try saffireCheck(device)
         return data
     }
-    func readSaffireMixer(guid: UInt64? = nil) throws -> SaffireMixerSnapshot {
+    func readSaffireMixer(guid: UInt64? = nil, routingContext: SaffireMixerSnapshot? = nil) throws -> SaffireMixerSnapshot {
         let device = try saffireDevice(guid)
         guard let model = SaffireHardwareModel.find(device.modelId) else { throw SaffireMixerError.unavailable("Unsupported Saffire model.") }
         let tableData = try saffireRead(device, offset: 0, count: 72)
@@ -98,7 +98,19 @@ extension ASFWDriverConnector {
         // Read only the common output snapshot and separately the model's
         // supported preamp words. DSP/firmware regions are not interpreted.
         let outputs = try SaffireOutputState(section("application", count: 80, offset: model.outputBase), channelCount: model.analogOutputs)
-        let inputs = try model.inputBase.map { try section("application", count: 8, offset: $0) } ?? Data(repeating: 0, count: 8)
+        // PFL needs fresh routing, output assignment, capabilities and clock,
+        // but does not change preamps, mixer coefficients or DSP settings.
+        if let cached = routingContext {
+            guard cached.device.guid == device.guid, cached.device.generation == device.generation,
+                  cached.device.modelId == device.modelId, cached.rateBank == bank,
+                  cached.sections.names == table.names,
+                  cached.sections.sections.count == table.sections.count,
+                  zip(cached.sections.sections, table.sections).allSatisfy({ pair in pair.0.offsetQuadlets == pair.1.offsetQuadlets && pair.0.sizeQuadlets == pair.1.sizeQuadlets }),
+                  cached.caps.mixerOutputCount == caps.mixerOutputCount else {
+                throw SaffireMixerError.unavailable("Device or sample rate changed before PFL routing. Refresh and retry.")
+            }
+        }
+        let inputs = try routingContext?.inputs ?? model.inputBase.map { try section("application", count: 8, offset: $0) } ?? Data(repeating: 0, count: 8)
         guard let application = table["application"], application.byteSize >= model.noticeOffset + 4 else {
             throw SaffireMixerError.unavailable("Missing model-specific software notice register.")
         }
@@ -108,12 +120,13 @@ extension ASFWDriverConnector {
             throw SaffireMixerError.unavailable("Invalid active route count.")
         }
         let routes = try section("current_config", count: 4 + count * 4, offset: bank.currentConfigOffset)
-        let mixer = try section("mixer", count: 4 + 18 * advertisedMixes * 4)
+        let mixer = try routingContext?.mixer ?? section("mixer", count: 4 + 18 * advertisedMixes * 4)
         try saffireCheck(device)
         var result = SaffireMixerSnapshot(device: device, sections: table, caps: caps, global: global,
                                     outputs: outputs, inputs: inputs, routes: routes, mixer: mixer,
                                     panelConfiguration: model.configuration(bank: bank, mixCount: Int(caps.mixerOutputCount), routes: routes))
-        result.effectsHardware = try readSaffireEffects(result)
+        if let routingContext { result.effectsHardware = routingContext.effectsHardware }
+        else { result.effectsHardware = try readSaffireEffects(result) }
         return result
     }
 
@@ -155,8 +168,9 @@ extension ASFWDriverConnector {
     }
 
     func changeSaffireMixer(_ edit: SaffireEdit, guid: UInt64,
-                           cached: SaffireMixerSnapshot? = nil, restoringSnapshot: Bool = false) throws -> SaffireMixerSnapshot {
-        // Routing requires a complete fresh snapshot. Simple controls reuse the
+                           cached: SaffireMixerSnapshot? = nil, restoringSnapshot: Bool = false, pflRouting: Bool = false) throws -> SaffireMixerSnapshot {
+        // Ordinary routing requires a full snapshot; PFL refreshes routing context only.
+        // Simple controls reuse the
         // validated layout and refresh only the affected word before modifying it.
         var before: SaffireMixerSnapshot
         if let cached, !edit.isRoute, cached.device.guid == guid {
@@ -167,7 +181,7 @@ extension ASFWDriverConnector {
             // Generation checks, fresh gain-word reads and readback stay intact.
             before = cached
         } else {
-            before = try readSaffireMixer(guid: guid)
+            before = try readSaffireMixer(guid: guid, routingContext: pflRouting ? cached : nil)
         }
         if case .effects(let change) = edit {
             return try changeSaffireEffects(change, snapshot: before)
@@ -247,7 +261,7 @@ extension ASFWDriverConnector {
                 guard routes.count <= 516 else { throw SaffireMixerError.unavailable("Route table is too large.") }
                 try saffireWrite(before, section: "router", offset: 0, data: routes)
                 // Recheck capabilities, rate bank and connection after staging before commit.
-                let fresh = try readSaffireMixer(guid: guid)
+                let fresh = try readSaffireMixer(guid: guid, routingContext: pflRouting ? before : nil)
                 guard fresh.canRoute, fresh.rateBank == before.rateBank,
                       fresh.device.generation == before.device.generation,
                       fresh.routes == before.routes else {
@@ -286,7 +300,16 @@ extension ASFWDriverConnector {
                 + (stagedApplicationValue.map { "Before software notice: [\(hex($0))]. " } ?? "")
                 + "Refresh before retrying.")
         }
-        if edit.isRoute { return try readSaffireMixer(guid: guid) }
+        if edit.isRoute {
+            if pflRouting {
+                let verified = try readSaffireMixer(guid: guid, routingContext: before)
+                guard verified.routes == actual else {
+                    throw SaffireMixerError.unavailable("Routing changed after PFL verification. Refresh and retry.")
+                }
+                return verified
+            }
+            return try readSaffireMixer(guid: guid)
+        }
         // Publish the verified hardware word, not the requested preview.
         // This keeps normalized reserved bits out of subsequent writes.
         if verifySection == "mixer" {

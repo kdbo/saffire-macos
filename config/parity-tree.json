@@ -182,12 +182,12 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Saffire.swift": {
-      "blob": "68321703ab06ecb59a3b9d311869f6f531c9d941",
+      "blob": "a7af721d2b4ef8394d4c5244790f562b455aad7e",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
-      "blob": "a13c95f134e846ba89bd803e0f1c2ff5ba4f1b11",
+      "blob": "8ba390c7c01900133dd2319ad1b1e2a3ae781e5c",
       "mode": "100644",
       "type": "blob"
     },
@@ -477,7 +477,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffirePFLSession.swift": {
-      "blob": "5d87933fb17d9783c8d5c23f5ead444008c111ef",
+      "blob": "b10e1223fbf2e8d73a0f95616da3cddfef99a0bb",
       "mode": "100644",
       "type": "blob"
     },
@@ -10114,6 +10114,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "3b1aa66248431d1a9437ac75bee94a8b12d35c0d",
+  "tree": "8d21cef796e4baee6dfad7903ce406a8dd43ebbe",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }
