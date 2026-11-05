@@ -101,6 +101,7 @@ final class ASFWDriverConnector: ObservableObject {
 
     // MARK: - Public Publishers
 
+    let diceNotificationSubject=PassthroughSubject<DiceDeviceNotification,Never>()
     let statusSubject = PassthroughSubject<DriverStatus, Never>()
     var statusPublisher: AnyPublisher<DriverStatus, Never> {
         statusSubject.eraseToAnyPublisher()

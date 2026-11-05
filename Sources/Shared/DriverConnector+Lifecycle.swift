@@ -246,16 +246,12 @@ extension ASFWDriverConnector {
                 break
             }
 
-            buffer.withUnsafeBytes { rawPtr in
-                let base = rawPtr.baseAddress!
-                let scalarCountOffset = MemoryLayout<mach_msg_header_t>.size + MemoryLayout<mach_msg_body_t>.size + MemoryLayout<mach_msg_port_descriptor_t>.size
-                let count = base.load(fromByteOffset: scalarCountOffset, as: UInt32.self).littleEndian
-                guard count >= 2 else { return }
-                let scalarsOffset = scalarCountOffset + MemoryLayout<UInt32>.size
-                let scalarsPtr = base.advanced(by: scalarsOffset).assumingMemoryBound(to: UInt64.self)
-                let sequence = scalarsPtr.pointee
-                let reasonRaw = scalarsPtr.advanced(by: 1).pointee
-                handleStatusNotification(sequence: sequence, reason: UInt32(truncatingIfNeeded: reasonRaw))
+            guard let words=DriverConnectorAsyncMessage.decode(Data(buffer)) else {continue}
+            if words[1]==DiceDeviceNotification.discriminator {
+                if let event=DiceDeviceNotification.decode(words) {diceNotificationSubject.send(event)}
+            } else if words[1] != 0x4354524c {
+                // Typed control changes are not controller-status updates.
+                handleStatusNotification(sequence:words[0],reason:UInt32(truncatingIfNeeded:words[1]))
             }
         }
     }

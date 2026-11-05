@@ -23,6 +23,20 @@ nonisolated enum SaffireWire {
         data.replaceSubrange(offset..<offset + 4, with: bytes(updated))
     }
 }
+// Raw device-change notifications forwarded by the DICE owner, not control values.
+struct DiceDeviceNotification: Equatable {
+    static let discriminator:UInt64=0x44494345
+    static let monitorMask:UInt32=(1<<21)|(1<<22)
+    let sequence:UInt64
+    let guid:UInt64
+    let generation:UInt32
+    let bits:UInt32
+    static func decode(_ words:[UInt64])->Self? {
+        guard words.count==5,words[1]==discriminator,words[0] != 0,words[2] != 0,
+              words[3]<=UInt64(UInt32.max),words[4]<=UInt64(UInt32.max) else {return nil}
+        return .init(sequence:words[0],guid:words[2],generation:UInt32(words[3]),bits:UInt32(words[4]))
+    }
+}
 struct SaffireOutputState {
     let raw: Data
     let channelCount: Int

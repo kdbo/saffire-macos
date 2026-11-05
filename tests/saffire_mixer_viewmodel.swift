@@ -55,10 +55,30 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
             let state=monitor.snapshot!,base=hardware.ext+UInt64(state.sections["application"]!.byteOffset+SaffireHardwareModel.find(id)!.outputBase)
             let writeCount=hardware.writes.count
             hardware.word(base,1);hardware.word(base+4,1)
+            // Neither an event for another device nor one from an old bus
+            // generation may update this panel. Idle clock polling must not
+            // read output status as a fallback.
+            hardware.diceNotificationSubject.send(.init(sequence:1,guid:state.device.guid+1,generation:state.device.generation,bits:1<<21))
+            hardware.diceNotificationSubject.send(.init(sequence:2,guid:state.device.guid,generation:state.device.generation-1,bits:1<<21))
+            RunLoop.main.run(until:Date().addingTimeInterval(0.65))
+            assert(monitor.snapshot?.outputs.mute==false && monitor.snapshot?.outputs.dim==false)
+            hardware.diceNotificationSubject.send(.init(sequence:3,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
             waitFor {monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true}
             hardware.word(base,0);hardware.word(base+4,0)
+            hardware.diceNotificationSubject.send(.init(sequence:3,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+            RunLoop.main.run(until:Date().addingTimeInterval(0.65))
+            assert(monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true,"Duplicate events must be ignored")
+            hardware.diceNotificationSubject.send(.init(sequence:4,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
             waitFor {monitor.snapshot?.outputs.mute==false && monitor.snapshot?.outputs.dim==false}
-            assert(hardware.writes.count==writeCount,"Polling hardware mute/dim must remain read-only")
+            assert(hardware.writes.count==writeCount,"Hardware mute/dim notifications must remain read-only")
+            hardware.writeDelay=0.02
+            monitor.change(.level(0,33))
+            hardware.word(base,1);hardware.word(base+4,1)
+            for sequence:UInt64 in 5...8 {
+                hardware.diceNotificationSubject.send(.init(sequence:sequence,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+            }
+            waitFor {monitor.pendingCount==0 && monitor.snapshot?.outputs.level(0)==33 && monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true}
+            assert(hardware.writes.dropFirst(writeCount).allSatisfy{$0.0 != base && $0.0 != base+4},"A notification during an edit must not write mute/dim")
             monitor.stopAutoRefresh()
         }
 

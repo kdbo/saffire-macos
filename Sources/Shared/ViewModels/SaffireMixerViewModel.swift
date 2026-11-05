@@ -65,6 +65,10 @@ final class SaffireMeterState: ObservableObject {
     private let sampleRateObserver: SaffireSampleRateObserving
     private let queue = DispatchQueue(label: "be.kdbo.saffire.mixer")
     private var connectionObserver: AnyCancellable?
+    private var diceNotificationObserver:AnyCancellable?
+    private var monitorReadRequested=false
+    private var monitorReadActive=false
+    private var monitorSequence:UInt64=0
     // These fields are accessed only on the main queue.
     private var confirmed: SaffireMixerSnapshot?
     private var pending = SaffireEditQueue()
@@ -102,6 +106,14 @@ final class SaffireMeterState: ObservableObject {
             }
             settings.onSettingsError = { [weak self] in self?.settingsError = $0 }
         }
+        diceNotificationObserver=connector.diceNotificationSubject.receive(on:DispatchQueue.main).sink { [weak self] event in
+            guard let self,self.visible,let state=self.confirmed,event.guid==state.device.guid,
+                  event.generation==state.device.generation,event.bits & DiceDeviceNotification.monitorMask != 0,
+                  event.sequence>self.monitorSequence else {return}
+            self.monitorSequence=event.sequence
+            self.monitorReadRequested=true
+            self.refreshMonitorStatusIfNeeded()
+        }
         connectionObserver = connector.$isConnected.receive(on: DispatchQueue.main).sink { [weak self] connected in
             if !connected { self?.invalidate() }
             else if self?.visible == true { self?.refresh() }
@@ -118,6 +130,7 @@ final class SaffireMeterState: ObservableObject {
         clockSource = nil
         clockReadActive = false
         lastClockRead = 0
+        monitorReadRequested=false;monitorReadActive=false;monitorSequence=0
         routingRefreshRequested = false
         isSaving = false
         saveMessage = nil
@@ -504,6 +517,9 @@ final class SaffireMeterState: ObservableObject {
         layout.mixCountLimit = Int(state.caps.mixerOutputCount)
     }
     private func refreshMeters() {
+        // Drain an event latched during a busy edit/save. No device read is
+        // performed here unless an actual monitor notification requested it.
+        refreshMonitorStatusIfNeeded()
         refreshClockStatusIfDue()
         // Simple edits and meter reads share the serial I/O queue. Let one
         // bounded peak read interleave with continuous fader changes rather
@@ -536,6 +552,29 @@ final class SaffireMeterState: ObservableObject {
         }
     }
 
+    private func refreshMonitorStatusIfNeeded() {
+        guard monitorReadRequested,!monitorReadActive,visible,!isLoading,!isSaving,
+              active==nil,pendingCount==0,let state=confirmed else {return}
+        monitorReadRequested=false;monitorReadActive=true
+        let ticket=epoch,connector=connector
+        queue.async { [weak self] in
+            let result=Result {try connector.readSaffireOutputs(state)}
+            DispatchQueue.main.async {
+                guard let self,self.epoch==ticket else {return}
+                self.monitorReadActive=false
+                guard self.visible,self.confirmed?.device.guid==state.device.guid,
+                      self.confirmed?.device.generation==state.device.generation else {return}
+                if case .success(let outputs)=result {
+                    if self.active==nil,self.pendingCount==0,!self.isLoading,!self.isSaving,
+                       self.confirmed?.outputs.raw==state.outputs.raw {
+                        if outputs.raw != state.outputs.raw {self.confirmed?.outputs=outputs;self.publishPreview()}
+                    } else {self.monitorReadRequested=true}
+                } else {self.errorMessage="Could not read the changed hardware monitor status. Refresh to retry."}
+                self.refreshMonitorStatusIfNeeded()
+            }
+        }
+    }
+
     private func refreshClockStatusIfDue() {
         let now = ProcessInfo.processInfo.systemUptime
         guard visible, !isLoading, !isSaving, active == nil, pendingCount == 0,
@@ -546,19 +585,11 @@ final class SaffireMeterState: ObservableObject {
         let connector = connector
         queue.async { [weak self] in
             let result = Result { try connector.readSaffireClockStatus(state) }
-            let outputs = try? connector.readSaffireOutputs(state)
             DispatchQueue.main.async {
                 guard let self, self.epoch == ticket else { return }
                 self.clockReadActive = false
                 guard self.visible,self.confirmed?.device.guid==state.device.guid,
                       self.confirmed?.device.generation==state.device.generation else { return }
-                // Do not let a delayed poll overwrite a local edit or a newer
-                // acknowledged output snapshot. This read never writes hardware.
-                if let outputs,self.active==nil,self.pendingCount==0,
-                   self.confirmed?.outputs.raw==state.outputs.raw,outputs.raw != state.outputs.raw {
-                    self.confirmed?.outputs=outputs
-                    self.publishPreview()
-                }
                 if case .success(let global) = result {
                     if self.clockLocked != global.sourceLocked { self.clockLocked = global.sourceLocked }
                     if self.clockSource != global.clockSourceIndex { self.clockSource = global.clockSourceIndex }

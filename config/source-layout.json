@@ -18,7 +18,7 @@
     "ASFW/ASFWDriverConnector.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ASFWDriverConnector.swift",
-      "sha256": "4e87426e3b4e802ac61b0aa551936c76bf759101f0d3d14ab016f6a8c797a61c"
+      "sha256": "fe79d219f0aeef065f6a70bc7a508847c9ea1c14610be0ba63538c709e78c2bb"
     },
     "ASFW/App.entitlements": {
       "mode": "100644",
@@ -123,7 +123,7 @@
     "ASFW/DriverConnector+Lifecycle.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Lifecycle.swift",
-      "sha256": "b232fb554fa7be9947ec54a3aaf98762d6ce8cc1eb1222f7ebf2098b10c4372b"
+      "sha256": "703d5848334cb70d61c7cee9d2e274974d4e6d9155bcf789e4788dfa059fb099"
     },
     "ASFW/DriverConnector+LogRing.swift": {
       "mode": "100644",
@@ -149,6 +149,11 @@
       "mode": "100644",
       "path": "Apps/Diagnostics/DriverConnector+Status.swift",
       "sha256": "16de397db0c74db86be1022554d3d9c3b3d0abf526595687496be5c0c5c4b7e8"
+    },
+    "ASFW/DriverConnectorAsyncMessage.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnectorAsyncMessage.swift",
+      "sha256": "53af6d6721a001cb9f06280ac7d9dfac99f826d5e3611ead8ff0fdebd5cb0574"
     },
     "ASFW/DriverConnectorErrorState.swift": {
       "mode": "100644",
@@ -423,7 +428,7 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "821c95377bdf593e3041dc3559fb87d0aa6b01e5220c749bbd299c065d5485f5"
+      "sha256": "80f21e8399b70b642f2ec0b871b53b17df88b5628409531800fcc94be5d950d0"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
@@ -548,7 +553,7 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "84f2f3b8fefbd8e19ee02dc851a0653b5bf91e260bd80e298a40412c798f2b96"
+      "sha256": "b4ca8d8ffc653f9268f142901c8e2546bb22bbc2349750e3a99514bb04626c5a"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",

@@ -20,6 +20,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='saffire-mixer-tests-') as directory:
         target = Path(directory)
         cases = [
+            ('async-message', [APP/'DriverConnectorAsyncMessage.swift', ROOT/'tests/driver_connector_async_message.swift'], []),
             ('connector-errors', [APP / 'DriverConnectorErrorState.swift',
                                   ROOT / 'tests' / 'driver_connector_error_state.swift'], []),
             ('live-io', [APP / 'DriverConnector+LegacyIO.swift',

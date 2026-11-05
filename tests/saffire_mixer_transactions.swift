@@ -14,6 +14,7 @@ struct FWDeviceInfo {
 // Setup/assertions surround the worker's completion handoff; mutable transport
 // state is otherwise confined to the one mixer queue in these fixtures.
 final class ASFWDriverConnector: @unchecked Sendable {
+    let diceNotificationSubject=PassthroughSubject<DiceDeviceNotification,Never>()
     @Published var isConnected = true
     var writeDelay: TimeInterval = 0
     struct Result { var status: UInt32 = 0; var responseCode: UInt8 = 0 }

@@ -1,5 +1,5 @@
 {
-  "driver_commit": "7afc3ec98110cb823ffeed9fdc2750abefbfa297",
+  "driver_commit": "835b759672d5bd93c025c9f80997125fe1aa5904",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -62,7 +62,7 @@
       "type": "blob"
     },
     "ASFW/ASFWDriverConnector.swift": {
-      "blob": "0ebc2ec2ee69e85f7f52585c8159accd261930b2",
+      "blob": "6d6c57346983c483d48775fe8c1f0c9ac34ad48d",
       "mode": "100644",
       "type": "blob"
     },
@@ -167,7 +167,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Lifecycle.swift": {
-      "blob": "84f569173fd3ea7a537b3257697a20d841a2dd40",
+      "blob": "30baa0beb628272cff7a61eed40e2378ba5d79cb",
       "mode": "100644",
       "type": "blob"
     },
@@ -193,6 +193,11 @@
     },
     "ASFW/DriverConnector+Status.swift": {
       "blob": "2a9471d8e3af9bcd02a90f94d26dde232ef20ba7",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFW/DriverConnectorAsyncMessage.swift": {
+      "blob": "081cd3d78343a2c3367697bca8c1442684d93a83",
       "mode": "100644",
       "type": "blob"
     },
@@ -467,7 +472,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "8bea7e0d7377e8fd77279ad9a711d495ce3e5677",
+      "blob": "edc5b2762a694e9f69a0cb85212634b678fadfac",
       "mode": "100644",
       "type": "blob"
     },
@@ -592,7 +597,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "4567c0365b625faff349ffb15625457cb5b71af2",
+      "blob": "bf258932c4521bf571462a2e5738150576a32dc7",
       "mode": "100644",
       "type": "blob"
     },
@@ -2222,12 +2227,17 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Core/DiceNotificationRouter.cpp": {
-      "blob": "d4b4cf538ee66d2c6ac0bd2a1921d5ea6d5be218",
+      "blob": "6e581eb1003430050617b0114ad03158b81747e6",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Core/DiceNotificationRouter.hpp": {
       "blob": "7d2a94f22f50ef0d9be55451a5e70bcde51de25d",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/Protocols/DICE/Core/DiceNotifications.hpp": {
+      "blob": "7d81c398105102af3179c40f0c07d99a23efad43",
       "mode": "100644",
       "type": "blob"
     },
@@ -5022,12 +5032,12 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/ASFWDriverUserClient.cpp": {
-      "blob": "1491f47f45a5ad03b94375b7bbffb5c32279e3fd",
+      "blob": "e1df1e8dc9963329e75754c10dde95a59c8c870f",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/ASFWDriverUserClient.iig": {
-      "blob": "9258a3a48971262bcb1dc3679fb9739c80f3a4bf",
+      "blob": "264ed5273594c047c477b545fff9d5e85dee8c89",
       "mode": "100644",
       "type": "blob"
     },
@@ -5127,7 +5137,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/StatusHandler.cpp": {
-      "blob": "6b13e52ab0254a7e54861983096b4920b8ac4d60",
+      "blob": "82a9b81165e273c12d0c291dd8885a85363197e2",
       "mode": "100644",
       "type": "blob"
     },
@@ -6712,7 +6722,7 @@
       "type": "blob"
     },
     "tests/devices/DiceFamilyAdapterTests.cpp": {
-      "blob": "921247505de2862010a7875426ed9c08f6db1bcc",
+      "blob": "3217f368573f0960e55981064da1c23b8327b3fb",
       "mode": "100644",
       "type": "blob"
     },
@@ -10114,6 +10124,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "eab98bdac203f47d2bbce8ca7e3612bbd2016d6a",
+  "tree": "c4092d5045908caaa2fca21c92b1381c48b16eb2",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }
