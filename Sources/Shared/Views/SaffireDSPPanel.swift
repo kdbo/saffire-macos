@@ -18,7 +18,7 @@ struct SaffireDSPPanel:View {
                 if section=="VRM" {SaffireVRMControls(state:state).disabled(!state.connected)}
                 else if !state.connected {Text("Waiting for the device DSP status…").font(.caption)}
                 else if !state.ready {Text("The device's current FX settings could not be verified. Knob values are hidden until they can be read, or you choose Use FX defaults.").font(.caption).foregroundStyle(SaffireTheme.secondary)}
-                else {SaffireLiveFXPanelHost(state:state,mode:"FX").frame(height:310).disabled(!state.ready || state.session.dspMode != "FX" || !state.connected)}
+                else {SaffireLiveFXPanelHost(state:state,mode:"FX").frame(height:334).disabled(!state.ready || state.session.dspMode != "FX" || !state.connected)}
             }
         }.onAppear {if section=="VRM" {state.loadBundledLibrary()}}
     }

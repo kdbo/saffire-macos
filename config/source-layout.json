@@ -153,7 +153,7 @@
     "ASFW/DriverConnectorAsyncMessage.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnectorAsyncMessage.swift",
-      "sha256": "53af6d6721a001cb9f06280ac7d9dfac99f826d5e3611ead8ff0fdebd5cb0574"
+      "sha256": "d630c1226ab9721aea08383f7bea9023a2ecd7ee5b8e9e8577a17d870ec50925"
     },
     "ASFW/DriverConnectorErrorState.swift": {
       "mode": "100644",
@@ -693,7 +693,7 @@
     "ASFW/Views/SaffireDSPPanel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
-      "sha256": "a030409baaa7a2b6c9ef250bddfc5fe63b0e19a2eb698fef43389e3aa865eff0"
+      "sha256": "dcaac7e58f8d5e60eaea97a9d8ecd8224e4006dc5165119370dc076c8f91ec7b"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",

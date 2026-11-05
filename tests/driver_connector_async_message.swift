@@ -13,24 +13,26 @@ private let callbackMany:IOAsyncCallback = {_,result,args,count in
 }
 
 @main struct AsyncMessageTests {
-    static func message(_ words:[UInt64],result:IOReturn=KERN_SUCCESS)->Data {
+    static func message(_ words:[UInt64],result:IOReturn=KERN_SUCCESS,tailPadding:Int=0)->Data {
         var header=mach_msg_header_t()
         var notification=OSNotificationHeader64()
         notification.type=UInt32(kIOAsyncCompletionNotificationType)
         notification.reference.1 = words.count==2 ? unsafeBitCast(callback2,to:UInt64.self) : unsafeBitCast(callbackMany,to:UInt64.self)
         notification.size=UInt32(MemoryLayout<IOReturn>.size+words.count*8)
         header.msgh_id=Int32(kOSNotificationMessageID)
-        header.msgh_size=UInt32(MemoryLayout.size(ofValue:header)+MemoryLayout.size(ofValue:notification))+notification.size
+        header.msgh_size=UInt32(MemoryLayout.size(ofValue:header)+MemoryLayout.size(ofValue:notification))+notification.size+UInt32(tailPadding)
         var data=withUnsafeBytes(of:&header){Data($0)}
         data.append(withUnsafeBytes(of:&notification){Data($0)})
         var completion=result
         data.append(withUnsafeBytes(of:&completion){Data($0)})
         for var word in words {data.append(withUnsafeBytes(of:&word){Data($0)})}
+        data.append(Data(repeating:0,count:tailPadding))
         return data
     }
     static func main() {
         for words:[UInt64] in [[1,4],[7,0x44494345,0x123456789abcdef,9,1<<21],[8,0x4354524c,1,2,3,4,5,6]] {
-            var data=message(words)
+            for padding in [0,4] {
+            var data=message(words,tailPadding:padding)
             assert(DriverConnectorAsyncMessage.decode(data)==words)
             // Check interoperability with Apple's own notification extractor,
             // rather than validating only a second copy of our decoder.
@@ -48,6 +50,7 @@ private let callbackMany:IOAsyncCallback = {_,result,args,count in
             // Receivers provide a larger buffer than the actual Mach message.
             data.append(Data(repeating:0xaa,count:128))
             assert(DriverConnectorAsyncMessage.decode(data)==words)
+            }
         }
         assert(DriverConnectorAsyncMessage.decode(message([1,4],result:kIOReturnError))==nil)
         assert(DriverConnectorAsyncMessage.decode(Data())==nil)

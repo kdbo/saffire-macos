@@ -197,7 +197,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnectorAsyncMessage.swift": {
-      "blob": "081cd3d78343a2c3367697bca8c1442684d93a83",
+      "blob": "c5c7dc3dc8a1f81e88681cf52f4e9f7c81278716",
       "mode": "100644",
       "type": "blob"
     },
@@ -737,7 +737,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireDSPPanel.swift": {
-      "blob": "8dce05e762787af4838946dc4150e1ece9164ecd",
+      "blob": "befce024d258491bfae49b0100f4b3432793a677",
       "mode": "100644",
       "type": "blob"
     },
@@ -10124,6 +10124,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "c4092d5045908caaa2fca21c92b1381c48b16eb2",
+  "tree": "d48c33e7b14f45409b9ddc2c265f95110a10ff51",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

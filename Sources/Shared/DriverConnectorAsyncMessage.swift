@@ -30,8 +30,11 @@ enum DriverConnectorAsyncMessage {
             offset += notificationSize
             let padding=Int((notification.type>>UInt32(kIOKitNoticationTypeSizeAdjShift)) & UInt32(kIOKitNoticationMsgSizeMask))
             let resultSize=MemoryLayout<IOReturn>.size
-            let contentSize=size-offset-padding
-            guard contentSize>=resultSize,(contentSize-resultSize).isMultiple(of:MemoryLayout<UInt64>.size),
+            let available=size-offset-padding
+            // The kernel's ReplyMsg64 has trailing structure alignment bytes;
+            // notifyHeader.size names the content, excluding that tail padding.
+            let contentSize=Int(notification.size)
+            guard contentSize>=resultSize,contentSize<=available,available-contentSize<8,(contentSize-resultSize).isMultiple(of:MemoryLayout<UInt64>.size),
                   bytes.loadUnaligned(fromByteOffset:offset,as:IOReturn.self)==KERN_SUCCESS else {return nil}
             let count=(contentSize-resultSize)/MemoryLayout<UInt64>.size
             guard (2...Int(kMaxAsyncArgs)).contains(count) else {return nil}
