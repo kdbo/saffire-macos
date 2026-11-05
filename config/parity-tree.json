@@ -187,7 +187,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
-      "blob": "8ba390c7c01900133dd2319ad1b1e2a3ae781e5c",
+      "blob": "1b124971ba88170c484afc2bd02f0cc7a00bd9ce",
       "mode": "100644",
       "type": "blob"
     },
@@ -442,12 +442,12 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsCodec.swift": {
-      "blob": "cd5eef1c4d5c1fa0df69f1404fa9cd28202c94a7",
+      "blob": "c3b6962fe6565db00385292e720c1c68a96b7531",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsModels.swift": {
-      "blob": "2ba0dffa6335f458bfa7556468eb83ad20141e41",
+      "blob": "2bdd4d736e2fb94e757e783a9d2b5d4ef126ae7e",
       "mode": "100644",
       "type": "blob"
     },
@@ -457,7 +457,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
-      "blob": "6858ba231ecd656fa6c0e61aecf222f924fc4025",
+      "blob": "9fca3d21ba90fcf097af2065d8581c602ee4571d",
       "mode": "100644",
       "type": "blob"
     },
@@ -467,7 +467,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "9c5f57d4059c73879b3f65ca7176e1480a94e126",
+      "blob": "8bea7e0d7377e8fd77279ad9a711d495ce3e5677",
       "mode": "100644",
       "type": "blob"
     },
@@ -492,7 +492,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireVRMLibrary.swift": {
-      "blob": "510e1a34a886092d1ea511b6899969d8ba1fed05",
+      "blob": "2a4b05d46d7073e68bffb51eeaefb57bb6b757b5",
       "mode": "100644",
       "type": "blob"
     },
@@ -732,7 +732,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireDSPPanel.swift": {
-      "blob": "0a85ad22728ceb4e7b7cbe121b0f098288cf45d8",
+      "blob": "0375f51a314807fac78fb1ee927065fe0dd3c6f3",
       "mode": "100644",
       "type": "blob"
     },
@@ -10114,6 +10114,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "8d21cef796e4baee6dfad7903ce406a8dd43ebbe",
+  "tree": "eb889ce4a40e4434e972bf9bca937fae79a84d87",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

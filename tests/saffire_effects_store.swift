@@ -34,6 +34,27 @@ import Foundation
         // Stale saved parameters must never be treated as live knob values.
         snapshot.effectsHardware?.raw.replaceSubrange(0x190..<0x194,with:[0,0,0,0])
         store.adopt(snapshot);assert(!store.ready)
+        // A new app session must prefer verified device parameters over old
+        // local preferences. Reading settings never submits an edit.
+        var actual=session
+        actual.dsp[0].threshold = -37
+        actual.dsp[0].makeup = 6
+        actual.dsp[0].bands[1] = 9
+        actual.size=0.72
+        let actualPlan=try SaffireEffectsCodec.plan(.init(previous:actual,current:actual,forceFX:true),hardware:snapshot.effectsHardware!)
+        for action in actualPlan {
+            if case .write(let offset,let data)=action {io.put(app+UInt64(offset),data)}
+        }
+        var actualSnapshot=try io.readSaffireMixer()
+        let reopened=SaffireEffectsStore();var startupEdits=0
+        reopened.onEdit={_ in startupEdits += 1;return true}
+        // Without matching metadata, do not present persisted knobs as live.
+        reopened.adopt(actualSnapshot);assert(!reopened.ready)
+        actualSnapshot.effectsHardware?.savedParameters=actual
+        reopened.adopt(actualSnapshot)
+        assert(reopened.ready && reopened.session.dsp[0].threshold == -37)
+        assert(reopened.session.dsp[0].makeup==6 && reopened.session.dsp[0].bands[1]==9 && reopened.session.size==0.72)
+        assert(startupEdits==0,"Startup and metadata adoption must remain read-only")
         store.clear();assert(!store.connected && !store.ready)
         print("Effects state passed: read-only startup, explicit defaults, coefficient-validated knob adoption, stale-state rejection and disconnect.")
     }

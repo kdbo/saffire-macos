@@ -17,8 +17,13 @@ enum SaffireEffectsCodec {
         var actions:[SaffireDSPAction]=[]
         if switching {actions += [.patch(0x70,1,new.dspMode=="VRM" ? 1:0),.notice(0x1c)]}
         if new.dspMode=="VRM" {
+            // The old program remains active until DSP_REBOOT. Its INSITU_CHANGE
+            // handler ignores VRM loads in FX mode, and boot may restore stored
+            // coefficients. Load and activate the selected DAT blocks AFTER the
+            // VRM program reports running, without an implicit flash store.
+            if switching {actions += [.notice(0x20),.waitRunning("VRM")]}
             let selectionChanged = old.rate != new.rate || old.vrmRoomUID != new.vrmRoomUID || old.vrmSpeakerUID != new.vrmSpeakerUID || old.vrmPositionUID != new.vrmPositionUID
-            if switching || selectionChanged {
+            if switching || selectionChanged || change.forceVRM {
                 guard let library=change.library,let scene=library.scene(new) else {throw SaffireDSPError.invalid("Load the original VRM library and select a valid scene first.")}
                 // Both coefficient-family slots are staged. The active-family
                 // notification comes after its data and identifier block.
@@ -87,7 +92,7 @@ enum SaffireEffectsCodec {
                 actions += [0x0b,0x0e,0x11,0x14,0x17,8,0x1a,5].map { .notice(UInt32($0)) }
             }
         }
-        if switching || (change.forceFX && !hardware.running) {
+        if (switching && new.dspMode=="FX") || (change.forceFX && !hardware.running) {
             actions += [.notice(0x20),.waitRunning(new.dspMode)]
             if change.forceFX && !hardware.running { actions += [0x0b,0x0e,0x11,0x14,0x17,8,0x1a,5].map { .notice(UInt32($0)) } }
         }

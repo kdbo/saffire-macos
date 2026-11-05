@@ -177,6 +177,7 @@ struct SaffireEditQueue {
                 var merged = incoming
                 merged.previous = previous.previous
                 merged.forceFX = merged.forceFX || previous.forceFX
+                merged.forceVRM = merged.forceVRM || previous.forceVRM
                 if merged.library == nil { merged.library = previous.library }
                 waiting[index] = .effects(merged)
                 return

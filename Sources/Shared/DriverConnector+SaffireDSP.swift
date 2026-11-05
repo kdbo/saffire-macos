@@ -102,14 +102,14 @@ extension ASFWDriverConnector {
             case .waitRunning(let mode):
                 // Original MixControl waits 100 ms before trusting post-reboot status.
                 Thread.sleep(forTimeInterval:0.1)
-                let deadline=Date().addingTimeInterval(7)
+                let deadline=Date().addingTimeInterval(15)
                 var ready=false
                 while Date()<deadline {
                     let data=try saffireEffectsRead(fresh,offset:0x70,count:8)
                     if SaffireWire.word(data,0)&1 == (mode=="VRM" ? 1:0),SaffireWire.word(data,4)&3 == 1 {ready=true;break}
                     Thread.sleep(forTimeInterval:0.02)
                 }
-                guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within seven seconds.")}
+                guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within fifteen seconds.")}
             }
         }
         if interactive {

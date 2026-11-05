@@ -143,7 +143,7 @@
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireDSP.swift",
-      "sha256": "538ca52499653ed7d2ce407e83851588ab64cc6fbb1e9d6bb6e3fa3d897df169"
+      "sha256": "c9705d4b25288ba397bec92f1f460f73d9c049d213187a7e13006adc8d3e8e71"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
@@ -398,12 +398,12 @@
     "ASFW/Models/SaffireEffectsCodec.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsCodec.swift",
-      "sha256": "752c652281d1a3186e12df0847e5d684dff944b22339be6f959a5068e0e182e9"
+      "sha256": "f55027ac8f1cbe03a1248aec476054002976ec3fb5cb0b7ff5c100f4341eb882"
     },
     "ASFW/Models/SaffireEffectsModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsModels.swift",
-      "sha256": "c1f777d43f0132463327de4fc4f48cca72070ff6855fc37e92f8fcecbff63dd6"
+      "sha256": "41836b8a52a9f7c9cf0a830e83f9d69548ac67de5ae53db50a2adcd98f093e3d"
     },
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
       "mode": "100644",
@@ -413,7 +413,7 @@
     "ASFW/Models/SaffireEffectsStore.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsStore.swift",
-      "sha256": "78cb7765ae05c0a727ff03d1b78e261bd848510542fb2bc51e08628caae7a34f"
+      "sha256": "5279ababdaad897e6b896c5280570ba1bf9c904af04e45a29dfd6486418e6f63"
     },
     "ASFW/Models/SaffireLiveGain.swift": {
       "mode": "100644",
@@ -423,7 +423,7 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "b4692f4951425bed81d031450526c078049c5d9d22c9c3856c78273a2a3c01b8"
+      "sha256": "821c95377bdf593e3041dc3559fb87d0aa6b01e5220c749bbd299c065d5485f5"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
@@ -448,7 +448,7 @@
     "ASFW/Models/SaffireVRMLibrary.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireVRMLibrary.swift",
-      "sha256": "6288ca7fa4a82a7fbe00662297d5a2a75208b1d67bfc2d2ebab1c6e216f3e2ec"
+      "sha256": "3d5d55eeb93341e812d7739c297717ce99583401ddc843a41dceb74f31f6548f"
     },
     "ASFW/ViewModels/ASFWDiagnosticsClient.swift": {
       "mode": "100644",
@@ -688,7 +688,7 @@
     "ASFW/Views/SaffireDSPPanel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
-      "sha256": "9f93fbe7c71fc9728a94e986e938c357c31f049913499640d537e46859d887b1"
+      "sha256": "53cd6a0aecaa25ceef98d8545a64c6285b0dec44929d6601f4997218287c5d77"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
