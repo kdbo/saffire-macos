@@ -404,7 +404,10 @@ struct SaffireMixerView: View {
             if let panel=outputPanels.first(where:{$0.title==selectedOutputSection}) {
                 panel.content.id(panel.id).onAppear(perform:panel.onSelect)
             } else if nativeSections.contains(selectedOutputSection) {
-                SaffireDSPPanel(state:viewModel.effects,section:selectedOutputSection).id(selectedOutputSection)
+                SaffireDSPPanel(state:viewModel.effects,section:selectedOutputSection,
+                                headphone2:SaffireDSPRouting.headphoneLink(state).map { _ in Binding(
+                                    get:{viewModel.snapshot.flatMap(SaffireDSPRouting.headphoneLink) ?? false},
+                                    set:{viewModel.setVRMHeadphoneLink($0)}) }).id(selectedOutputSection)
             } else if selectedOutputSection=="Preamps" && hasBuiltinPreamps {
                 SaffireSoftwarePreamps(viewModel:viewModel,name:interfaceName)
             } else {outputSection(state)}

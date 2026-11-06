@@ -376,7 +376,8 @@ extension SaffireSnapshotFile {
                 if let room=fx.vrmRoomUID,let speaker=fx.vrmSpeakerUID,let position=fx.vrmPositionUID,room != 0,speaker != 0,position != 0 {
                     update(element("InSitu",["vers":"1","room":String(room),"spkr":String(speaker),"list":"2","v1list":String(position),"pass":fx.vrmBypass ? "1":"0"]))
                 }
-                set(router,"InSitu",fx.dspMode=="VRM" ? "1":"0");set(router,"HPLink","0")
+                set(router,"InSitu",fx.dspMode=="VRM" ? "1":"0")
+                set(router,"HPLink",fx.dspMode=="VRM" && SaffireDSPRouting.headphoneLink(state)==true ? "1":"0")
             };replace(custom)
         } else if state.device.modelId==6 {
             guard let fx=effects else {throw invalid("Liquid preamp settings are unavailable.")}

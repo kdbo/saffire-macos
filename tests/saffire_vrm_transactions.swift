@@ -50,8 +50,18 @@ import Foundation
             io.word(DiceWire.generalBase+40+0x54,rateIndex<<8|1)
             let routeBase=io.ext+UInt64([44100,48000].contains(rate) ? 0xd24:0x2d24)
             let dspLeft:UInt8=[44100,48000].contains(rate) ? 0x4e:0x46,dspRight=dspLeft+1
-            io.word(routeBase,10)
+            // Original FX defaults: Mix 1/2 on Line 3/4, Anlg 1/2 through the
+            // channel strips, FX returns to capture and mixer inputs 1/2.
+            let fxIn:UInt8=[44100,48000].contains(rate) ? 0x48:0x44,fxReturn=fxIn
+            let audio:[(UInt8,UInt8)]=[(0x42,0x20),(0x43,0x21),(fxIn,0x42),(fxIn+1,0x43),(0xb0,fxReturn),(0xb1,fxReturn+1),(0x20,fxReturn),(0x21,fxReturn+1)]
+            io.word(routeBase,12)
+            for (index,route) in audio.enumerated() {io.word(routeBase+4+UInt64(index*4),UInt32(route.1)<<8|UInt32(route.0))}
             io.word(routeBase+36,0x2800|UInt32(dspLeft));io.word(routeBase+40,0x2900|UInt32(dspRight))
+            // Anlg In 1 already owns mixer input 3; Monitor 1/2 is untouched.
+            io.word(routeBase+44,0x4222);io.word(routeBase+48,0x2040)
+            // Headphone 2 / Line 5/6 also carries Mix 1/2 by default.
+            let line5:UInt8=[44100,48000].contains(rate) ? 0x44:0x48
+            io.word(routeBase,14);io.word(routeBase+52,0x2000|UInt32(line5));io.word(routeBase+56,0x2100|UInt32(line5+1))
             var runningMode:UInt32=0
             var activated=Data()
             io.onWrite={address,data in
@@ -83,12 +93,23 @@ import Foundation
             let changed=try io.changeSaffireEffects(.init(previous:old,current:next,library:library),snapshot:snapshot)
             assert(changed.effectsHardware!.mode=="VRM")
             assert(changed.source(destination:dspLeft)==0xa0 && changed.source(destination:dspRight)==0xa1)
+            // setInSituRouting: the headphone mix, not Anlg 1/2, is processed.
+            let vrmRoutes:[UInt8:UInt8]=[0x42:fxReturn,0x43:fxReturn+1,fxIn:0x20,fxIn+1:0x21,0xb0:0x42,0xb1:0x43,0x20:0xf0,0x21:0x43]
             for index in 0..<snapshot.routeCount {
                 let destination=UInt8(truncatingIfNeeded:SaffireWire.word(snapshot.routes,4+index*4))
-                if ![dspLeft,dspRight].contains(destination) {
-                    assert(changed.source(destination:destination)==snapshot.source(destination:destination),"Scene upload must preserve audio, headphone and capture routing")
-                }
+                if [dspLeft,dspRight].contains(destination) {continue}
+                assert(changed.source(destination:destination)==(vrmRoutes[destination] ?? snapshot.source(destination:destination)),
+                       "VRM routing mismatch at 0x\(String(destination,radix:16)) for \(rate) Hz")
             }
+            assert(changed.mixOutputAssignment(destination:0x42)==0x20 && changed.mixOutputAssignment(destination:0x43)==0x21,
+                   "The headphone mix stays assigned to Line 3/4 while VRM processes it")
+            assert(SaffireDSPRouting.mixDestination(changed,for:0x42)==fxIn && SaffireDSPRouting.mixDestination(snapshot,for:0x42)==0x42)
+            assert(SaffireDSPRouting.headphoneLink(changed)==false && SaffireDSPRouting.headphoneLink(snapshot)==nil,
+                   "Headphone 2 starts unlinked and is only offered while VRM processes headphone 1")
+            fails {_ = try SaffireDSPRouting.linkChanges(snapshot,linked:true)}
+            let unlinked=try SaffireDSPRouting.linkChanges(changed,linked:false);assert(unlinked.isEmpty)
+            let again=try SaffireDSPRouting.changes(changed,bank:changed.rateBank!,from:"FX",to:"VRM")
+            assert(again.isEmpty,"An already processed headphone path must not be routed into the DSP again")
             let controls=SaffireEffectsStore();var imported:[SaffireEffectsChange]=[]
             controls.onEdit={imported.append($0);return true}
             controls.adopt(changed);controls.loadLibrary(dir)
@@ -123,10 +144,29 @@ import Foundation
             assert(activated==([44100,88200].contains(rate) ? Data([12,11,10,9]):Data([16,15,14,13])),"Another scene must activate different coefficient bytes")
             assert(another.effectsHardware!.word(0x5d4)==secondScene.positionUID)
             assert(!io.writes.dropFirst(beforeSecond).contains{$0.0==io.ext+0x5c},"An intact VRM data route must not be rewritten for each scene")
-            let restored=try io.changeSaffireEffects(.init(previous:second,current:old),snapshot:another)
+            // LinkHeadphoneOps(true): Line 5/6 also receives the processed returns.
+            let link=try SaffireDSPRouting.linkChanges(another,linked:true)
+            assert(link==[.init(destination:line5,source:fxReturn),.init(destination:line5+1,source:fxReturn+1)])
+            let linked=try io.changeSaffireMixer(.routes(link),guid:io.device.guid,cached:another,restoringSnapshot:true)
+            assert(SaffireDSPRouting.headphoneLink(linked)==true)
+            assert(linked.mixOutputAssignment(destination:line5)==0x20 && SaffireDSPRouting.mixDestination(linked,for:line5)==fxIn)
+            let unlink=try SaffireDSPRouting.linkChanges(linked,linked:false)
+            assert(unlink==[.init(destination:line5,source:0x20),.init(destination:line5+1,source:0x21)],
+                   "Unlinking returns the unprocessed headphone mix to Line 5/6")
+            // Returning to FX unlinks headphone 2 before restoring the FX path.
+            let restored=try io.changeSaffireEffects(.init(previous:second,current:old),snapshot:linked)
             assert(restored.effectsHardware!.mode=="FX")
             assert(restored.source(destination:dspLeft)==0x28 && restored.source(destination:dspRight)==0x29,"Returning to FX must reconnect both reverb sends")
-            assert(restored.routes==snapshot.routes,"A VRM/FX round trip must preserve every original audio route")
+            for index in 0..<snapshot.routeCount {
+                let destination=UInt8(truncatingIfNeeded:SaffireWire.word(snapshot.routes,4+index*4))
+                // setFxRouting does not restore mixer inputs moved off the returns.
+                let expected:UInt8?=[0x20:0xf0,0x21:0x43][destination] ?? snapshot.source(destination:destination)
+                assert(restored.source(destination:destination)==expected,"FX routing mismatch at 0x\(String(destination,radix:16)) for \(rate) Hz")
+            }
+            // A VRM state without the headphone path must not put Anlg 1/2 on Line 3/4.
+            var partial=snapshot;partial.effectsHardware=changed.effectsHardware
+            let repair=try SaffireDSPRouting.changes(partial,bank:partial.rateBank!,from:"VRM",to:"FX")
+            assert(!repair.contains{$0.destination==0x42 || $0.destination==0x43})
         }
         // Room/speaker choices expose only measured combinations. Changing room
         // keeps a compatible speaker/position, or falls back to a valid scene.

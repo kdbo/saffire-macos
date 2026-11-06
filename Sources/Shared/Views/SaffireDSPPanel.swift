@@ -4,6 +4,7 @@ import AppKit
 struct SaffireDSPPanel:View {
     @ObservedObject var state:SaffireEffectsStore
     let section:String
+    var headphone2:Binding<Bool>?=nil
     var body:some View {
         VStack(alignment:.leading,spacing:8) {
             if let message=state.message {Text(message).font(.caption).foregroundStyle(SaffireTheme.secondary)}
@@ -16,7 +17,7 @@ struct SaffireDSPPanel:View {
                     if section=="FX" && state.ready && !state.connected && state.session.dspMode=="FX" {Button("Start FX") {state.activateFX()}.buttonStyle(.bordered)}
                     if section=="FX" && !state.ready {Button("Read FX again") {state.readFromHardware()}.buttonStyle(.bordered)}
                 }
-                if section=="VRM" {SaffireVRMControls(state:state).disabled(!state.connected)}
+                if section=="VRM" {SaffireVRMControls(state:state,headphone2:headphone2).disabled(!state.connected)}
                 else if !state.ready {Text("Waiting for verified hardware settings. No replacement settings are loaded.").font(.caption).foregroundStyle(SaffireTheme.secondary)}
                 else if !state.connected {Text("The DSP program is not running. Start FX to use the current settings.").font(.caption)}
                 else {SaffireLiveFXPanelHost(state:state,mode:"FX").frame(height:334).disabled(!state.ready || state.session.dspMode != "FX" || !state.connected)}
@@ -34,12 +35,13 @@ struct SaffireDSPPanel:View {
 }
 struct SaffireVRMControls:View {
     @ObservedObject var state:SaffireEffectsStore
+    var headphone2:Binding<Bool>?=nil
     var body:some View {
         VStack(alignment:.leading,spacing:12) {
             HStack {
                 Text("Virtual Reference Monitoring").font(.headline)
                 Spacer()
-                Text("Headphone 1").font(.caption).foregroundStyle(SaffireTheme.secondary)
+                Text(headphone2?.wrappedValue==true ? "Headphones 1 + 2":"Headphone 1").font(.caption).foregroundStyle(SaffireTheme.secondary)
             }
             if let library=state.library {
                 let selected=library.scene(state.session)
@@ -68,6 +70,9 @@ struct SaffireVRMControls:View {
                         }
                         Toggle("VRM bypass",isOn:Binding(get:{state.session.vrmBypass},set:{v in state.update{$0.vrmBypass=v}}))
                             .toggleStyle(SaffireLEDStyle()).disabled(state.session.dspMode != "VRM")
+                        Toggle("VRM on headphone 2",isOn:headphone2 ?? .constant(false))
+                            .toggleStyle(SaffireLEDStyle()).disabled(headphone2==nil)
+                            .help("Also send the VRM-processed headphone 1 mix to headphone 2 and Line 5/6")
                     }.frame(width:200,alignment:.topLeading)
                     if let selected {
                         let positions=library.positions(room:selected.roomUID,speaker:selected.speakerUID)

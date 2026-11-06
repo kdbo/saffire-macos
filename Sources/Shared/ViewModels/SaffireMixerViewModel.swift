@@ -912,6 +912,13 @@ final class SaffireMeterState: ObservableObject {
             }
         } catch { errorMessage = error.localizedDescription }
     }
+    func setVRMHeadphoneLink(_ linked: Bool) {
+        guard let state = snapshot else { return }
+        do {
+            let routes = try SaffireDSPRouting.linkChanges(state, linked: linked)
+            if !routes.isEmpty { change(.routes(routes)) }
+        } catch { errorMessage = error.localizedDescription }
+    }
     func routeOutputs(_ destinations: [UInt8], source: UInt8) {
         let changes = destinations.enumerated().map { side, destination in
             SaffireRouteChange(destination: destination, source: source == 0xf0 ? source : source &+ UInt8(side))

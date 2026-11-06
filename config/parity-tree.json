@@ -187,7 +187,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
-      "blob": "a3717a1d925277c6bc25a84b7998be304399bf27",
+      "blob": "15624c9db77ede531e1b0173eb2b62497ae3df73",
       "mode": "100644",
       "type": "blob"
     },
@@ -472,7 +472,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "dd397f7851a9f1078361f660b3ffab14a99c1e47",
+      "blob": "806fb929f3795f7d8394bd5c6967d03cc7b021dd",
       "mode": "100644",
       "type": "blob"
     },
@@ -487,7 +487,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireSnapshotFile.swift": {
-      "blob": "1544fb01ba2107a066198cbd7d049259b602e12d",
+      "blob": "0bd618763e015bfbd1c7cf5fb9990b19458c3516",
       "mode": "100644",
       "type": "blob"
     },
@@ -597,7 +597,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "4304e5210ba4d0f860c551b1d36a2f172996122d",
+      "blob": "8bca0f2ce387c7b946de1f064486a2aacff177a6",
       "mode": "100644",
       "type": "blob"
     },
@@ -737,7 +737,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireDSPPanel.swift": {
-      "blob": "0cb323ecd98f46952f10f8869f78e40782e9c131",
+      "blob": "aa0c003a5333b59799044ff92ed9d1dcec61c7e5",
       "mode": "100644",
       "type": "blob"
     },
@@ -747,7 +747,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "20b9262e9b9edd6aa9af596eeeeffccec1b12ce0",
+      "blob": "c5d2bfe4a86e88a43cc872f0f7ce7ae4926fced7",
       "mode": "100644",
       "type": "blob"
     },
@@ -10134,6 +10134,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "4b561f11d663907003e712a6bd7677032dc73427",
+  "tree": "e3b5882fc7b3b075606b92c5a291a8715e425907",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

@@ -143,7 +143,7 @@
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireDSP.swift",
-      "sha256": "1d8c5a5f973062fe3371c895528ae6e6f6c0bea89ca3c141d9aeb6e330ae6606"
+      "sha256": "629da6719d71ec9654b43d132ab2a8b33138750bb5e86ea95245158f03b30d9c"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
@@ -428,7 +428,7 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "349deae9ec8859ba9efdf2a79f15b498e9b74bc10c87cb1c166c9f79e32a2843"
+      "sha256": "62a893896446c3f90d0fa765c5d7f1bcd174966591e4658169dcb441b1852a61"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
@@ -443,7 +443,7 @@
     "ASFW/Models/SaffireSnapshotFile.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireSnapshotFile.swift",
-      "sha256": "9b6d10bca78467e81f51c32e29b56d448e494a7a28c1f72c7be0eb1bf8753e78"
+      "sha256": "0e0c9a55452dd992cc0f2a3ed90796e25687d90f7a8859db75979373f6b812ea"
     },
     "ASFW/Models/SaffireSnapshotSignals.swift": {
       "mode": "100644",
@@ -553,7 +553,7 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "b63ab2c704273fe4b0769ba823677ea806f41a9688f7043f72e40ce0ab738a37"
+      "sha256": "9ab4536f595be7e8c4e9b25720aad383fea5bcf5997c915081c8f12e5efcc71a"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
@@ -693,7 +693,7 @@
     "ASFW/Views/SaffireDSPPanel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
-      "sha256": "e84817e183e19fe0eea4809ae1a56f377b9f4d7b63dc1faa28624974a8d254fd"
+      "sha256": "854778d5a80d65b6a63626f08dff6b56fe17e2e40aa27b2242a7afb6f55ccaba"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
@@ -703,7 +703,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "2934a9f0a27af3db12725ec880e4fbac534affb45941ace0f28c150b6b5e9a95"
+      "sha256": "06ea61cf118ef89bce80f3c4cd8130ebcff61ed0fa5caa0227a10043fa7882af"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",
