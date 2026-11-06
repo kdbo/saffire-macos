@@ -1,5 +1,5 @@
 {
-  "driver_commit": "42cf382b8b1afb115a079f418ab424dd7213bd93",
+  "driver_commit": "81c05abace11865dadb9a402eb58937538c0719d",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -2302,7 +2302,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/SaffireIdleEnable.hpp": {
-      "blob": "02f38db6e17b015ec8104ec74bf27e8252035290",
+      "blob": "67dade152e058a1c8649f47cbe6cd71f361a4345",
       "mode": "100644",
       "type": "blob"
     },
@@ -6712,7 +6712,7 @@
       "type": "blob"
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
-      "blob": "77c37bb8f27f885d91f12a197e39440177a9e971",
+      "blob": "b18026b81b8139aaf09c2d7bdfc2ea01622f712f",
       "mode": "100644",
       "type": "blob"
     },
@@ -10134,6 +10134,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "e3b5882fc7b3b075606b92c5a291a8715e425907",
+  "tree": "de047ecd10fd6a0c3a6d52aeceaa3a472a4cbb31",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }
