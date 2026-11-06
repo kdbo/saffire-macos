@@ -65,7 +65,7 @@ struct SaffireMixerView: View {
         _selectedOutputSection = State(initialValue: initialOutputSection)
     }
     private var mixerAccessory:SaffireMixerAccessory? {
-        if viewModel.snapshot?.device.modelId==8,selectedMix>=8 {return nil}
+        if injectedMixerAccessory==nil,!(viewModel.snapshot?.device.modelId==8 && selectedMix==8) {return nil}
         let source=viewModel.snapshot?.panelConfiguration?.sources.first(where:{$0.name=="FmRvb 0"})?.id ?? 0x4e
         return injectedMixerAccessory ?? (viewModel.snapshot?.device.modelId == 8 ? SaffireMixerAccessory(title:"Reverb",sourceID:source,content:AnyView(SaffireLiveReverbControls(state:viewModel.effects).disabled(!viewModel.effects.ready))) : nil)
     }
@@ -178,45 +178,32 @@ struct SaffireMixerView: View {
                           viewModel.snapshot?.caps.storageAvailable != true)
         }
     }
+    private var hasReverbSend:Bool {
+        viewModel.snapshot?.device.modelId==8 && viewModel.layout.mixes.contains {$0.first==8}
+    }
+    private func mixTab(_ mix:Int)->some View {
+        Button {selectedMix=mix} label: {
+            HStack(spacing:6) {
+                Text(viewModel.layout.mixName(mix))
+                if viewModel.layout.mix(mix).count==2 {Image(systemName:"link").font(.system(size:9,weight:.bold))}
+            }.font(.system(size:12,weight:.semibold))
+                .padding(.horizontal,14).padding(.vertical,9)
+                .background(selectedMix==mix ? SaffireTheme.accent:SaffireTheme.raised,in:RoundedRectangle(cornerRadius:8))
+                .foregroundStyle(selectedMix==mix ? SaffireTheme.background:.white.opacity(0.7))
+        }.buttonStyle(.plain).accessibilityAddTraits(selectedMix==mix ? [.isSelected]:[])
+    }
     private var mixSelector: some View {
-        HStack(spacing: 12) {
-            Text("MIXES").font(.system(size: 10, weight: .bold)).tracking(2).foregroundStyle(SaffireTheme.secondary)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(viewModel.layout.mixes, id: \.first) { outputs in
-                        let mix = outputs[0]
-                        Button { selectedMix = mix } label: {
-                            HStack(spacing: 6) {
-                                Text(viewModel.layout.mixName(mix))
-                                if outputs.count == 2 { Image(systemName: "link").font(.system(size: 9, weight: .bold)) }
-                            }.font(.system(size: 12, weight: .semibold))
-                                .padding(.horizontal, 14).padding(.vertical, 9)
-                                .background(selectedMix == mix ? SaffireTheme.accent : SaffireTheme.raised,
-                                            in: RoundedRectangle(cornerRadius: 8))
-                                .foregroundStyle(selectedMix == mix ? SaffireTheme.background : .white.opacity(0.7))
-                        }.buttonStyle(.plain)
-                    }
+        HStack(spacing:12) {
+            Text("MIXES").font(.system(size:10,weight:.bold)).tracking(2).foregroundStyle(SaffireTheme.secondary)
+            ScrollView(.horizontal,showsIndicators:false) {
+                HStack(spacing:6) {
+                    ForEach(viewModel.layout.mixes.filter {!(hasReverbSend && $0.first==8)},id:\.first) {mixTab($0[0])}
                 }
             }
-            if let accessory=mixerAccessory {
-                Button {showMixerAccessory.toggle()} label: {
-                    Label(accessory.title,systemImage:"waveform.path")
-                        .font(.system(size:12,weight:.semibold))
-                        .padding(.horizontal,14).padding(.vertical,9)
-                        .background(showMixerAccessory ? SaffireTheme.accent : SaffireTheme.raised,in:RoundedRectangle(cornerRadius:8))
-                        .foregroundStyle(showMixerAccessory ? SaffireTheme.background : SaffireTheme.secondary)
-                }.buttonStyle(.plain).fixedSize()
-                 .accessibilityValue(showMixerAccessory ? "Open" : "Closed")
-                 .help("Show or hide \(accessory.title) controls next to its return channel")
-            }
+            if hasReverbSend {mixTab(8).fixedSize()}
         }
     }
     private func console(_ state: SaffireMixerSnapshot) -> some View {
-        let accessoryInput=mixerAccessory.flatMap {accessory in
-            viewModel.layout.inputs.first {group in
-                group.contains {state.source(destination:SaffireConsole.inputDestination($0))==accessory.sourceID}
-            }?.first
-        } ?? viewModel.layout.inputs.last?.first
         return VStack(spacing: 14) {
             HStack(spacing: 10) {
                 TextField("Mix name", text: Binding(
@@ -244,24 +231,15 @@ struct SaffireMixerView: View {
                     .font(.system(size: 10)).foregroundStyle(SaffireTheme.secondary)
             }
             HStack(alignment: .top, spacing: 12) {
-                ScrollViewReader {proxy in
-                    ScrollView(.horizontal,showsIndicators:true) {
-                        HStack(alignment:.top,spacing:5) {
-                            ForEach(viewModel.layout.inputs.filter { !(state.device.modelId==8 && selectedMix>=8) || $0.allSatisfy{$0<16} },id:\.first) {inputs in
-                                channelStrip(state,inputs:inputs)
-                                if showMixerAccessory,inputs.first==accessoryInput,let accessory=mixerAccessory {
-                                    accessory.content.frame(width:accessory.width,height:378)
-                                        .id("mixer-accessory")
-                                }
-                            }
-                        }.padding(.bottom,8)
-                    }
-                    .onChange(of:showMixerAccessory,initial:true) {_,open in
-                        if open {DispatchQueue.main.async {proxy.scrollTo("mixer-accessory",anchor:.trailing)}}
-                    }
-                    .onChange(of:state.routes) {_,_ in
-                        if showMixerAccessory {DispatchQueue.main.async {proxy.scrollTo("mixer-accessory",anchor:.trailing)}}
-                    }
+                ScrollView(.horizontal,showsIndicators:true) {
+                    HStack(alignment:.top,spacing:5) {
+                        ForEach(viewModel.layout.inputs.filter { !(state.device.modelId==8 && selectedMix>=8) || $0.allSatisfy{$0<16} },id:\.first) {inputs in
+                            channelStrip(state,inputs:inputs)
+                        }
+                    }.padding(.bottom,8)
+                }
+                if let accessory=mixerAccessory,(hasReverbSend && selectedMix==8) || showMixerAccessory {
+                    accessory.content.frame(width:accessory.width,height:378)
                 }
                 Rectangle().fill(SaffireTheme.border).frame(width: 1)
                 masterStrip
@@ -298,16 +276,10 @@ struct SaffireMixerView: View {
             sourcePicker(source: source, stereo: inputs.count == 2, includeMixes: false, title: SaffireConsole.inputName(inputs, state: state)) {
                 viewModel.routeInput(inputs, source: $0)
             }.disabled(!state.canRoute)
-            VStack(spacing: 2) {
-                Slider(value: Binding(get: { values.pan }, set: {
-                    viewModel.setStrip(mix: selectedMix, inputs: inputs, db: values.db, pan: $0)
-                }), in: -1...1)
-                    .controlSize(.mini).disabled(viewModel.layout.mix(selectedMix).count == 1)
-                    .accessibilityLabel(inputs.count == 2 ? "Stereo balance" : "Pan")
-                    .help(inputs.count == 2 ? "Stereo balance" : "Pan")
-                HStack { Text("L"); Spacer(); Text(abs(values.pan) < 0.01 ? "C" : ""); Spacer(); Text("R") }
-                    .font(.system(size: 8, design: .monospaced)).foregroundStyle(SaffireTheme.secondary)
-            }
+            SaffireBalanceControl(value:Binding(get:{values.pan},set:{
+                viewModel.setStrip(mix:selectedMix,inputs:inputs,db:values.db,pan:$0)
+            }),stereo:inputs.count==2)
+                .disabled(viewModel.layout.mix(selectedMix).count==1)
             HStack(spacing: 7) {
                 SaffireFader(value: Binding(get: { values.db }, set: {
                     viewModel.setStrip(mix: selectedMix, inputs: inputs, db: $0, pan: values.pan)
@@ -798,6 +770,78 @@ private struct SaffirePanel: ViewModifier {
     }
 }
 private extension View { func saffirePanel() -> some View { modifier(SaffirePanel()) } }
+
+// Native tracking keeps slider drags responsive and handles double-clicks
+// without the first click consuming the reset gesture.
+private final class SaffireBalanceSlider:NSSlider {
+    override func mouseDown(with event:NSEvent) {
+        if event.clickCount==2,isEnabled {
+            doubleValue=0
+            sendAction(action,to:target)
+            return
+        }
+        super.mouseDown(with:event)
+    }
+}
+private struct SaffireBalanceSliderView:NSViewRepresentable {
+    @Binding var value:Double
+    @Environment(\.isEnabled) private var enabled
+    func makeCoordinator()->Coordinator {Coordinator(self)}
+    func makeNSView(context:Context)->SaffireBalanceSlider {
+        let slider=SaffireBalanceSlider(value:value,minValue:-1,maxValue:1,target:context.coordinator,action:#selector(Coordinator.changed(_:)))
+        slider.controlSize = .mini;slider.isContinuous=true
+        slider.setAccessibilityLabel("Balance")
+        return slider
+    }
+    func updateNSView(_ slider:SaffireBalanceSlider,context:Context) {
+        context.coordinator.owner=self
+        slider.doubleValue=value;slider.isEnabled=enabled
+    }
+    final class Coordinator:NSObject {
+        var owner:SaffireBalanceSliderView
+        init(_ owner:SaffireBalanceSliderView) {self.owner=owner}
+        @objc func changed(_ sender:NSSlider) {owner.value=sender.doubleValue}
+    }
+}
+private struct SaffireBalanceControl:View {
+    @Binding var value:Double
+    let stereo:Bool
+    @State private var hovering=false
+    private var centered:Bool {abs(value)<0.01}
+    private var readout:String {
+        if centered {return stereo ? "L 100% · R 100%":"C"}
+        return String(format:"%@ %.0f%%",value<0 ? "L":"R",abs(value)*100)
+    }
+    var body:some View {
+        VStack(spacing:2) {
+            ZStack {
+                Rectangle().fill(centered ? SaffireTheme.accent:Color.white.opacity(0.7))
+                    .frame(width:2,height:15).allowsHitTesting(false)
+                SaffireBalanceSliderView(value:$value)
+            }.frame(height:16)
+            HStack {
+                Text("L");Spacer()
+                Text("C").fontWeight(.bold).foregroundStyle(centered ? SaffireTheme.accent:SaffireTheme.secondary)
+                Spacer();Text("R")
+            }.font(.system(size:8,design:.monospaced)).foregroundStyle(SaffireTheme.secondary)
+        }
+        .overlay(alignment:.top) {
+            if hovering {
+                Text(readout).font(.system(size:9,weight:.medium,design:.monospaced))
+                    .padding(.horizontal,6).padding(.vertical,3)
+                    .background(SaffireTheme.background,in:RoundedRectangle(cornerRadius:4))
+                    .overlay(RoundedRectangle(cornerRadius:4).strokeBorder(SaffireTheme.border))
+                    .fixedSize().offset(y:-23).allowsHitTesting(false)
+            }
+        }
+        .onHover {hovering=$0}
+        .help((stereo ? "Stereo balance: ":"Pan: ")+readout+". Double-click to reset.")
+        .accessibilityElement(children:.contain)
+        .accessibilityLabel(stereo ? "Stereo balance":"Pan")
+        .accessibilityValue(readout)
+        .accessibilityAction(named:Text(stereo ? "Reset left/right separation":"Reset to centre")) {value=0}
+    }
+}
 
 private struct SaffireFader: View {
     @Binding var value: Double

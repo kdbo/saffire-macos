@@ -398,7 +398,7 @@
     "ASFW/Models/SaffireDSPMath.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireDSPMath.swift",
-      "sha256": "d322b703d8d219414249032c2039774f057064358ddb16da038adc947353c92b"
+      "sha256": "8b2685cec9826a2cee144c7306d457418ae1a94cca8db33ae3bdde52ec5ec0be"
     },
     "ASFW/Models/SaffireEffectsCodec.swift": {
       "mode": "100644",
@@ -698,12 +698,12 @@
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
-      "sha256": "b344243a379ad4dc78d89d472fdc079bcac070446efe1b66aaefe332e50f4450"
+      "sha256": "86d3ae0d9ca80c3e2860019a23062f81a5585ccf72ed4a1e8324e72cce5a42be"
     },
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "0b19cea12412d7bc8daca9612d252dbfb705884f0a9b946f97f9113c1fe95b17"
+      "sha256": "fce26159d5cc13d4e7116343ff3b6bc052b067d9e5da3226af90f68795527c98"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",

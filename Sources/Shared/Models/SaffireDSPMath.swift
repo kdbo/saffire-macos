@@ -85,3 +85,19 @@ enum SaffireDSPMath {
         return [size,1-air,active ? 1 : 0,active ? 0 : 1,pole,low ? 0 : 1]
     }
 }
+
+// MixControl SaffireCompressor uses a logarithmic 0.1...0.99 reduction
+// parameter, displayed as 1/(1-slope). Keep the finite endpoint in DSP data;
+// the original formatter presents that limiting position as infinity.
+enum SaffireFXControlScale {
+    static func ratio(position:Double)->Double {
+        let n=max(0,min(1,position))
+        if n==0 {return 1/0.9}
+        if n==1 {return 100}
+        return 1/(1-0.1*pow(9.9,n))
+    }
+    static func ratioPosition(_ ratio:Double)->Double {
+        guard ratio.isFinite,ratio>1 else {return 0}
+        return max(0,min(1,log((1-1/ratio)/0.1)/log(9.9)))
+    }
+}

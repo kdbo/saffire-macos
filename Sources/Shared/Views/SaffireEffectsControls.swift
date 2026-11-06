@@ -9,17 +9,21 @@ struct SaffireLiveFXKnob:View {
     let range:ClosedRange<Double>
     var unit=""
     var logarithmic=false
+    var compressorRatio=false
+    var integerDisplay=false
     var reset:Double=0
     var compact=false
     @State private var dragStart:Double?
     private var normalized:Double {
         let v=max(range.lowerBound,min(range.upperBound,value))
+        if compressorRatio {return SaffireFXControlScale.ratioPosition(v)}
         if logarithmic { return log(v/range.lowerBound)/log(range.upperBound/range.lowerBound) }
         return (v-range.lowerBound)/(range.upperBound-range.lowerBound)
     }
     private func assign(_ n:Double) {
         let clamped=max(0,min(1,n))
-        value=logarithmic ? range.lowerBound*pow(range.upperBound/range.lowerBound,clamped) : range.lowerBound+clamped*(range.upperBound-range.lowerBound)
+        if compressorRatio {value=SaffireFXControlScale.ratio(position:clamped)}
+        else {value=logarithmic ? range.lowerBound*pow(range.upperBound/range.lowerBound,clamped) : range.lowerBound+clamped*(range.upperBound-range.lowerBound)}
     }
     private func resetToDefault() {
         dragStart=nil
@@ -74,11 +78,17 @@ struct SaffireLiveFXKnob:View {
                 .simultaneousGesture(TapGesture(count:2).onEnded {resetToDefault()})
                 .accessibilityAction(named:Text("Reset to default")) {resetToDefault()}
                 .accessibilityElement().accessibilityLabel(title)
-                .accessibilityValue("\(value.formatted()) \(unit)")
+                .accessibilityValue(valueText)
                 .accessibilityAdjustableAction { direction in assign(normalized+(direction == .increment ? 0.01 : -0.01)) }
     }
+    private var valueText:String {
+        if compressorRatio {return value>=99.999 ? "∞:1":String(format:"%.1f:1",value)}
+        if integerDisplay {return String(format:"%.0f %@",value,unit)}
+        if unit=="Hz",value>=1000 {return String(format:"%.2f kHz",value/1000)}
+        return String(format:unit=="Hz" ? "%.0f %@":"%.1f %@",value,unit)
+    }
     private var readout:some View {
-        Text(String(format:value>=1000 ? "%.0f %@" : "%.1f %@",value,unit)).font(.system(size:compact ? 9 : 10,design:.monospaced)).foregroundStyle(fxCyan).lineLimit(1).minimumScaleFactor(0.8)
+        Text(valueText).font(.system(size:compact ? 9 : 10,design:.monospaced)).foregroundStyle(fxCyan).lineLimit(1).minimumScaleFactor(0.8)
     }
 
 }
@@ -134,9 +144,9 @@ struct SaffireLiveFXControls:View {
         }
     }
     private func knob(_ title:String,_ channel:Int,_ path:WritableKeyPath<SaffireChannelEffects,Double>,
-                      _ range:ClosedRange<Double>,unit:String="",log:Bool=false,reset:Double=0)->some View {
+                      _ range:ClosedRange<Double>,unit:String="",log:Bool=false,ratio:Bool=false,reset:Double=0)->some View {
         SaffireLiveFXBound(state:state,read:{state.session.dsp[channel][keyPath:path]},write:{v in state.dsp(channel){$0[keyPath:path]=v}}) {
-            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:unit,logarithmic:log,reset:reset,compact:true)
+            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:unit,logarithmic:log,compressorRatio:ratio,reset:reset,compact:true)
         }
     }
     private func bandKnob(_ title:String,_ channel:Int,_ path:WritableKeyPath<SaffireChannelEffects,[Double]>,_ band:Int,
@@ -160,7 +170,7 @@ struct SaffireLiveFXControls:View {
                         VStack(spacing:6) {
                             Text("I/O").font(.caption.bold()).frame(height:14)
                             Color.clear.frame(height:16)
-                            knob("Input",index,\.eqInputGain,-36...36,unit:"dB")
+                            knob("Input",index,\.eqInputGain,-18...18,unit:"dB")
                             knob("Output",index,\.eqOutput,-36...36,unit:"dB")
                         }.frame(width:76,height:228,alignment:.top)
                     }.overlay {
@@ -184,7 +194,7 @@ struct SaffireLiveFXControls:View {
                     VStack(spacing:10) {
                         HStack(spacing:8) {
                             knob("Threshold",index,\.threshold,-80...0,unit:"dB",reset:-18)
-                            knob("Ratio",index,\.ratio,(1/0.9)...100,unit:":1",reset:4)
+                            knob("Ratio",index,\.ratio,(1/0.9)...100,ratio:true,reset:4)
                         }
                         HStack(spacing:8) {
                             knob("Output",index,\.makeup,-36...36,unit:"dB")
@@ -209,11 +219,11 @@ struct SaffireLiveFXControls:View {
                 else {Text("Peak").font(.caption).foregroundStyle(.secondary).frame(height:16)}
                 bandKnob("Freq",channel,\.frequencies,band,[40.0...320,100...3200,2000...12000,6000...18000][band],unit:"Hz",log:true,reset:[80,400,2500,10000][band])
                 if pass.wrappedValue {
-                    bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:[0.7,1,1,0.7][band])
+                    bandKnob("Q",channel,\.q,band,0.667...4,reset:[0.7,1,1,0.7][band])
                 } else {
                     bandKnob("Gain",channel,\.bands,band,-18...18,unit:"dB")
                 }
-                bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:[0.7,1,1,0.7][band])
+                bandKnob("Q",channel,\.q,band,0.667...4,reset:[0.7,1,1,0.7][band])
                     .opacity(outer ? 0 : 1).allowsHitTesting(!outer).accessibilityHidden(outer)
             }.frame(width:76,height:228,alignment:.top)
         }
@@ -252,7 +262,7 @@ struct SaffireLiveLiquidControls:View {
             SaffireChoice(title:"Emulation",selection:Binding(get:{state.session.liquid[index].emulation},set:{v in state.update{$0.liquid[index].emulation=v}}),options:Array(Self.emulations.enumerated()).map { ($0.offset,$0.element) })
                 .disabled(state.session.inputModes[index] != "Mic")
             HStack(spacing:8) {
-                SaffireLiveFXKnob(title:"Harmonics",value:Binding(get:{state.session.liquid[index].harmonics},set:{v in state.update{$0.liquid[index].harmonics=v.rounded()}}),range:0...15)
+                SaffireLiveFXKnob(title:"Harmonics",value:Binding(get:{state.session.liquid[index].harmonics},set:{v in state.update{$0.liquid[index].harmonics=v.rounded()}}),range:0...15,integerDisplay:true)
                     .disabled(state.session.inputModes[index] != "Mic")
                 Toggle("Ø Phase",isOn:Binding(get:{state.session.liquid[index].phase},set:{v in state.update{$0.liquid[index].phase=v}}))
                     .font(.caption).toggleStyle(SaffireLEDStyle()).help("Phase inversion")
@@ -397,7 +407,7 @@ struct SaffireLiveReverbControls:View {
     }
     private func parameter(_ title:String,_ path:WritableKeyPath<SaffireEffectsSession,Double>,range:ClosedRange<Double>,reset:Double)->some View {
         SaffireLiveFXBound(state:state,read:{state.session[keyPath:path]*100},write:{v in state.update{$0[keyPath:path]=v/100}}) {
-            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:"%",reset:reset)
+            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:"%",integerDisplay:true,reset:reset)
         }
     }
 }
