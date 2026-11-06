@@ -2,10 +2,17 @@ import SwiftUI
 import AppKit
 import Combine
 
+// Retain shared services without forwarding their high-frequency publications
+// to the entire window. Each leaf subscribes only to the values it presents.
+@MainActor private final class SaffireControlPanelSession:ObservableObject {
+    let connector=ASFWDriverConnector()
+    let snapshotCommands=SaffireSnapshotCommandContext()
+}
+
 @main
 struct SaffireControlPanelApp: App {
-    @StateObject private var connector = ASFWDriverConnector()
-    @StateObject private var snapshotCommands = SaffireSnapshotCommandContext()
+    @StateObject private var session=SaffireControlPanelSession()
+    private var snapshotCommands:SaffireSnapshotCommandContext {session.snapshotCommands}
 
     private var releaseVersion: String {
         Bundle.main.object(forInfoDictionaryKey: "SaffireReleaseVersion") as? String
@@ -13,22 +20,14 @@ struct SaffireControlPanelApp: App {
     }
 
     var body: some Scene {
+        let connector=session.connector
         Window("Saffire Control Panel", id: "mixer") {
             VStack(spacing: 0) {
                 if Bundle.main.object(forInfoDictionaryKey: "SaffireUIPreview") as? Bool == true {
                     Text("Interface preview — hardware control requires the signed build")
                         .font(.caption).foregroundStyle(.cyan).padding(.top, 10)
                 }
-                if !connector.isConnected {
-                    HStack(spacing: 10) {
-                        Label("Waiting for the Saffire driver", systemImage: "cable.connector")
-                        Spacer()
-                        Button("Reconnect") { connector.connect(forceAttempt: true) }
-                            .help(connector.lastError ?? "Connect to the installed Saffire driver")
-                    }
-                    .font(.caption).padding(.horizontal, 22).padding(.vertical, 10)
-                    .foregroundStyle(Color(red: 0.651, green: 0.741, blue: 0.851))
-                }
+                SaffireDriverConnectionBanner(connector:connector)
                 SaffireHardwareDevicesView(connector: connector)
             }
             .background(Color(red: 0.031, green: 0.075, blue: 0.153))
@@ -44,6 +43,28 @@ struct SaffireControlPanelApp: App {
                 }
             }
         }
+    }
+}
+
+private struct SaffireDriverConnectionBanner:View {
+    let connector:ASFWDriverConnector
+    @State private var connected:Bool
+    init(connector:ASFWDriverConnector) {
+        self.connector=connector
+        _connected=State(initialValue:connector.isConnected)
+    }
+    var body:some View {
+        Group {
+            if !connected {
+                HStack(spacing:10) {
+                    Label("Waiting for the Saffire driver",systemImage:"cable.connector")
+                    Spacer()
+                    Button("Reconnect") {connector.connect(forceAttempt:true)}
+                        .help(connector.lastError ?? "Connect to the installed Saffire driver")
+                }.font(.caption).padding(.horizontal,22).padding(.vertical,10)
+                    .foregroundStyle(SaffireTheme.secondary)
+            }
+        }.onReceive(connector.$isConnected.removeDuplicates()) {connected=$0}
     }
 }
 

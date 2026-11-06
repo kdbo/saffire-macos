@@ -68,9 +68,9 @@ import Foundation
         let dspBus=ASFWDriverConnector();dspBus.device.modelId=8
         dspBus.word(dspBus.ext+0x50,0x0a120001)
         let dspState=try dspBus.readSaffireMixer()
-        check(dspState.caps.mixerOutputCount==8,"DSP visible mix count")
+        check(dspState.caps.mixerOutputCount==10,"DSP includes the stereo reverb-send bus")
         let sends=[SaffireGainChange(output:8,input:0,value:8192),SaffireGainChange(output:9,input:1,value:4096)]
-        rejects {_ = try dspBus.changeSaffireMixer(.matrix("sends",sends),guid:dspBus.device.guid,cached:dspState)}
+        _ = try dspBus.changeSaffireMixer(.matrix("sends",sends),guid:dspBus.device.guid,cached:dspState)
         let restored=try dspBus.changeSaffireMixer(.matrix("snapshot",sends),guid:dspBus.device.guid,cached:dspState,restoringSnapshot:true)
         check(restored.gain(output:8,input:0)==8192 && restored.gain(output:9,input:1)==4096,"Snapshot must restore both hidden DSP reverb send buses")
         // All original defaults and Koen's captured file can be checked locally

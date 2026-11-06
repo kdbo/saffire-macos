@@ -31,9 +31,12 @@ import Foundation
         var saved=session;saved.dsp[0].eqInput=0;saved.dsp[0].compressorInput=0
         snapshot.effectsHardware?.savedParameters=saved
         store.adopt(snapshot);assert(store.ready)
-        // Stale saved parameters must never be treated as live knob values.
+        // A stale inactive bank must not block the valid current 48 kHz bank.
         snapshot.effectsHardware?.raw.replaceSubrange(0x190..<0x194,with:[0,0,0,0])
-        store.adopt(snapshot);assert(!store.ready)
+        store.adopt(snapshot);assert(store.ready)
+        var broken=snapshot
+        broken.effectsHardware?.raw.replaceSubrange(0x2a0..<0x2a4,with:[0,0,0,0])
+        store.adopt(broken);assert(!store.ready,"Invalid active coefficients must remain unavailable without writes")
         // A new app session must prefer verified device parameters over old
         // local preferences. Reading settings never submits an edit.
         var actual=session
@@ -48,14 +51,59 @@ import Foundation
         var actualSnapshot=try io.readSaffireMixer()
         let reopened=SaffireEffectsStore();var startupEdits=0
         reopened.onEdit={_ in startupEdits += 1;return true}
-        // Without matching metadata, do not present persisted knobs as live.
-        reopened.adopt(actualSnapshot);assert(!reopened.ready)
+        // Reconstruct actual live controls even without matching saved XML.
+        reopened.adopt(actualSnapshot);assert(reopened.ready)
+        assert(abs(reopened.session.dsp[0].threshold+37)<0.001)
+        assert(abs(reopened.session.dsp[0].bands[1]-9)<0.01)
         actualSnapshot.effectsHardware?.savedParameters=actual
         reopened.adopt(actualSnapshot)
         assert(reopened.ready && reopened.session.dsp[0].threshold == -37)
         assert(reopened.session.dsp[0].makeup==6 && reopened.session.dsp[0].bands[1]==9 && reopened.session.size==0.72)
         assert(startupEdits==0,"Startup and metadata adoption must remain read-only")
+        // Cold-launch recovery must work for each active bank, non-default
+        // shelves, peak boosts/cuts, pass filters, compressor and reverb.
+        for rate in [44100,48000,88200,96000] {
+            for pass in [false,true] {
+                var target=actual;target.rate=rate
+                for channel in 0..<2 {
+                    target.dsp[channel].frequencies=[127,893,6100,14300]
+                    target.dsp[channel].q=[1.2,2.3,0.8,1.7]
+                    target.dsp[channel].bands=[-7,5,-8,9]
+                    target.dsp[channel].pass=[pass,pass]
+                    target.dsp[channel].compressorInput = -3
+                    target.dsp[channel].makeup=5;target.dsp[channel].ratio=7
+                    target.dsp[channel].attack=37;target.dsp[channel].release=1700
+                    target.dsp[channel].eqInput=2;target.dsp[channel].eqOutput = -4
+                }
+                target.prefilter = -0.6;target.air=0.8;target.size=0.67
+                var live=actualSnapshot.effectsHardware!
+                for action in try SaffireEffectsCodec.plan(.init(previous:target,current:target,forceFX:true),hardware:live) {
+                    if case .write(let offset,let data)=action {live.raw.replaceSubrange(offset..<offset+data.count,with:data)}
+                }
+                live.savedParameters=nil
+                guard let decoded=SaffireEffectsSnapshot.liveParameters(live,rate:rate,hint:SaffireEffectsSession()) else {fatalError("Live FX recovery failed: \(rate) pass=\(pass)")}
+                for channel in 0..<2 {
+                    assert(abs(decoded.dsp[channel].threshold-target.dsp[channel].threshold)<0.001)
+                    assert(abs(decoded.dsp[channel].release-target.dsp[channel].release)<10)
+                    for band in 0..<4 {
+                        assert(abs(decoded.dsp[channel].frequencies[band]-target.dsp[channel].frequencies[band])<5)
+                        if !(pass && (band==0 || band==3)) {assert(abs(decoded.dsp[channel].bands[band]-target.dsp[channel].bands[band])<0.05)}
+                    }
+                }
+                assert(abs(decoded.prefilter-target.prefilter)<0.001)
+            }
+        }
+        var stopped=actualSnapshot
+        stopped.effectsHardware?.raw.replaceSubrange(0x74..<0x78,with:[0,0,0,0])
+        var activation:SaffireEffectsChange?
+        reopened.onEdit={activation=$0;return true}
+        reopened.adopt(stopped)
+        assert(reopened.ready && !reopened.connected && activation==nil)
+        let beforeActivation=reopened.session
+        reopened.activateFX()
+        assert(activation?.forceFX==true && activation?.current==beforeActivation)
+        assert(activation?.current.dsp[0].threshold == -37,"Start FX must preserve live effects, not factory settings")
         store.clear();assert(!store.connected && !store.ready)
-        print("Effects state passed: read-only startup, explicit defaults, coefficient-validated knob adoption, stale-state rejection and disconnect.")
+        print("Effects state passed: read-only live recovery at four rates, active-bank validation, explicit defaults, preserved-setting FX start and disconnect.")
     }
 }

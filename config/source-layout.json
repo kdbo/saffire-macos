@@ -138,7 +138,7 @@
     "ASFW/DriverConnector+Saffire.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Saffire.swift",
-      "sha256": "9f579c3a6af40f2b951d25be1d1df1b13c7e4899229f0011e5a17e8fbc9a8b84"
+      "sha256": "f519279be74e4fb9c1a2e586ceeb54525274ebc784e920ce81a0644f4d88f9e3"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
@@ -413,27 +413,27 @@
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsSnapshot.swift",
-      "sha256": "cb6ae66bd131d29948e444ac122912b928bf1942bdcd97875f4668d319900e93"
+      "sha256": "110952a03f63c00ba365e7a9bfb6e7a13fbb5a3182c59eacfc1d6727595757ab"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsStore.swift",
-      "sha256": "5279ababdaad897e6b896c5280570ba1bf9c904af04e45a29dfd6486418e6f63"
+      "sha256": "af74a539e1012bcc061632014e106f5a75a9cbcf5550f6e945a25fd656f26c3f"
     },
     "ASFW/Models/SaffireLiveGain.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireLiveGain.swift",
-      "sha256": "f7e177dba82e320ca04d2471fd991b005a226dad486de4d85e6c2ce666bcb2c9"
+      "sha256": "f59079b4c6a2c269dd210de3026c1ddd8c274e26317438d024ff6c101f1d2ff0"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "80f21e8399b70b642f2ec0b871b53b17df88b5628409531800fcc94be5d950d0"
+      "sha256": "349deae9ec8859ba9efdf2a79f15b498e9b74bc10c87cb1c166c9f79e32a2843"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireModelCatalog.swift",
-      "sha256": "82906572345ba259db5c1aa06f0c07c2f511e141d0ead6f2524e8a30c8ec1036"
+      "sha256": "6e0dbbaa2397bd6707664d8f88d28c2ee3aa5f99d3c0b31373299f9241835f62"
     },
     "ASFW/Models/SaffirePFLSession.swift": {
       "mode": "100644",
@@ -553,7 +553,7 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "b4ca8d8ffc653f9268f142901c8e2546bb22bbc2349750e3a99514bb04626c5a"
+      "sha256": "19cf968a91332e24f4b2d8d67721d3803a54a484ea9ec8a9e3401d933c4a411d"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
@@ -693,7 +693,7 @@
     "ASFW/Views/SaffireDSPPanel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
-      "sha256": "dcaac7e58f8d5e60eaea97a9d8ecd8224e4006dc5165119370dc076c8f91ec7b"
+      "sha256": "805466c418f6d567652b37e22896de03c6137cf76e34b1a89b81455c99ac2629"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
@@ -703,7 +703,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "116c88553e242c1234f016b3bf682a8c8a92ddb4b0f2cdd50e427d8769613e5e"
+      "sha256": "0b19cea12412d7bc8daca9612d252dbfb705884f0a9b946f97f9113c1fe95b17"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",
@@ -713,7 +713,7 @@
     "ASFW/Views/SaffireSnapshotCommands.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireSnapshotCommands.swift",
-      "sha256": "75b0a452b57a6d4296839f8277e0065a5f25e00894d44ca550aefa144561ffee"
+      "sha256": "58bd9d20dc073923ff5536a8df4d641fe72f04d7869df15e14a58a173f44aee9"
     },
     "ASFW/Views/SelfIDDetailView.swift": {
       "mode": "100644",
@@ -1038,7 +1038,7 @@
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
       "mode": "100644",
       "path": "Apps/ControlPanel/SaffireControlPanelApp.swift",
-      "sha256": "b9d05f3078b5ee46123a00a1c8c203c8ecbdad5ad6a2767ba636ce7ea283d136"
+      "sha256": "9025c323aa053aeb739a0684bb29ab3239af53e61ff63368e0cb18d5d9410516"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
       "mode": "100644",

@@ -228,6 +228,7 @@ extension ASFWDriverConnector {
         } else {
             switch edit {
             case .gain(let output, let input, let value):
+                try before.validateReverbSends([.init(output:output,input:input,value:value)])
                 guard !before.caps.mixerReadOnly, (0..<Int(before.caps.mixerOutputCount)).contains(output), (0..<18).contains(input) else {
                     throw SaffireMixerError.unavailable("This mixer gain cannot be changed.")
                 }
@@ -337,6 +338,7 @@ extension ASFWDriverConnector {
     private func changeSaffireMatrix(_ cells: [SaffireGainChange],
                                      snapshot: SaffireMixerSnapshot, restoringSnapshot: Bool = false) throws -> SaffireMixerSnapshot {
         try SaffireGainChange.validate(cells)
+        try snapshot.validateReverbSends(cells)
         var allowedOutputs=Int(snapshot.caps.mixerOutputCount)
         if restoringSnapshot,snapshot.device.modelId==8,let capsSection=snapshot.sections["caps"] {
             let raw=try saffireRead(snapshot.device,offset:capsSection.byteOffset,count:12)

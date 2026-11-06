@@ -155,7 +155,7 @@ final class ASFWDriverConnector: @unchecked Sendable {
                 }
                 let state=try io.readSaffireMixer()
                 assert(state.outputs.channelCount==outputs)
-                assert(state.caps.mixerOutputCount==UInt8(id==8 ? 8 : (id==6 && rate==6 ? 4 : advertised)))
+                assert(state.caps.mixerOutputCount==UInt8(id==6 && rate==6 ? 4 : advertised))
                 let channel=outputs-1
                 let address=io.ext+0x6d64+UInt64(outputBase+8+channel/2*4)
                 io.word(address,0xabcd2020)
@@ -193,7 +193,7 @@ final class ASFWDriverConnector: @unchecked Sendable {
                     assert(io.writes.count==inputWriteCount)
                 }
                 let bus=Int(state.caps.mixerOutputCount)
-                _=try io.changeSaffireMixer(.gain(bus-1,17,1234),guid:io.device.guid)
+                _=try io.changeSaffireMixer(.gain(bus-1,id==8 ? 15:17,1234),guid:io.device.guid)
                 let count=io.writes.count
                 expectFailure { _=try io.changeSaffireMixer(.gain(bus,0,1),guid:io.device.guid) }
                 expectFailure { _=try io.changeSaffireMixer(.matrix("invalid",[.init(output:bus,input:0,value:1)]),guid:io.device.guid) }

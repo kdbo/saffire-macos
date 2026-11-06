@@ -88,3 +88,106 @@ enum SaffireEffectsSnapshot {
         }
     }
 }
+
+// Recover live controls from the active sample-rate bank. Saved XML is only a
+// hint for parameters which do not affect the current filter (e.g. shelf Q).
+// Every recovered block must round-trip through the production DSP math.
+extension SaffireEffectsSnapshot {
+    static func liveParameters(_ hardware:SaffireEffectsHardware,rate:Int,hint:SaffireEffectsSession)->SaffireEffectsSession? {
+        guard hardware.modelID==8,let bank=SaffireDSPMath.rates.firstIndex(of:Float(rate)) else {return nil}
+        var result=hint;result.rate=rate
+        func words(_ offset:Int,_ count:Int)->[Double]? {
+            guard offset>=0,offset+count*4<=hardware.raw.count else {return nil}
+            let values=(0..<count).map {Double(Float(bitPattern:hardware.word(offset+$0*4)))}
+            return values.allSatisfy(\.isFinite) ? values:nil
+        }
+        func db(_ value:Double)->Double {20*log10(value)}
+        for channel in 0..<2 {
+            let base=(0x64+bank*0x44+channel*0x22)*4
+            guard let c=words(base,6),c[0]>0,c[1]>0,c[3]>=0,c[3]<0.5,
+                  c[4]<0,c[4] > -1,c[5]>0,c[5]<1,
+                  let gains=words(base+24,2),gains.allSatisfy({$0>0}) else {return nil}
+            var p=result.dsp[channel]
+            p.compressorInput=db(c[0]);p.makeup=db(c[1]);p.threshold=c[2]*64
+            p.ratio=1/(1-2*c[3]);p.attack = -1000/(Double(rate)*log(-c[4]));p.release = -1000/(Double(rate)*log(c[5]))
+            // Float poles have limited precision, especially near long releases.
+            p.attack=min(100,max(2,p.attack));p.release=min(3000,max(100,p.release))
+            p.eqInput=db(gains[0]);p.eqOutput=db(gains[1])
+            guard let check=try? SaffireDSPMath.compressor(input:Float(p.compressorInputGain),output:Float(p.makeup),threshold:Float(p.threshold),ratio:Float(p.ratio),attackMS:Float(p.attack),releaseMS:Float(p.release),rate:Float(rate)),close(check,c) else {return nil}
+            for band in 0..<4 {
+                guard let coefficients=words(base+32+band*20,5),
+                      let recovered=decodeFilter(coefficients,band:band,rate:rate,hint:p) else {return nil}
+                p.frequencies[band]=recovered.frequency;p.bands[band]=recovered.gain;p.q[band]=recovered.q
+                if band==0 || band==3 {p.pass[band==0 ? 0:1]=recovered.pass}
+            }
+            result.dsp[channel]=p
+        }
+        guard let r=words((0x80+bank*0x44)*4,6),(0...1).contains(r[0]),(0...1).contains(r[1]),
+              r[4]>0,r[4]<=1,[0.0,1].contains(r[5]),
+              (abs(r[2]-1)<0.00001 && abs(r[3])<0.00001) || (abs(r[2])<0.00001 && abs(r[3]-1)<0.00001) else {return nil}
+        result.size=r[0];result.air=1-r[1];result.reverb=r[2]>0.5
+        let base=pow(max(0,-log(r[4])/Double.pi),1/(r[5]==0 ? 3.0:5.0))
+        let normalized=r[5]==0 ? (base/2-0.1)/0.8:base/2+0.5
+        result.prefilter=min(1,max(-1,2*normalized-1))
+        guard let check=try? SaffireDSPMath.reverb(size:Float(result.size),air:Float(result.air),prefilter:Float(result.prefilter),active:result.reverb),close(check,r) else {return nil}
+        read(hardware,into:&result)
+        return result
+    }
+    private static func close(_ actual:[Float],_ expected:[Double])->Bool {
+        actual.count==expected.count && zip(actual,expected).allSatisfy {abs(Double($0)-$1)<=max(0.00001,abs($1)*0.00001)}
+    }
+    private struct FilterControls {var frequency:Double;var gain:Double;var q:Double;var pass:Bool}
+    private static func decodeFilter(_ c:[Double],band:Int,rate:Int,hint:SaffireChannelEffects)->FilterControls? {
+        let bounds:[ClosedRange<Double>]=[40...320,100...3200,2000...12000,6000...18000]
+        let range=bounds[band]
+        func verified(_ mode:SaffireDSPMath.Filter,_ f:Double,_ g:Double,_ q:Double)->FilterControls? {
+            guard f.isFinite,g.isFinite,q.isFinite,range.contains(f),(-18...18).contains(g),(0.667...4).contains(q),
+                  let values=try? SaffireDSPMath.filter(mode,frequency:Float(f),gain:Float(g),q:Float(q),rate:Float(rate)),close(values,c) else {return nil}
+            return .init(frequency:f,gain:g,q:q,pass:mode == .highPass || mode == .lowPass)
+        }
+        let denominator=1+c[4]-c[3],numerator=1+c[4]+c[3]
+        if denominator>0,numerator>0 {
+            let k=sqrt(numerator/denominator),n=denominator/4
+            let frequency=atan(k)*Double(rate)/Double.pi
+            let x=(1-c[4])/(2*n)
+            if band==1 || band==2 {
+                let v=c[0]>=1 ? (c[0]-c[2])/(1-c[4]):(1-c[4])/(c[0]-c[2])
+                if v>0 {
+                    let gain=(c[0]>=1 ? 1.0:-1.0)*20*log10(v)
+                    let q=k*(c[0]>=1 ? 1:v)/x
+                    if let value=verified(.peak,frequency,gain,q) {return value}
+                }
+            } else if let value=verified(band==0 ? .highPass:.lowPass,frequency,hint.bands[band],k/x) {return value}
+        }
+        guard band==0 || band==3 else {return nil}
+        let mode:SaffireDSPMath.Filter=band==0 ? .lowShelf:.highShelf
+        // Two-dimensional bounded fit for the original proprietary shelves.
+        // Fit all five coefficients, then require a forward round-trip.
+        func error(_ f:Double,_ g:Double)->Double {
+            guard let values=try? SaffireDSPMath.filter(mode,frequency:Float(f),gain:Float(g),q:Float(hint.q[band]),rate:Float(rate)) else {return .infinity}
+            return zip(values,c).reduce(0) {$0+pow(Double($1.0)-$1.1,2)}
+        }
+        let lo=log(range.lowerBound),width=log(range.upperBound)-lo
+        func frequency(_ x:Double)->Double {exp(lo+x*width)}
+        var best=(x:0.5,y:0.5,error:Double.infinity)
+        for i in 0...8 {for j in 0...12 {
+            let x=Double(i)/8,y=Double(j)/12,e=error(frequency(x),y*36-18)
+            if e<best.error {best=(x,y,e)}
+        }}
+        let hintX=min(1,max(0,(log(hint.frequencies[band])-lo)/width)),hintY=(hint.bands[band]+18)/36
+        let hintError=error(frequency(hintX),hintY*36-18)
+        if hintError<best.error {best=(hintX,hintY,hintError)}
+        var step=0.125
+        for _ in 0..<100 {
+            let previous=best
+            for dx in [-1.0,0,1] {for dy in [-1.0,0,1] where dx != 0 || dy != 0 {
+                let x=min(1,max(0,previous.x+dx*step)),y=min(1,max(0,previous.y+dy*step))
+                let e=error(frequency(x),y*36-18)
+                if e<best.error {best=(x,y,e)}
+            }}
+            if best.error==previous.error {step/=2}
+            if step<0.0000001 {break}
+        }
+        return verified(mode,min(range.upperBound,max(range.lowerBound,frequency(best.x))),best.y*36-18,hint.q[band])
+    }
+}

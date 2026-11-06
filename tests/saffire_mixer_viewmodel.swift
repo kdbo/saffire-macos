@@ -20,6 +20,27 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         assert(predicate(), "View model did not complete within the test deadline")
     }
     static func main() {
+        // Exercise the real write path for both reverb-send channels.
+        let reverbBus=ASFWDriverConnector()
+        reverbBus.device.modelId=8
+        reverbBus.word(reverbBus.ext+0x50,0x0a120001)
+        let reverb=SaffireMixerViewModel(connector:reverbBus,sampleRateObserver:TestSampleRateObserver())
+        reverb.startAutoRefresh()
+        waitFor {reverb.snapshot != nil && !reverb.isLoading}
+        assert(reverb.layout.mix(8)==[8,9])
+        for input in [0,1] {
+            for pan:Double in [0,-1,1] {
+                reverb.setStrip(mix:8,inputs:[input],db:0,pan:pan)
+                waitFor {reverb.pendingCount==0 && !reverb.isLoading}
+                assert(reverb.errorMessage==nil)
+                let actual=try! reverbBus.readSaffireMixer(guid:reverbBus.device.guid)
+                assert(actual.gain(output:8,input:input)==(pan==1 ? 0:16384))
+                assert(actual.gain(output:9,input:input)==(pan == -1 ? 0:16384))
+            }
+        }
+        reverb.stopAutoRefresh()
+        print("Reverb sends passed: Analog 1/2 write both channels at centre and follow left/right balance.")
+
         // Select the second of two real-connector discovery fixtures before
         // the first snapshot. A retry after invalidation must keep that GUID.
         let multi = ASFWDriverConnector()
@@ -49,9 +70,12 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         // software write, in both directions and for the DSP model as well.
         for id:UInt32 in [7,8] {
             let hardware=ASFWDriverConnector();hardware.device.modelId=id
-            let monitor=SaffireMixerViewModel(connector:hardware)
+            let monitor=SaffireMixerViewModel(connector:hardware,sampleRateObserver:TestSampleRateObserver())
             monitor.startAutoRefresh()
             waitFor {monitor.snapshot != nil && !monitor.isLoading}
+            let presentation=SaffireMixerPresentation(monitor)
+            var consoleUpdates=0
+            let consoleSubscription=presentation.objectWillChange.sink {consoleUpdates += 1}
             let state=monitor.snapshot!,base=hardware.ext+UInt64(state.sections["application"]!.byteOffset+SaffireHardwareModel.find(id)!.outputBase)
             let writeCount=hardware.writes.count
             hardware.word(base,1);hardware.word(base+4,1)
@@ -71,6 +95,7 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
             hardware.diceNotificationSubject.send(.init(sequence:4,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
             waitFor {monitor.snapshot?.outputs.mute==false && monitor.snapshot?.outputs.dim==false}
             assert(hardware.writes.count==writeCount,"Hardware mute/dim notifications must remain read-only")
+            assert(consoleUpdates==0,"Hardware monitor changes must update the monitor panel without rebuilding source menus")
             hardware.writeDelay=0.02
             monitor.change(.level(0,33))
             hardware.word(base,1);hardware.word(base+4,1)
@@ -79,6 +104,18 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
             }
             waitFor {monitor.pendingCount==0 && monitor.snapshot?.outputs.level(0)==33 && monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true}
             assert(hardware.writes.dropFirst(writeCount).allSatisfy{$0.0 != base && $0.0 != base+4},"A notification during an edit must not write mute/dim")
+            var publications=0
+            let subscription=monitor.$snapshot.dropFirst().sink {_ in publications += 1}
+            // A burst of real notifications can contain changing reserved
+            // words without any change to mute, dim or other visible controls.
+            for sequence:UInt64 in 9...13 {
+                hardware.word(base+0x38,UInt32(sequence))
+                hardware.diceNotificationSubject.send(.init(sequence:sequence,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+                RunLoop.main.run(until:Date().addingTimeInterval(0.1))
+            }
+            assert(publications==0,"Unchanged monitor controls must not republish the mixer or interrupt source menus")
+            subscription.cancel()
+            consoleSubscription.cancel()
             monitor.stopAutoRefresh()
         }
 

@@ -49,6 +49,14 @@ struct SaffireOutputState {
         self.raw = raw
         self.channelCount = channelCount
     }
+    func sameControls(as other:Self)->Bool {
+        guard channelCount==other.channelCount,mute==other.mute,dim==other.dim else {return false}
+        return (0..<channelCount).allSatisfy {
+            level($0)==other.level($0) && muted($0)==other.muted($0) &&
+            hardwareControlled($0)==other.hardwareControlled($0) &&
+            assigned($0,dim:false)==other.assigned($0,dim:false) && assigned($0,dim:true)==other.assigned($0,dim:true)
+        }
+    }
     var mute: Bool { SaffireWire.word(raw, 0) != 0 }
     var dim: Bool { SaffireWire.word(raw, 4) != 0 }
     func level(_ channel: Int) -> Int {
@@ -326,6 +334,16 @@ struct SaffireMixerSnapshot {
     var rateBank: SaffireRateBank? {
         SaffireRateBank(rateIndex: global.sourceLocked ? global.nominalRateIndex : global.clockRateIndex)
     }
+    func validateReverbSends(_ cells:[SaffireGainChange]) throws {
+        guard device.modelId==8 else {return}
+        let returns:Set<UInt8> = rateBank == .mid ? [0x46,0x47]:[0x4e,0x4f]
+        for cell in cells where cell.output>=8 && cell.value != 0 {
+            guard cell.output<10,(0..<16).contains(cell.input),
+                  !returns.contains(source(destination:SaffireConsole.inputDestination(cell.input)) ?? 0xf0) else {
+                throw SaffireMixerError.unavailable("A reverb return cannot be sent back into the reverb.")
+            }
+        }
+    }
     mutating func preview(_ edit: SaffireEdit, restoringSnapshot: Bool = false) throws {
         if case .pfl(let inputs) = edit { try previewPFL(inputs); return }
         if let change = try edit.applicationChange(output: outputs.raw, input: inputs, outputCount: outputs.channelCount) {
@@ -343,6 +361,7 @@ struct SaffireMixerSnapshot {
             SaffireWire.replace(&mixer, at: 4 + (output * 18 + input) * 4, mask: 0xffff, value: UInt32(value))
         } else if case .matrix(_, let cells) = edit {
             try SaffireGainChange.validate(cells)
+            try validateReverbSends(cells)
             for cell in cells {
                 SaffireWire.replace(&mixer, at: cell.offset, mask: 0xffff, value: UInt32(cell.value))
             }

@@ -182,7 +182,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Saffire.swift": {
-      "blob": "e89f15e69a3e6c4f8619fa0fb3eabef405456efd",
+      "blob": "6d8a7b1c5f778b00b4d6446f17f6313eeadfa9f1",
       "mode": "100644",
       "type": "blob"
     },
@@ -457,27 +457,27 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
-      "blob": "26d6c88f17e34f6d97799607c1e6890f5e1db645",
+      "blob": "c1d4e5ded73e589a01ab4d37f0d7394aa3a3f926",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
-      "blob": "9fca3d21ba90fcf097af2065d8581c602ee4571d",
+      "blob": "43504f7f6487020b005da4286de816f91f9ba0be",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireLiveGain.swift": {
-      "blob": "c94f720a565f8a6baedc531d51e8f81dc3772873",
+      "blob": "533dcf2d559fc9e6defa76fd6eec779fc3ee2e5c",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "edc5b2762a694e9f69a0cb85212634b678fadfac",
+      "blob": "dd397f7851a9f1078361f660b3ffab14a99c1e47",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
-      "blob": "7fc837d814eff2a50d1e6a92608adb577694b3f6",
+      "blob": "c9227b92eeff907319ee5da192479bf1b452a38f",
       "mode": "100644",
       "type": "blob"
     },
@@ -597,7 +597,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "bf258932c4521bf571462a2e5738150576a32dc7",
+      "blob": "ea74bbcc1105fcefd3807a31980bb8a9a12385ca",
       "mode": "100644",
       "type": "blob"
     },
@@ -737,7 +737,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireDSPPanel.swift": {
-      "blob": "befce024d258491bfae49b0100f4b3432793a677",
+      "blob": "66afe2b0dd797f116bb45e63767b3d4d0a422079",
       "mode": "100644",
       "type": "blob"
     },
@@ -747,7 +747,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "9d36229bfa289e4e21393c9dc83f3e0fbd69da3e",
+      "blob": "43368876d15b97f679207605fa6aa17086b1fbe4",
       "mode": "100644",
       "type": "blob"
     },
@@ -757,7 +757,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireSnapshotCommands.swift": {
-      "blob": "2c736e2bab62cf926ad0a19eb892164327009f07",
+      "blob": "04a82bd4c9a978cc725224bf447ba4fd04d3dc96",
       "mode": "100644",
       "type": "blob"
     },
@@ -5562,7 +5562,7 @@
       "type": "blob"
     },
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
-      "blob": "714ddab8accb68803b0f58a6cc17f1267d2a4e5f",
+      "blob": "741c7a9ba4b26bba9ce3139040475070d45d4e54",
       "mode": "100644",
       "type": "blob"
     },
@@ -10124,6 +10124,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "ca1c73c48b74f45aa9a712c92a898223e93827de",
+  "tree": "fade29abf4df571869af0d697366c9f8c293a0b8",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

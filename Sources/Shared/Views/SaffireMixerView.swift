@@ -33,8 +33,17 @@ struct SaffireMixerAccessory {
     var width:CGFloat=170
 }
 
+private struct SaffireMonitorHost<Content:View>:View {
+    @ObservedObject var model:SaffireMixerViewModel
+    let content:(SaffireMixerSnapshot)->Content
+    var body:some View {
+        if let state=model.snapshot {content(state)}
+    }
+}
+
 struct SaffireMixerView: View {
-    @StateObject private var viewModel: SaffireMixerViewModel
+    @StateObject private var presentation:SaffireMixerPresentation
+    private var viewModel:SaffireMixerViewModel {presentation.model}
     @State private var selectedMix = 0
     @State private var showSettings = false
     @State private var showMonitorHelp = false
@@ -43,20 +52,22 @@ struct SaffireMixerView: View {
     private var injectedMixerAccessory:SaffireMixerAccessory?
     private var outputPanels: [SaffireOutputPanel] = []
     init(connector: ASFWDriverConnector, deviceGUID: UInt64? = nil) {
-        _viewModel = StateObject(wrappedValue: SaffireMixerViewModel(connector: connector, deviceGUID: deviceGUID))
+        _presentation = StateObject(wrappedValue:SaffireMixerPresentation(SaffireMixerViewModel(connector:connector,deviceGUID:deviceGUID)))
     }
     // The same production view can be rendered by the hardware-free preview.
     init(viewModel: SaffireMixerViewModel, outputPanels: [SaffireOutputPanel] = [],
          initialOutputSection: String = "Routing", mixerAccessory:SaffireMixerAccessory?=nil,
          initialMixerAccessoryOpen:Bool=false) {
-        _viewModel = StateObject(wrappedValue: viewModel)
+        _presentation = StateObject(wrappedValue:SaffireMixerPresentation(viewModel))
         self.outputPanels = outputPanels
         self.injectedMixerAccessory=mixerAccessory
         _showMixerAccessory=State(initialValue:initialMixerAccessoryOpen)
         _selectedOutputSection = State(initialValue: initialOutputSection)
     }
     private var mixerAccessory:SaffireMixerAccessory? {
-        injectedMixerAccessory ?? (viewModel.snapshot?.device.modelId == 8 ? SaffireMixerAccessory(title:"Reverb",sourceID:0x4e,content:AnyView(SaffireLiveReverbControls(state:viewModel.effects).disabled(!viewModel.effects.ready))) : nil)
+        if viewModel.snapshot?.device.modelId==8,selectedMix>=8 {return nil}
+        let source=viewModel.snapshot?.panelConfiguration?.sources.first(where:{$0.name=="FmRvb 0"})?.id ?? 0x4e
+        return injectedMixerAccessory ?? (viewModel.snapshot?.device.modelId == 8 ? SaffireMixerAccessory(title:"Reverb",sourceID:source,content:AnyView(SaffireLiveReverbControls(state:viewModel.effects).disabled(!viewModel.effects.ready))) : nil)
     }
     var body: some View {
         ScrollView {
@@ -71,7 +82,7 @@ struct SaffireMixerView: View {
                         VStack(spacing: 16) {
                             outputArea(state)
                         }.frame(maxWidth: .infinity)
-                        monitor(state).frame(width: 246)
+                        SaffireMonitorHost(model:viewModel) {monitor($0)}.frame(width:246)
                     }
                     .disabled(viewModel.isSaving)
                 } else {
@@ -216,11 +227,12 @@ struct SaffireMixerView: View {
                            title: "Link or split Mix \(selectedMix / 2 * 2 + 1) and Mix \(selectedMix / 2 * 2 + 2)") {
                     viewModel.toggleStereoMix(selectedMix)
                 }
+                .disabled(state.device.modelId==8 && selectedMix>=8)
                 Text(viewModel.layout.mix(selectedMix).count == 2 ? "STEREO" : "MONO")
                     .font(.system(size: 9, weight: .bold)).tracking(1.4).foregroundStyle(SaffireTheme.secondary)
                 Spacer()
                 Menu {
-                    ForEach(viewModel.layout.mixes.filter { !$0.contains(selectedMix) }, id: \.first) { outputs in
+                    ForEach(viewModel.layout.mixes.filter { !$0.contains(selectedMix) && !(state.device.modelId==8 && ($0.contains(8) || selectedMix>=8)) }, id: \.first) { outputs in
                         Button(viewModel.layout.mixName(outputs[0])) { viewModel.copyMix(selectedMix, to: outputs[0]) }
                     }
                 } label: { Label("Copy mix", systemImage: "doc.on.doc") }
@@ -235,7 +247,7 @@ struct SaffireMixerView: View {
                 ScrollViewReader {proxy in
                     ScrollView(.horizontal,showsIndicators:true) {
                         HStack(alignment:.top,spacing:5) {
-                            ForEach(viewModel.layout.inputs,id:\.first) {inputs in
+                            ForEach(viewModel.layout.inputs.filter { !(state.device.modelId==8 && selectedMix>=8) || $0.allSatisfy{$0<16} },id:\.first) {inputs in
                                 channelStrip(state,inputs:inputs)
                                 if showMixerAccessory,inputs.first==accessoryInput,let accessory=mixerAccessory {
                                     accessory.content.frame(width:accessory.width,height:378)
@@ -255,7 +267,7 @@ struct SaffireMixerView: View {
                 masterStrip
             }.frame(height: 390)
         }.saffirePanel()
-            .disabled(viewModel.isSaving || state.caps.mixerReadOnly)
+            .disabled(viewModel.isSaving || state.caps.mixerReadOnly || (state.device.modelId==8 && selectedMix>=8 && state.effectsHardware?.mode != "FX"))
     }
     private func channelStrip(_ state:SaffireMixerSnapshot,inputs:[Int])->some View {
         let values=viewModel.strip(mix:selectedMix,inputs:inputs)
@@ -698,6 +710,8 @@ struct SaffireMixerView: View {
         Menu {
             let available = viewModel.snapshot?.panelConfiguration?.sources.map { ($0.id, $0.name) } ?? SaffireLabels.sources
             let options = available.filter { item in
+                if viewModel.snapshot?.device.modelId==8,selectedMix>=8,
+                   item.1.hasPrefix("FmRvb") {return false}
                 if (0x20...0x2f).contains(item.0),
                    Int(item.0 - 0x20) >= (viewModel.layout.mixCountLimit ?? 16) { return false }
                 if viewModel.snapshot?.panelConfiguration == nil && viewModel.snapshot?.rateBank?.allows(source: item.0) == false { return false }

@@ -25,7 +25,8 @@ struct SaffireHardwareModel {
     static func find(_ id: UInt32) -> Self? { all.first { $0.id == id } }
     func supports(_ bank: SaffireRateBank) -> Bool { bank != .high || id == 6 }
     func mixCount(bank: SaffireRateBank, advertised: Int) -> Int {
-        min(advertised, id == 6 && bank == .high ? 4 : selectableMixes)
+        // PRO 24 DSP has eight ordinary buses plus the L/R reverb send.
+        min(advertised, id == 8 ? 10 : (id == 6 && bank == .high ? 4 : selectableMixes))
     }
     // SaffireEdit operates on a normalized UI snapshot. Translate only at
     // the hardware boundary, preserving the existing proven Pro 24 encoding.

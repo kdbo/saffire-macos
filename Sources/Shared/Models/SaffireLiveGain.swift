@@ -133,6 +133,7 @@ nonisolated final class SaffireLiveGainWriter: @unchecked Sendable {
                 throw SaffireMixerError.unavailable("The live gain update was cancelled.")
             }
             try SaffireGainChange.validate(requested.cells)
+            try result.validateReverbSends(requested.cells)
             guard requested.cells.allSatisfy({ $0.output < Int(result.caps.mixerOutputCount) }) else {
                 throw SaffireMixerError.unavailable("This mix is unavailable on the selected model at the active sample rate.")
             }

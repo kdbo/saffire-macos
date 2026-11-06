@@ -28,9 +28,15 @@ final class SaffireEffectsStore: ObservableObject {
         guard adoptionKey != key else {return};adoptionKey=key
         let previousRate=session.rate
         if hardware.modelID==8 {
-            let candidate=(hardware.savedParameters.flatMap {matches($0,hardware:hardware) ? $0:nil}) ?? session
-            ready=matches(candidate,hardware:hardware)
-            if ready {session=candidate}
+            let rateIndex=Int(snapshot.global.sourceLocked ? snapshot.global.nominalRateIndex:snapshot.global.clockRateIndex)
+            let rates=[32000,44100,48000,88200,96000,176400,192000]
+            let rate=rates.indices.contains(rateIndex) ? rates[rateIndex]:session.rate
+            let hint=hardware.savedParameters ?? session
+            let candidate=hardware.savedParameters.flatMap {matches($0,hardware:hardware) ? $0:nil}
+                ?? (matches(session,hardware:hardware) ? session:nil)
+                ?? SaffireEffectsSnapshot.liveParameters(hardware,rate:rate,hint:hint)
+            ready=candidate != nil
+            if let candidate {session=candidate}
             message=ready ? nil:"Current FX knob values are unavailable. Use FX defaults only if you want to replace the current effects."
         } else {ready=true;message=nil}
         SaffireEffectsSnapshot.read(hardware,into:&session)
@@ -91,6 +97,12 @@ final class SaffireEffectsStore: ObservableObject {
         guard mode != "VRM" || library != nil else {return}
         if mode=="VRM",let library,library.scene(session)==nil,let first=library.scenes.first {selectScene(first)}
         else {update {$0.dspMode=mode}}
+    }
+    // Starting an idle FX program must not require factory settings. The
+    // existing cold-start transaction stages the verified live controls.
+    func activateFX() {
+        guard ready,session.dspMode=="FX",!connected else {return}
+        submit(previous:session,current:session,force:true)
     }
     func defaults() {
         var next=SaffireEffectsSession();next.rate=session.rate;next.dspMode="FX"

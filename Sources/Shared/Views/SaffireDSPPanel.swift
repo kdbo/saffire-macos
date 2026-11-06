@@ -13,10 +13,11 @@ struct SaffireDSPPanel:View {
                     Text("DSP program · \(state.session.dspMode)").font(.caption).foregroundStyle(SaffireTheme.secondary)
                     if section=="FX" && state.session.dspMode != "FX" {Button("Switch to FX") {state.selectMode("FX")}.disabled(!state.connected)}
                     if section=="VRM" && state.session.dspMode != "VRM" {Button("Switch to VRM") {state.selectMode("VRM")}.disabled(!state.connected)}
+                    if section=="FX" && state.ready && !state.connected && state.session.dspMode=="FX" {Button("Start FX") {state.activateFX()}.buttonStyle(.bordered)}
                     if section=="FX" && !state.ready {Button("Use FX defaults") {state.defaults()}.buttonStyle(.bordered)}
                 }
                 if section=="VRM" {SaffireVRMControls(state:state).disabled(!state.connected)}
-                else if !state.connected {Text("Waiting for the device DSP status…").font(.caption)}
+                else if !state.connected {Text("The DSP program is not running. Start FX to use the current settings.").font(.caption)}
                 else if !state.ready {Text("The device's current FX settings could not be verified. Knob values are hidden until they can be read, or you choose Use FX defaults.").font(.caption).foregroundStyle(SaffireTheme.secondary)}
                 else {SaffireLiveFXPanelHost(state:state,mode:"FX").frame(height:334).disabled(!state.ready || state.session.dspMode != "FX" || !state.connected)}
             }

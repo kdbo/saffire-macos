@@ -27,9 +27,25 @@ final class SaffireMeterState: ObservableObject {
     }
 }
 
+// The console observes this projection; the monitor panel observes the model
+// directly. Monitor-only updates must not rebuild native source menus.
+@MainActor final class SaffireMixerPresentation:ObservableObject {
+    let objectWillChange=ObservableObjectPublisher()
+    let model:SaffireMixerViewModel
+    private var observer:AnyCancellable?
+    init(_ model:SaffireMixerViewModel) {
+        self.model=model
+        observer=model.objectWillChange.sink { [weak self,weak model] in
+            guard model?.publishingMonitorOnly==false else {return}
+            self?.objectWillChange.send()
+        }
+    }
+}
+
 @MainActor final class SaffireMixerViewModel: ObservableObject {
     @Published var isSaving = false
     @Published var saveMessage: String?
+    private(set) var publishingMonitorOnly=false
     @Published var snapshot: SaffireMixerSnapshot?
     @Published var isLoading = false
     @Published var pendingCount = 0
@@ -515,6 +531,10 @@ final class SaffireMeterState: ObservableObject {
             consoleMatrix = state.mixer
         }
         layout.mixCountLimit = Int(state.caps.mixerOutputCount)
+        if state.device.modelId==8,state.caps.mixerOutputCount==10 {
+            layout.stereoMixes.insert(8)
+            layout.mixNames[8]="Reverb Send"
+        }
     }
     private func refreshMeters() {
         // Drain an event latched during a busy edit/save. No device read is
@@ -552,6 +572,12 @@ final class SaffireMeterState: ObservableObject {
         }
     }
 
+    private func publishMonitorPreview() {
+        publishingMonitorOnly=true
+        defer {publishingMonitorOnly=false}
+        publishPreview()
+    }
+
     private func refreshMonitorStatusIfNeeded() {
         guard monitorReadRequested,!monitorReadActive,visible,!isLoading,!isSaving,
               active==nil,pendingCount==0,let state=confirmed else {return}
@@ -567,7 +593,11 @@ final class SaffireMeterState: ObservableObject {
                 if case .success(let outputs)=result {
                     if self.active==nil,self.pendingCount==0,!self.isLoading,!self.isSaving,
                        self.confirmed?.outputs.raw==state.outputs.raw {
-                        if outputs.raw != state.outputs.raw {self.confirmed?.outputs=outputs;self.publishPreview()}
+                        let changed = !outputs.sameControls(as:state.outputs)
+                        // Keep fresh raw words for later read/modify/write, but
+                        // do not redraw menus for reserved/telemetry changes.
+                        self.confirmed?.outputs=outputs
+                        if changed {self.publishMonitorPreview()}
                     } else {self.monitorReadRequested=true}
                 } else {self.errorMessage="Could not read the changed hardware monitor status. Refresh to retry."}
                 self.refreshMonitorStatusIfNeeded()
@@ -690,6 +720,7 @@ final class SaffireMeterState: ObservableObject {
         for base in affected { applyMix(base) }
     }
     func toggleStereoMix(_ mix: Int) {
+        guard snapshot?.device.modelId != 8 || mix<8 else {return}
         guard !isSaving, !isLoading, pendingCount == 0 else { return }
         stripPositions.removeAll()
         let pair = mix / 2 * 2
@@ -803,6 +834,7 @@ final class SaffireMeterState: ObservableObject {
         applyMix(mix)
     }
     func copyMix(_ source: Int, to target: Int) {
+        guard snapshot?.device.modelId != 8 || (source<8 && target<8) else {return}
         guard let state = snapshot, !isSaving else { return }
         let sourceOutputs = layout.mix(source)
         let targetOutputs = layout.mix(target)
