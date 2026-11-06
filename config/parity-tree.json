@@ -1,5 +1,5 @@
 {
-  "driver_commit": "81c05abace11865dadb9a402eb58937538c0719d",
+  "driver_commit": "c5d3cdbae2257f7bc8d8352b91a3672843d419ed",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -2257,7 +2257,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Focusrite/SPro24DspProtocol.hpp": {
-      "blob": "61424296db2dd2c55a02b296d5d3eca8ac116fe3",
+      "blob": "f176f509b9db9390efdf97d463e1d619eb8e3dd4",
       "mode": "100644",
       "type": "blob"
     },
@@ -6732,7 +6732,7 @@
       "type": "blob"
     },
     "tests/devices/DiceFamilyAdapterTests.cpp": {
-      "blob": "3217f368573f0960e55981064da1c23b8327b3fb",
+      "blob": "8eb9afb3713ea0fcd775ed402557a8bb9e84b6fe",
       "mode": "100644",
       "type": "blob"
     },
@@ -10134,6 +10134,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "de047ecd10fd6a0c3a6d52aeceaa3a472a4cbb31",
+  "tree": "76f419399750e309422952023ff3c74e8202ba9a",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }
