@@ -65,13 +65,18 @@ enum SaffireDSPMath {
     }
     // Six words: input gain, output gain, threshold, reduction slope,
     // negative attack pole, positive release pole. Attack is ms, release ms.
-    static func compressor(input: Float, output: Float, threshold: Float, ratio: Float, attackMS: Float, releaseMS: Float, rate: Float) throws -> [Float] {
+    static func compressor(input: Float, output: Float, threshold: Float, ratio: Float, attackMS: Float, releaseMS: Float, rate: Float, hardwareTiming:Bool=false) throws -> [Float] {
         guard rates.contains(rate), [input,output,threshold,ratio,attackMS,releaseMS].allSatisfy(\.isFinite),
               (-18...18).contains(input), (-36...36).contains(output), (-80...0).contains(threshold),
-              (1...100).contains(ratio), (2...100).contains(attackMS), (100...3000).contains(releaseMS) else {
+              (1...100).contains(ratio),
+              (hardwareTiming ? attackMS>0 && releaseMS>0 : (2...100).contains(attackMS) && (100...3000).contains(releaseMS)) else {
             throw SaffireDSPError.invalid("Invalid compressor parameter.")
         }
-        return [powf(10,input/20),powf(10,output/20),threshold/64,(1-1/ratio)/2,-expf(-1/(attackMS/1000*rate)),expf(-1/(releaseMS/1000*rate))]
+        let attack = -expf(-1/(attackMS/1000*rate)), release=expf(-1/(releaseMS/1000*rate))
+        guard attack > -1,attack < 0,release > 0,release < 1 else {
+            throw SaffireDSPError.invalid("Invalid compressor timing coefficient.")
+        }
+        return [powf(10,input/20),powf(10,output/20),threshold/64,(1-1/ratio)/2,attack,release]
     }
     // Original SaffireReverb::CalcOnePoleCoef 0x10005f374. The UI's -1...1
     // prefilter is converted to the vendor's normalized 0...1 parameter.

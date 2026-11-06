@@ -442,12 +442,12 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireDSPMath.swift": {
-      "blob": "e9706976ae2d6bd7ee4abb83dd6bdce1b702a65a",
+      "blob": "df2cf61b058e794b5a362d21310f8d048c23ecea",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsCodec.swift": {
-      "blob": "c3b6962fe6565db00385292e720c1c68a96b7531",
+      "blob": "6a2d3446f87de509f7d383b3dac9572e11824502",
       "mode": "100644",
       "type": "blob"
     },
@@ -457,12 +457,12 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
-      "blob": "7098424b93bbaedb54971d5059321359b0e45f6f",
+      "blob": "01da6c5f0947f95d8bc3580286fc5467b360751a",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
-      "blob": "7444c8898c07f39f23aef9701444841de3a63cf8",
+      "blob": "8e24e22549896d96a6d6dc46aea69c36c2e10eab",
       "mode": "100644",
       "type": "blob"
     },
@@ -487,7 +487,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireSnapshotFile.swift": {
-      "blob": "14fe345ebc98652a4fcccd8c58ec566251addb1c",
+      "blob": "1544fb01ba2107a066198cbd7d049259b602e12d",
       "mode": "100644",
       "type": "blob"
     },
@@ -10134,6 +10134,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "c987a2c52682bee28dd365440fcca1c111f0a592",
+  "tree": "4b561f11d663907003e712a6bd7677032dc73427",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

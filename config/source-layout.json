@@ -398,12 +398,12 @@
     "ASFW/Models/SaffireDSPMath.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireDSPMath.swift",
-      "sha256": "8b2685cec9826a2cee144c7306d457418ae1a94cca8db33ae3bdde52ec5ec0be"
+      "sha256": "09267d1c7787a05fdf8754971e9ea72464cd559841ce13084c362a8b5606feb7"
     },
     "ASFW/Models/SaffireEffectsCodec.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsCodec.swift",
-      "sha256": "f55027ac8f1cbe03a1248aec476054002976ec3fb5cb0b7ff5c100f4341eb882"
+      "sha256": "521c3a7191e16117801b126229c3b04d145c462505e20ef69d5fef3df700c049"
     },
     "ASFW/Models/SaffireEffectsModels.swift": {
       "mode": "100644",
@@ -413,12 +413,12 @@
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsSnapshot.swift",
-      "sha256": "7cf41620070333528a41bc55c53274cbdc879dffb10b4c331be72fecf375bc4a"
+      "sha256": "7d8cfb7c4feb0d32444851c4f52556ba9f8971b458ceff9f753ddbaf7e1244bd"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsStore.swift",
-      "sha256": "d3ce06657b6f44b59cd6589f9b659f3a45645a74abd1595eb4e0a8f77ab8f1ad"
+      "sha256": "9707ccf8b5b5cd0a638f76717aa48233e9c9a31f1d15b33234c9004fc2624c37"
     },
     "ASFW/Models/SaffireLiveGain.swift": {
       "mode": "100644",
@@ -443,7 +443,7 @@
     "ASFW/Models/SaffireSnapshotFile.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireSnapshotFile.swift",
-      "sha256": "6709e7b4400967897da69465af79f949b96664d57ccbdf4bc306daea47d505b2"
+      "sha256": "9b6d10bca78467e81f51c32e29b56d448e494a7a28c1f72c7be0eb1bf8753e78"
     },
     "ASFW/Models/SaffireSnapshotSignals.swift": {
       "mode": "100644",

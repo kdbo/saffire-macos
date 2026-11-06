@@ -65,8 +65,29 @@ enum SaffireEffectsCodec {
                     }
                 }
                 if force || a.compressorInput != b.compressorInput || a.makeup != b.makeup || a.threshold != b.threshold || a.ratio != b.ratio || a.attack != b.attack || a.release != b.release {
+                    let active=SaffireDSPMath.rates.firstIndex(of:Float(new.rate))!
+                    func existingPole(_ bank:Int,_ slot:Int)->Float {
+                        Float(bitPattern:hardware.word((0x64+bank*0x44+channel*0x22+slot)*4))
+                    }
+                    func validPole(_ pole:Float,_ attack:Bool)->Bool {
+                        pole.isFinite && (attack ? pole > -1 && pole < 0:pole > 0 && pole < 1)
+                    }
+                    func sameTiming(_ value:Double,_ slot:Int)->Bool {
+                        let pole=existingPole(active,slot),attack=slot==4
+                        guard validPole(pole,attack) else {return false}
+                        let actual = -1000/(Double(new.rate)*log(Double(attack ? -pole:pole)))
+                        return value.isFinite && abs(value-actual)<=max(0.000001,abs(actual)*0.000001)
+                    }
+                    let keepAttack=sameTiming(b.attack,4),keepRelease=sameTiming(b.release,5)
+                    guard force || ((2...100).contains(b.attack) || keepAttack) && ((100...3000).contains(b.release) || keepRelease) else {
+                        throw SaffireDSPError.invalid("Compressor timing is outside the control range. Read the hardware again.")
+                    }
                     for rate in 0..<4 {
-                        let values=try SaffireDSPMath.compressor(input:Float(b.compressorInput ?? 0),output:Float(b.makeup),threshold:Float(b.threshold),ratio:Float(b.ratio),attackMS:Float(b.attack),releaseMS:Float(b.release),rate:SaffireDSPMath.rates[rate])
+                        var values=try SaffireDSPMath.compressor(input:Float(b.compressorInput ?? 0),output:Float(b.makeup),threshold:Float(b.threshold),ratio:Float(b.ratio),attackMS:Float(b.attack),releaseMS:Float(b.release),rate:SaffireDSPMath.rates[rate],hardwareTiming:true)
+                        // A gain/threshold edit must not retune the hardware's
+                        // per-bank timing, including legacy out-of-range poles.
+                        if keepAttack,validPole(existingPole(rate,4),true) {values[4]=existingPole(rate,4)}
+                        if keepRelease,validPole(existingPole(rate,5),false) {values[5]=existingPole(rate,5)}
                         actions.append(.write((0x64+rate*0x44+channel*0x22)*4,try floats(values)))
                     }
                     actions.append(.notice(UInt32(6+channel)))

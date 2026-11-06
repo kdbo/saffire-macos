@@ -54,6 +54,12 @@ enum SaffireEffectsSnapshot {
             let v=try values(c,6)
             p.compressorInput=v[0]*36-18;p.makeup=v[1]*72-36;p.threshold=v[2]*80-80
             p.ratio=1/(1-geometric(v[3],0.1,0.99));p.attack=geometric(v[4],2,100);p.release=geometric(v[5],0.1,3)*1000
+            for (name,isAttack) in [("saffireAttackMS",true),("saffireReleaseMS",false)] {
+                if let text=c.attribute(forName:name)?.stringValue {
+                    guard let value=Double(text),value.isFinite,value>0 else {throw SaffireDSPError.invalid("Invalid saved compressor timing.")}
+                    if isAttack {p.attack=value} else {p.release=value}
+                }
+            }
             p.compressor=number(c,"act",1) != 0
             state.dsp[channel]=p
         }
@@ -111,10 +117,10 @@ extension SaffireEffectsSnapshot {
             var p=result.dsp[channel]
             p.compressorInput=min(18,max(-18,db(c[0])));p.makeup=min(36,max(-36,db(c[1])));p.threshold=min(0,max(-80,c[2]*64))
             p.ratio=min(100,max(1,1/(1-2*c[3])));p.attack = -1000/(Double(rate)*log(-c[4]));p.release = -1000/(Double(rate)*log(c[5]))
-            // Float poles have limited precision, especially near long releases.
-            p.attack=min(100,max(2,p.attack));p.release=min(3000,max(100,p.release))
+            // Hardware banks can contain stable timing poles outside the UI
+            // knob range. Preserve their actual times; never clamp on read.
             p.eqInput=min(36,max(-36,db(gains[0])));p.eqOutput=min(36,max(-36,db(gains[1])))
-            guard let check=try? SaffireDSPMath.compressor(input:Float(p.compressorInputGain),output:Float(p.makeup),threshold:Float(p.threshold),ratio:Float(p.ratio),attackMS:Float(p.attack),releaseMS:Float(p.release),rate:Float(rate)),close(check,c) else {return failure("Input \(channel+1) compressor")}
+            guard let check=try? SaffireDSPMath.compressor(input:Float(p.compressorInputGain),output:Float(p.makeup),threshold:Float(p.threshold),ratio:Float(p.ratio),attackMS:Float(p.attack),releaseMS:Float(p.release),rate:Float(rate),hardwareTiming:true),close(check,c) else {return failure("Input \(channel+1) compressor")}
             for band in 0..<4 {
                 guard let coefficients=words(base+32+band*20,5),
                       let recovered=decodeFilter(coefficients,band:band,rate:rate,hint:p) else {return failure("Input \(channel+1) EQ band \(band+1)")}

@@ -36,10 +36,12 @@ final class SaffireEffectsStore: ObservableObject {
             let rateIndex=Int(snapshot.global.sourceLocked ? snapshot.global.nominalRateIndex:snapshot.global.clockRateIndex)
             let rates=[32000,44100,48000,88200,96000,176400,192000]
             let rate=rates.indices.contains(rateIndex) ? rates[rateIndex]:session.rate
-            let hint=hardware.savedParameters ?? session
+            var currentHint=session;currentHint.rate=rate
+            var savedHint=hardware.savedParameters;savedHint?.rate=rate
+            let hint=savedHint ?? currentHint
             var unreadable="the current FX settings"
-            let candidate=hardware.savedParameters.flatMap {matches($0,hardware:hardware) ? $0:nil}
-                ?? (matches(session,hardware:hardware) ? session:nil)
+            let candidate=savedHint.flatMap {matches($0,hardware:hardware) ? $0:nil}
+                ?? (matches(currentHint,hardware:hardware) ? currentHint:nil)
                 ?? SaffireEffectsSnapshot.liveParameters(hardware,rate:rate,hint:hint,onFailure:{unreadable=$0})
             ready=candidate != nil
             if let candidate {session=candidate}

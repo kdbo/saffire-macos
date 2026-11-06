@@ -124,6 +124,47 @@ import Foundation
                 precondition(SaffireEffectsSnapshot.liveParameters(live,rate:rate,hint:SaffireEffectsSession()) != nil,"Hardware boundary controls rejected: \(rate), upper=\(upper)")
             }
         }
+        // Captured from the user's PRO 24 DSP / Diagnostics 1069: the three
+        // additional bank reads matched. Reuse that payload across this fixture
+        // to verify a 48 kHz release below the UI range without clamping it.
+        let capturedWords:[UInt32]=[0x3f800000,0x400ec7a7,0xbf829c58,0x3e1f8ec7,0xbf7f990e,0x3f7ff124]
+        let captured=capturedWords.reduce(into:Data()) {$0.append(SaffireWire.bytes($1))}
+        var legacy=actualSnapshot.effectsHardware!;legacy.savedParameters=nil
+        for bank in 0..<4 {
+            let offset=(0x64+bank*0x44)*4
+            legacy.raw.replaceSubrange(offset..<offset+24,with:captured)
+        }
+        let recovered=SaffireEffectsSnapshot.liveParameters(legacy,rate:48000,hint:SaffireEffectsSession())!
+        assert(abs(recovered.dsp[0].attack-13.252285822758964)<0.000001)
+        assert(abs(recovered.dsp[0].release-91.87321420498444)<0.000001)
+        var legacySnapshot=actualSnapshot;legacySnapshot.effectsHardware=legacy
+        let legacyStore=SaffireEffectsStore();legacyStore.adopt(legacySnapshot)
+        assert(legacyStore.ready && abs(legacyStore.session.dsp[0].attack-recovered.dsp[0].attack)<0.000001)
+        var edited=recovered;edited.dsp[0].makeup += 1
+        let gainPlan=try SaffireEffectsCodec.plan(.init(previous:recovered,current:edited),hardware:legacy)
+        for bank in 0..<4 {
+            let offset=(0x64+bank*0x44)*4
+            let block=gainPlan.compactMap {action->Data? in
+                if case .write(let address,let data)=action,address==offset {return data};return nil
+            }.first!
+            assert(block[16..<24]==captured[16..<24],"Gain edits must preserve exact per-bank attack/release words")
+        }
+        var retimed=recovered;retimed.dsp[0].attack=10
+        let timingPlan=try SaffireEffectsCodec.plan(.init(previous:recovered,current:retimed),hardware:legacy)
+        for action in timingPlan {
+            if case .write(_,let block)=action,block.count==24 {
+                assert(SaffireWire.word(block,20)==capturedWords[5],"An attack edit must preserve the release pole")
+                assert(SaffireWire.word(block,16) != capturedWords[4])
+            }
+        }
+        let fxElement=try SaffireSnapshotFX.element(recovered)
+        let xml=Data(("<Pro24DSPCustom>"+fxElement.xmlString+"</Pro24DSPCustom>").utf8)
+        let savedTiming=try SaffireEffectsSnapshot.parameters(from:xml)
+        assert(abs(savedTiming.dsp[0].attack-recovered.dsp[0].attack)<0.000001 && savedTiming.dsp[0].release==recovered.dsp[0].release,
+               "Save/reload must retain hardware timings beyond the legacy normalized range")
+        var invalidTiming=recovered;invalidTiming.dsp[0].attack=0.5
+        do {_ = try SaffireEffectsCodec.plan(.init(previous:recovered,current:invalidTiming),hardware:legacy);fatalError("Out-of-range knob edit accepted")}
+        catch is SaffireDSPError {}
         var stopped=actualSnapshot
         stopped.effectsHardware?.raw.replaceSubrange(0x74..<0x78,with:[0,0,0,0])
         var activation:SaffireEffectsChange?
