@@ -101,6 +101,7 @@ final class SaffireMeterState: ObservableObject {
         self.selectedDeviceGUID = deviceGUID
         let sampleRateObserver = sampleRateObserver ?? SaffireSampleRateObserver()
         self.sampleRateObserver = sampleRateObserver
+        effects.onReadRequested = { [weak self] in self?.refreshEffects() }
         effects.onEdit = { [weak self] change in
             guard let self,!self.isSaving,!self.routingRefreshRequested,self.confirmed != nil else {return false}
             self.change(.effects(change));return true
@@ -170,6 +171,32 @@ final class SaffireMeterState: ObservableObject {
         snapshot = nil
         pendingCount = 0
         isLoading = false
+    }
+    // A retry reads only FX/clock registers. It must not restore PFL routes,
+    // initialize DSP parameters or refresh the whole mixer presentation.
+    private func refreshEffects() {
+        guard !isSaving,!isLoading,pendingCount==0,let state=confirmed else {return}
+        let ticket=epoch,connector=connector
+        isLoading=true;errorMessage=nil
+        queue.async { [weak self] in
+            let result=Result {
+                try connector.saffireEffectsCheckClock(state)
+                let hardware=try connector.readSaffireEffects(state)
+                try connector.saffireEffectsCheckClock(state)
+                return hardware
+            }
+            DispatchQueue.main.async {
+                guard let self,self.epoch==ticket else {return}
+                self.isLoading=false
+                switch result {
+                case .success(let hardware):
+                    self.confirmed?.effectsHardware=hardware
+                    self.publishPreview()
+                case .failure(let error):
+                    self.errorMessage="Could not read FX from hardware: \(error.localizedDescription)"
+                }
+            }
+        }
     }
     func refresh() {
         guard !isSaving else { return }
@@ -262,6 +289,11 @@ final class SaffireMeterState: ObservableObject {
         }
         guard !isLoading, let baseline = confirmed, let edit = pending.pop() else { return }
         active = edit
+        if case .effects(let change)=edit,change.previous.dspMode != change.current.dspMode {
+            effects.setSwitchingMode(change.current.dspMode)
+            meterEpoch += 1
+            meterState.clear()
+        }
         activeLiveGain = nil
         if smoothPendingKeys.remove(edit.key) != nil, case .matrix(_, let cells) = edit {
             do { activeLiveGain = try SaffireLiveGainTarget(cells) }
@@ -277,6 +309,7 @@ final class SaffireMeterState: ObservableObject {
             let result = result.map { pfl?.decorate($0) ?? $0 }
             DispatchQueue.main.async {
                 guard let self, self.epoch == ticket else { return }
+                self.effects.setSwitchingMode(nil)
                 self.active = nil
                 self.activeLiveGain = nil
                 self.isLoading = false
@@ -545,7 +578,7 @@ final class SaffireMeterState: ObservableObject {
         // bounded peak read interleave with continuous fader changes rather
         // than freezing meters until the drag ends. Refresh/routing/flash save
         // still take precedence. Never enqueue more than one meter read.
-        guard visible, !meterReadActive, !isSaving,
+        guard visible, effects.switchingMode == nil, !meterReadActive, !isSaving,
               (!isLoading || active != nil), active?.isRoute != true,
               !pending.waiting.contains(where: { $0.isRoute }),
               let state = confirmed else { return }

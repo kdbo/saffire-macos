@@ -81,9 +81,42 @@ extension ASFWDriverConnector {
             default:break
             }
         }
+        // Pro24DSPRouter::setInSituRouting (0x1000405e3) connects the ARM
+        // stream to DSP inputs 2/3. These carry the framed coefficient upload,
+        // not audio, while VRM is running. setFxRouting restores reverb mix 8/9.
+        // Resolve both sides through the original rate-specific signal tables.
+        var coefficientRoutes:[SaffireRouteChange]=[]
+        if fresh.device.modelId==8,
+           change.current.dspMode=="VRM" || hardware.mode=="VRM" {
+            let sources=SaffireSnapshotSignals.table(model:8,bank:bank,source:true)
+            let destinations=SaffireSnapshotSignals.table(model:8,bank:bank,source:false)
+            for channel in 0..<2 {
+                let sourceKey=change.current.dspMode=="VRM" ? 8*256+channel:5*256+8+channel
+                guard let source=sources[sourceKey],let destination=destinations[7*256+2+channel] else {
+                    throw SaffireDSPError.invalid("The DSP coefficient connection is unavailable at this sample rate.")
+                }
+                if fresh.source(destination:destination) != source {
+                    coefficientRoutes.append(.init(destination:destination,source:source))
+                }
+            }
+            if !coefficientRoutes.isEmpty {
+                var preflight=fresh
+                try preflight.preview(.routes(coefficientRoutes),restoringSnapshot:true)
+            }
+        }
         var verifiedHardware=hardware
         try saffireEffectsWaitMailbox(fresh)
         try saffireEffectsWaitIdle(fresh)
+        if !coefficientRoutes.isEmpty {
+            let routed=try changeSaffireMixer(.routes(coefficientRoutes),guid:fresh.device.guid,cached:fresh,restoringSnapshot:true)
+            try saffireEffectsCheckClock(fresh)
+            guard routed.device.generation==snapshot.device.generation,routed.rateBank==bank else {
+                throw SaffireDSPError.invalid("The connection changed while preparing the DSP coefficient route.")
+            }
+            fresh=routed
+            let routeSummary=coefficientRoutes.map {"0x\(String($0.destination,radix:16))<-0x\(String($0.source,radix:16))"}.joined(separator:" ")
+            saffireDSPLogger.info("DSP data routing verified: \(routeSummary,privacy:.public)")
+        }
         // Cold FX initialization stages coefficients before boot, then the
         // plan replays its notifications once the DSP reports running.
         var awaitingInitialBoot=change.forceFX && !hardware.running

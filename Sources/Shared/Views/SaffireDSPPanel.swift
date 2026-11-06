@@ -14,14 +14,22 @@ struct SaffireDSPPanel:View {
                     if section=="FX" && state.session.dspMode != "FX" {Button("Switch to FX") {state.selectMode("FX")}.disabled(!state.connected)}
                     if section=="VRM" && state.session.dspMode != "VRM" {Button("Switch to VRM") {state.selectMode("VRM")}.disabled(!state.connected)}
                     if section=="FX" && state.ready && !state.connected && state.session.dspMode=="FX" {Button("Start FX") {state.activateFX()}.buttonStyle(.bordered)}
-                    if section=="FX" && !state.ready {Button("Use FX defaults") {state.defaults()}.buttonStyle(.bordered)}
+                    if section=="FX" && !state.ready {Button("Read FX again") {state.readFromHardware()}.buttonStyle(.bordered)}
                 }
                 if section=="VRM" {SaffireVRMControls(state:state).disabled(!state.connected)}
+                else if !state.ready {Text("Waiting for verified hardware settings. No replacement settings are loaded.").font(.caption).foregroundStyle(SaffireTheme.secondary)}
                 else if !state.connected {Text("The DSP program is not running. Start FX to use the current settings.").font(.caption)}
-                else if !state.ready {Text("The device's current FX settings could not be verified. Knob values are hidden until they can be read, or you choose Use FX defaults.").font(.caption).foregroundStyle(SaffireTheme.secondary)}
                 else {SaffireLiveFXPanelHost(state:state,mode:"FX").frame(height:334).disabled(!state.ready || state.session.dspMode != "FX" || !state.connected)}
             }
         }.onAppear {if section=="VRM" {state.loadBundledLibrary()}}
+        .sheet(isPresented:Binding(get:{state.switchingMode != nil},set:{_ in})) {
+            VStack(alignment:.leading,spacing:16) {
+                Text("Switching to \(state.switchingMode ?? "DSP")").font(.headline)
+                ProgressView().progressViewStyle(.linear).frame(width:280)
+                Text("Waiting for the hardware to finish switching. Meters will resume when it is ready.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+            }.padding(24).frame(width:328).interactiveDismissDisabled()
+        }
     }
 }
 struct SaffireVRMControls:View {

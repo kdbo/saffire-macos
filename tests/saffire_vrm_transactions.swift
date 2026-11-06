@@ -14,7 +14,7 @@ import Foundation
         """
         try Data(xml.utf8).write(to:dir.appendingPathComponent("vrm.xml"))
         var bytes=Data(repeating:0,count:16)
-        for family in 0..<2 {for _ in 0..<length/4 {bytes.append(contentsOf:family==0 ? [1,2,3,4]:[5,6,7,8])}}
+        for word:[UInt8] in [[1,2,3,4],[5,6,7,8],[9,10,11,12],[13,14,15,16]] {for _ in 0..<length/4 {bytes.append(contentsOf:word)}}
         try bytes.write(to:dir.appendingPathComponent("vrm.dat"))
         let bundleResources=dir.appendingPathComponent("BundleResources",isDirectory:true)
         let bundled=bundleResources.appendingPathComponent("VRM",isDirectory:true)
@@ -31,6 +31,15 @@ import Foundation
         missingStore.loadBundledLibrary(resources:nil)
         assert(missingStore.library==nil && missingStore.message != nil && missingWrites==0)
 
+        let secondDir=dir.appendingPathComponent("Second")
+        try FileManager.default.createDirectory(at:secondDir,withIntermediateDirectories:true)
+        let secondXML=xml.replacingOccurrences(of:"4567",with:"4568")
+            .replacingOccurrences(of:"loc_44k1=\"10\"",with:"loc_44k1=\"\(String(16+2*length,radix:16))\"")
+            .replacingOccurrences(of:"loc_48k0=\"B8B0\"",with:"loc_48k0=\"\(String(16+3*length,radix:16))\"")
+        try Data(secondXML.utf8).write(to:secondDir.appendingPathComponent("vrm.xml"))
+        try bytes.write(to:secondDir.appendingPathComponent("vrm.dat"))
+        let secondLibrary=try SaffireVRMLibrary(directory:secondDir),secondScene=secondLibrary.scenes[0]
+
         let coefficient=try library.coefficients(scene:scene,family44:true);assert(coefficient.prefix(4)==Data([4,3,2,1]))
         for rate in [44100,48000,88200,96000] {
             let io=ASFWDriverConnector();io.device.modelId=8;io.device.guid=0xfeed000000010000+UInt64(rate)
@@ -39,6 +48,10 @@ import Foundation
             io.word(app+0x74,1)
             let rateIndex=UInt32([44100,48000,88200,96000].firstIndex(of:rate)!+1)
             io.word(DiceWire.generalBase+40+0x54,rateIndex<<8|1)
+            let routeBase=io.ext+UInt64([44100,48000].contains(rate) ? 0xd24:0x2d24)
+            let dspLeft:UInt8=[44100,48000].contains(rate) ? 0x4e:0x46,dspRight=dspLeft+1
+            io.word(routeBase,10)
+            io.word(routeBase+36,0x2800|UInt32(dspLeft));io.word(routeBase+40,0x2900|UInt32(dspRight))
             var runningMode:UInt32=0
             var activated=Data()
             io.onWrite={address,data in
@@ -52,6 +65,9 @@ import Foundation
                     }
                     if command==0x1b {
                         assert(runningMode==1,"Activate VRM coefficients only after the VRM program boots")
+                        let current=try! io.readSaffireMixer(guid:io.device.guid)
+                        assert(current.source(destination:dspLeft)==0xa0 && current.source(destination:dspRight)==0xa1,
+                               "VRM activation requires the ARM coefficient stream connected to DSP inputs 2/3")
                         activated=io.readDiceBlock(node:0xffc1,base:app,offset:[44100,88200].contains(rate) ? 0x45f0:0x145f0,length:4)!
                     }
                     io.word(address,0)
@@ -60,8 +76,19 @@ import Foundation
             let snapshot=try io.readSaffireMixer()
             var old=SaffireEffectsSession();old.rate=rate
             var next=old;next.dspMode="VRM";next.vrmRoomUID=scene.roomUID;next.vrmSpeakerUID=scene.speakerUID;next.vrmPositionUID=scene.positionUID
+            let missingRoute=ASFWDriverConnector();missingRoute.device=io.device;missingRoute.memory=io.memory
+            missingRoute.word(routeBase,8)
+            fails {_ = try missingRoute.changeSaffireEffects(.init(previous:old,current:next,library:library),snapshot:snapshot)}
+            assert(missingRoute.writes.isEmpty,"Missing coefficient routes must fail preflight before changing mode or RAM")
             let changed=try io.changeSaffireEffects(.init(previous:old,current:next,library:library),snapshot:snapshot)
             assert(changed.effectsHardware!.mode=="VRM")
+            assert(changed.source(destination:dspLeft)==0xa0 && changed.source(destination:dspRight)==0xa1)
+            for index in 0..<snapshot.routeCount {
+                let destination=UInt8(truncatingIfNeeded:SaffireWire.word(snapshot.routes,4+index*4))
+                if ![dspLeft,dspRight].contains(destination) {
+                    assert(changed.source(destination:destination)==snapshot.source(destination:destination),"Scene upload must preserve audio, headphone and capture routing")
+                }
+            }
             let controls=SaffireEffectsStore();var imported:[SaffireEffectsChange]=[]
             controls.onEdit={imported.append($0);return true}
             controls.adopt(changed);controls.loadLibrary(dir)
@@ -90,6 +117,16 @@ import Foundation
             assert(io.writes.count==count)
             fails {_ = try io.changeSaffireEffects(.init(previous:old,current:next),snapshot:snapshot)}
             assert(io.writes.count==count)
+            var second=next;second.vrmPositionUID=secondScene.positionUID
+            let beforeSecond=io.writes.count
+            let another=try io.changeSaffireEffects(.init(previous:next,current:second,library:secondLibrary),snapshot:reloaded)
+            assert(activated==([44100,88200].contains(rate) ? Data([12,11,10,9]):Data([16,15,14,13])),"Another scene must activate different coefficient bytes")
+            assert(another.effectsHardware!.word(0x5d4)==secondScene.positionUID)
+            assert(!io.writes.dropFirst(beforeSecond).contains{$0.0==io.ext+0x5c},"An intact VRM data route must not be rewritten for each scene")
+            let restored=try io.changeSaffireEffects(.init(previous:second,current:old),snapshot:another)
+            assert(restored.effectsHardware!.mode=="FX")
+            assert(restored.source(destination:dspLeft)==0x28 && restored.source(destination:dspRight)==0x29,"Returning to FX must reconnect both reverb sends")
+            assert(restored.routes==snapshot.routes,"A VRM/FX round trip must preserve every original audio route")
         }
         // Room/speaker choices expose only measured combinations. Changing room
         // keeps a compatible speaker/position, or falls back to a valid scene.
@@ -115,6 +152,6 @@ import Foundation
         assert(library.point(scene).x==0.5 && library.point(scene).y==0.55)
         try bytes.prefix(20).write(to:dir.appendingPathComponent("vrm.dat"))
         fails {_ = try SaffireVRMLibrary(directory:dir)}
-        print("VRM transactions passed: original library schema, opaque coefficient byte order, four rates, bounded transfers, mode/reboot notices, explicit flash-only save and invalid-library preflight.")
+        print("VRM transactions passed: original library schema, opaque coefficient byte order, four rates, bounded transfers, mode/reboot notices, explicit flash-only save, ARM coefficient routing, distinct scenes, FX routing restoration and invalid-library preflight.")
     }
 }

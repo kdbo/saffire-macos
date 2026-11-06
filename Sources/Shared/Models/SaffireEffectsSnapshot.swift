@@ -93,8 +93,9 @@ enum SaffireEffectsSnapshot {
 // hint for parameters which do not affect the current filter (e.g. shelf Q).
 // Every recovered block must round-trip through the production DSP math.
 extension SaffireEffectsSnapshot {
-    static func liveParameters(_ hardware:SaffireEffectsHardware,rate:Int,hint:SaffireEffectsSession)->SaffireEffectsSession? {
-        guard hardware.modelID==8,let bank=SaffireDSPMath.rates.firstIndex(of:Float(rate)) else {return nil}
+    static func liveParameters(_ hardware:SaffireEffectsHardware,rate:Int,hint:SaffireEffectsSession,onFailure:((String)->Void)?=nil)->SaffireEffectsSession? {
+        func failure(_ block:String)->SaffireEffectsSession? {onFailure?(block);return nil}
+        guard hardware.modelID==8,let bank=SaffireDSPMath.rates.firstIndex(of:Float(rate)) else {return failure("the active DSP sample rate")}
         var result=hint;result.rate=rate
         func words(_ offset:Int,_ count:Int)->[Double]? {
             guard offset>=0,offset+count*4<=hardware.raw.count else {return nil}
@@ -106,17 +107,17 @@ extension SaffireEffectsSnapshot {
             let base=(0x64+bank*0x44+channel*0x22)*4
             guard let c=words(base,6),c[0]>0,c[1]>0,c[3]>=0,c[3]<0.5,
                   c[4]<0,c[4] > -1,c[5]>0,c[5]<1,
-                  let gains=words(base+24,2),gains.allSatisfy({$0>0}) else {return nil}
+                  let gains=words(base+24,2),gains.allSatisfy({$0>0}) else {return failure("Input \(channel+1) compressor or EQ gains")}
             var p=result.dsp[channel]
-            p.compressorInput=db(c[0]);p.makeup=db(c[1]);p.threshold=c[2]*64
-            p.ratio=1/(1-2*c[3]);p.attack = -1000/(Double(rate)*log(-c[4]));p.release = -1000/(Double(rate)*log(c[5]))
+            p.compressorInput=min(18,max(-18,db(c[0])));p.makeup=min(36,max(-36,db(c[1])));p.threshold=min(0,max(-80,c[2]*64))
+            p.ratio=min(100,max(1,1/(1-2*c[3])));p.attack = -1000/(Double(rate)*log(-c[4]));p.release = -1000/(Double(rate)*log(c[5]))
             // Float poles have limited precision, especially near long releases.
             p.attack=min(100,max(2,p.attack));p.release=min(3000,max(100,p.release))
-            p.eqInput=db(gains[0]);p.eqOutput=db(gains[1])
-            guard let check=try? SaffireDSPMath.compressor(input:Float(p.compressorInputGain),output:Float(p.makeup),threshold:Float(p.threshold),ratio:Float(p.ratio),attackMS:Float(p.attack),releaseMS:Float(p.release),rate:Float(rate)),close(check,c) else {return nil}
+            p.eqInput=min(36,max(-36,db(gains[0])));p.eqOutput=min(36,max(-36,db(gains[1])))
+            guard let check=try? SaffireDSPMath.compressor(input:Float(p.compressorInputGain),output:Float(p.makeup),threshold:Float(p.threshold),ratio:Float(p.ratio),attackMS:Float(p.attack),releaseMS:Float(p.release),rate:Float(rate)),close(check,c) else {return failure("Input \(channel+1) compressor")}
             for band in 0..<4 {
                 guard let coefficients=words(base+32+band*20,5),
-                      let recovered=decodeFilter(coefficients,band:band,rate:rate,hint:p) else {return nil}
+                      let recovered=decodeFilter(coefficients,band:band,rate:rate,hint:p) else {return failure("Input \(channel+1) EQ band \(band+1)")}
                 p.frequencies[band]=recovered.frequency;p.bands[band]=recovered.gain;p.q[band]=recovered.q
                 if band==0 || band==3 {p.pass[band==0 ? 0:1]=recovered.pass}
             }
@@ -124,12 +125,12 @@ extension SaffireEffectsSnapshot {
         }
         guard let r=words((0x80+bank*0x44)*4,6),(0...1).contains(r[0]),(0...1).contains(r[1]),
               r[4]>0,r[4]<=1,[0.0,1].contains(r[5]),
-              (abs(r[2]-1)<0.00001 && abs(r[3])<0.00001) || (abs(r[2])<0.00001 && abs(r[3]-1)<0.00001) else {return nil}
+              (abs(r[2]-1)<0.00001 && abs(r[3])<0.00001) || (abs(r[2])<0.00001 && abs(r[3]-1)<0.00001) else {return failure("reverb")}
         result.size=r[0];result.air=1-r[1];result.reverb=r[2]>0.5
         let base=pow(max(0,-log(r[4])/Double.pi),1/(r[5]==0 ? 3.0:5.0))
         let normalized=r[5]==0 ? (base/2-0.1)/0.8:base/2+0.5
         result.prefilter=min(1,max(-1,2*normalized-1))
-        guard let check=try? SaffireDSPMath.reverb(size:Float(result.size),air:Float(result.air),prefilter:Float(result.prefilter),active:result.reverb),close(check,r) else {return nil}
+        guard let check=try? SaffireDSPMath.reverb(size:Float(result.size),air:Float(result.air),prefilter:Float(result.prefilter),active:result.reverb),close(check,r) else {return failure("reverb")}
         read(hardware,into:&result)
         return result
     }
@@ -141,9 +142,14 @@ extension SaffireEffectsSnapshot {
         let bounds:[ClosedRange<Double>]=[40...320,100...3200,2000...12000,6000...18000]
         let range=bounds[band]
         func verified(_ mode:SaffireDSPMath.Filter,_ f:Double,_ g:Double,_ q:Double)->FilterControls? {
-            guard f.isFinite,g.isFinite,q.isFinite,range.contains(f),(-18...18).contains(g),(0.667...4).contains(q),
-                  let values=try? SaffireDSPMath.filter(mode,frequency:Float(f),gain:Float(g),q:Float(q),rate:Float(rate)),close(values,c) else {return nil}
-            return .init(frequency:f,gain:g,q:q,pass:mode == .highPass || mode == .lowPass)
+            guard f.isFinite,g.isFinite,q.isFinite else {return nil}
+            // Inverse float arithmetic can stray outside a valid endpoint.
+            // Clamp the candidate, then still verify every coefficient; this
+            // does not accept an unrelated or corrupt hardware block.
+            let frequency=min(range.upperBound,max(range.lowerBound,f))
+            let gain=min(18,max(-18,g)),quality=min(4,max(0.667,q))
+            guard let values=try? SaffireDSPMath.filter(mode,frequency:Float(frequency),gain:Float(gain),q:Float(quality),rate:Float(rate)),close(values,c) else {return nil}
+            return .init(frequency:frequency,gain:gain,q:quality,pass:mode == .highPass || mode == .lowPass)
         }
         let denominator=1+c[4]-c[3],numerator=1+c[4]+c[3]
         if denominator>0,numerator>0 {

@@ -773,7 +773,35 @@ private extension View { func saffirePanel() -> some View { modifier(SaffirePane
 
 // Native tracking keeps slider drags responsive and handles double-clicks
 // without the first click consuming the reset gesture.
+private final class SaffireBalanceSliderCell:NSSliderCell {
+    override func drawBar(inside rect:NSRect,flipped:Bool) {
+        let midY=controlView?.bounds.midY ?? rect.midY
+        let track=NSRect(x:rect.minX,y:midY-1.5,width:rect.width,height:3)
+        NSColor(calibratedRed:0.40,green:0.48,blue:0.59,alpha:isEnabled ? 1:0.45).setFill()
+        NSBezierPath(roundedRect:track,xRadius:1.5,yRadius:1.5).fill()
+    }
+    override func drawKnob(_ rect:NSRect) {
+        let midY=controlView?.bounds.midY ?? rect.midY
+        let cap=NSRect(x:rect.midX-7,y:midY-5,width:14,height:10)
+        NSColor(calibratedRed:0.66,green:0.73,blue:0.82,alpha:isEnabled ? 1:0.45).setFill()
+        let path=NSBezierPath(roundedRect:cap,xRadius:2,yRadius:2)
+        path.fill()
+        NSColor(calibratedRed:0.08,green:0.14,blue:0.24,alpha:1).setStroke()
+        path.lineWidth=0.5;path.stroke()
+    }
+}
 private final class SaffireBalanceSlider:NSSlider {
+    override func draw(_ dirtyRect:NSRect) {
+        // Draw outside the native cell's bar clipping area; the cap covers
+        // the middle while both ends remain visible for alignment.
+        let marker=NSBezierPath()
+        marker.move(to:NSPoint(x:bounds.midX,y:bounds.midY-8))
+        marker.line(to:NSPoint(x:bounds.midX,y:bounds.midY+8))
+        marker.lineWidth=1
+        NSColor(calibratedRed:0.12,green:0.25,blue:0.42,alpha:1).setStroke()
+        marker.stroke()
+        super.draw(dirtyRect)
+    }
     override func mouseDown(with event:NSEvent) {
         if event.clickCount==2,isEnabled {
             doubleValue=0
@@ -789,6 +817,9 @@ private struct SaffireBalanceSliderView:NSViewRepresentable {
     func makeCoordinator()->Coordinator {Coordinator(self)}
     func makeNSView(context:Context)->SaffireBalanceSlider {
         let slider=SaffireBalanceSlider(value:value,minValue:-1,maxValue:1,target:context.coordinator,action:#selector(Coordinator.changed(_:)))
+        slider.cell=SaffireBalanceSliderCell()
+        slider.minValue = -1;slider.maxValue=1;slider.doubleValue=value
+        slider.target=context.coordinator;slider.action=#selector(Coordinator.changed(_:))
         slider.controlSize = .mini;slider.isContinuous=true
         slider.setAccessibilityLabel("Balance")
         return slider
@@ -814,14 +845,10 @@ private struct SaffireBalanceControl:View {
     }
     var body:some View {
         VStack(spacing:2) {
-            ZStack {
-                Rectangle().fill(centered ? SaffireTheme.accent:Color.white.opacity(0.7))
-                    .frame(width:2,height:15).allowsHitTesting(false)
-                SaffireBalanceSliderView(value:$value)
-            }.frame(height:16)
+            SaffireBalanceSliderView(value:$value).frame(height:16)
             HStack {
                 Text("L");Spacer()
-                Text("C").fontWeight(.bold).foregroundStyle(centered ? SaffireTheme.accent:SaffireTheme.secondary)
+                Text("C").fontWeight(.bold)
                 Spacer();Text("R")
             }.font(.system(size:8,design:.monospaced)).foregroundStyle(SaffireTheme.secondary)
         }

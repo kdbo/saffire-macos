@@ -1,5 +1,5 @@
 {
-  "driver_commit": "835b759672d5bd93c025c9f80997125fe1aa5904",
+  "driver_commit": "42cf382b8b1afb115a079f418ab424dd7213bd93",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -187,7 +187,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
-      "blob": "c31b555cb8ef8ffae7553dc9d0913b1b01bdad39",
+      "blob": "a3717a1d925277c6bc25a84b7998be304399bf27",
       "mode": "100644",
       "type": "blob"
     },
@@ -457,12 +457,12 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
-      "blob": "c1d4e5ded73e589a01ab4d37f0d7394aa3a3f926",
+      "blob": "7098424b93bbaedb54971d5059321359b0e45f6f",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
-      "blob": "43504f7f6487020b005da4286de816f91f9ba0be",
+      "blob": "7444c8898c07f39f23aef9701444841de3a63cf8",
       "mode": "100644",
       "type": "blob"
     },
@@ -597,7 +597,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "ea74bbcc1105fcefd3807a31980bb8a9a12385ca",
+      "blob": "4304e5210ba4d0f860c551b1d36a2f172996122d",
       "mode": "100644",
       "type": "blob"
     },
@@ -737,17 +737,17 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireDSPPanel.swift": {
-      "blob": "66afe2b0dd797f116bb45e63767b3d4d0a422079",
+      "blob": "0cb323ecd98f46952f10f8869f78e40782e9c131",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
-      "blob": "76fc71421cebc9353a710cf5d836d265e01aa66e",
+      "blob": "68166a7d5b620208125417372f0803250dc4a1f9",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "5812723e1eb8f182b98b689a9a37e7bf5411a928",
+      "blob": "20b9262e9b9edd6aa9af596eeeeffccec1b12ce0",
       "mode": "100644",
       "type": "blob"
     },
@@ -792,7 +792,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.cpp": {
-      "blob": "3348137d4e447148321a01c40bd069f3a1762547",
+      "blob": "4536d7c0e696171c21c6e60328f7f481e5aef85b",
       "mode": "100644",
       "type": "blob"
     },
@@ -802,7 +802,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.iig": {
-      "blob": "8ac0a97cf32962625301da248ddcc4d70f0c5485",
+      "blob": "eb806baf2312d4303a113d033ad92094c0c845ad",
       "mode": "100644",
       "type": "blob"
     },
@@ -4877,12 +4877,12 @@
       "type": "blob"
     },
     "ASFWDriver/Service/DriverContext.cpp": {
-      "blob": "a45e20d70928746f9ce0b21aee506a8a5a3efb96",
+      "blob": "e322acd0f14f6a6893465da7e137cce248a6601c",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Service/DriverContext.hpp": {
-      "blob": "a6fab95875b6bcc5c90adef6f6ab4ce701d771ff",
+      "blob": "e66baf7f00fef0e354dfd36dc1154a49cba69e0c",
       "mode": "100644",
       "type": "blob"
     },
@@ -4893,6 +4893,11 @@
     },
     "ASFWDriver/Service/Lifecycle/RuntimeLifecycleCoordinator.hpp": {
       "blob": "a99dfd4eb5bde692b9ce344e4fee1faac626bf43",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Service/Lifecycle/WakeRecoveryPolicy.hpp": {
+      "blob": "8f172f00e9ba7ae26ec49d8cff4f91698aebcbf6",
       "mode": "100644",
       "type": "blob"
     },
@@ -6377,7 +6382,7 @@
       "type": "blob"
     },
     "tests/common/CMakeLists.txt": {
-      "blob": "37974102684c49c5d8da762e011c479cb664ddf6",
+      "blob": "724f506715a0a7432e98259c4a4b84aae25799ad",
       "mode": "100644",
       "type": "blob"
     },
@@ -6443,6 +6448,11 @@
     },
     "tests/common/UserClientTransactionLifetimeTests.cpp": {
       "blob": "9719628c15187c9ec4608762fcc8ebc75b42747c",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "tests/common/WakeRecoveryPolicyTests.cpp": {
+      "blob": "c4af38b1296079e61c410c1cbe968ea1c40f31e5",
       "mode": "100644",
       "type": "blob"
     },
@@ -10124,6 +10134,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "3737beb86d954842fa4280ec780e9b756cf2f888",
+  "tree": "c987a2c52682bee28dd365440fcca1c111f0a592",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

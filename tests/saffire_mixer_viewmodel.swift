@@ -38,8 +38,31 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
                 assert(actual.gain(output:9,input:input)==(pan == -1 ? 0:16384))
             }
         }
+        let fxRetryWrites=reverbBus.writes.count,fxRetryReads=reverbBus.bytesRead
+        let mixerBeforeRetry=reverb.snapshot!.mixer,routesBeforeRetry=reverb.snapshot!.routes
+        reverb.effects.readFromHardware()
+        waitFor {!reverb.isLoading}
+        assert(reverbBus.bytesRead>fxRetryReads && reverbBus.writes.count==fxRetryWrites,"FX retry must read hardware without writes")
+        assert(reverb.snapshot!.mixer==mixerBeforeRetry && reverb.snapshot!.routes==routesBeforeRetry,"FX retry must preserve the mixer and routing")
         reverb.stopAutoRefresh()
         print("Reverb sends passed: Analog 1/2 write both channels at centre and follow left/right balance.")
+
+        // A mode change hides every held indication immediately. Even a
+        // rejected transaction must release the progress window.
+        let modeBus=ASFWDriverConnector();modeBus.device.modelId=8
+        let modeModel=SaffireMixerViewModel(connector:modeBus,sampleRateObserver:TestSampleRateObserver())
+        modeModel.refresh()
+        waitFor {modeModel.snapshot != nil && !modeModel.isLoading}
+        modeModel.meterState.update(SaffireMeterLevels(inputs:[0:1],mixes:[0:1]))
+        modeModel.effects.setGainReduction([12,8])
+        var vrm=modeModel.effects.session;vrm.dspMode="VRM"
+        modeModel.change(.effects(.init(previous:modeModel.effects.session,current:vrm)))
+        assert(modeModel.effects.switchingMode=="VRM")
+        assert(!modeModel.metersAvailable && modeModel.meters.inputs.isEmpty && modeModel.meters.mixes.isEmpty)
+        assert(modeModel.effects.gainReduction==[0,0])
+        waitFor {!modeModel.isLoading}
+        assert(modeModel.errorMessage != nil,"This fixture has no VRM library and must reject the switch")
+        assert(modeModel.effects.switchingMode==nil,"Failed mode changes must close the progress window")
 
         // Select the second of two real-connector discovery fixtures before
         // the first snapshot. A retry after invalidation must keep that GUID.

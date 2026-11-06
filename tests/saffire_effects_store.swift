@@ -14,9 +14,10 @@ import Foundation
         assert(!store.ready && changes.isEmpty && io.writes.isEmpty,"Opening a device must not reset unknown FX")
         store.dsp(0){$0.threshold = -30}
         assert(changes.isEmpty)
-        store.defaults();assert(changes.count==1 && changes[0].forceFX)
-        let session=changes[0].current
-        let plan=try SaffireEffectsCodec.plan(changes[0],hardware:snapshot.effectsHardware!)
+        // Initialize only the memory fixture; the application never submits
+        // a preset or factory reset to make current settings readable.
+        let session=SaffireEffectsSession()
+        let plan=try SaffireEffectsCodec.plan(.init(previous:session,current:session,forceFX:true),hardware:snapshot.effectsHardware!)
         for action in plan {
             if case .write(let offset,let data)=action {io.put(app+UInt64(offset),data)}
             if case .patch(let offset,let mask,let value)=action {
@@ -26,7 +27,7 @@ import Foundation
         }
         snapshot=try io.readSaffireMixer();snapshot.effectsHardware?.savedParameters=session
         store.adopt(snapshot);assert(store.ready)
-        store.dsp(0){$0.threshold = -30};assert(changes.count==2)
+        store.dsp(0){$0.threshold = -30};assert(changes.count==1)
         // Editing another channel preserves the original input gain fields.
         var saved=session;saved.dsp[0].eqInput=0;saved.dsp[0].compressorInput=0
         snapshot.effectsHardware?.savedParameters=saved
@@ -37,6 +38,12 @@ import Foundation
         var broken=snapshot
         broken.effectsHardware?.raw.replaceSubrange(0x2a0..<0x2a4,with:[0,0,0,0])
         store.adopt(broken);assert(!store.ready,"Invalid active coefficients must remain unavailable without writes")
+        assert(store.message?.contains("Input 1")==true,"A failed read must identify the affected hardware block")
+        var retries=0
+        store.onReadRequested={retries += 1}
+        let editsBeforeRetry=changes.count,writesBeforeRetry=io.writes.count
+        store.readFromHardware()
+        assert(retries==1 && changes.count==editsBeforeRetry && io.writes.count==writesBeforeRetry,"Retry must read only; it must never initialize FX")
         // A new app session must prefer verified device parameters over old
         // local preferences. Reading settings never submits an edit.
         var actual=session
@@ -93,6 +100,30 @@ import Foundation
                 assert(abs(decoded.prefilter-target.prefilter)<0.001)
             }
         }
+        // Boundary controls from original MixControl are valid even when
+        // conversion to float coefficients places the inverse just outside
+        // the nominal UI range. No saved XML/local preferences are supplied.
+        for rate in [44100,48000,88200,96000] {
+            for upper in [false,true] {
+                var target=actual;target.rate=rate
+                for channel in 0..<2 {
+                    target.dsp[channel].frequencies=upper ? [320,3200,12000,18000]:[40,100,2000,6000]
+                    target.dsp[channel].q=Array(repeating:upper ? 4:0.667,count:4)
+                    target.dsp[channel].bands=Array(repeating:upper ? 18 : -18,count:4)
+                    target.dsp[channel].ratio=upper ? 100:1/0.9
+                    target.dsp[channel].compressorInput=upper ? 18 : -18
+                    target.dsp[channel].makeup=upper ? 36 : -36
+                    target.dsp[channel].attack=upper ? 100:2
+                    target.dsp[channel].release=upper ? 3000:100
+                }
+                var live=actualSnapshot.effectsHardware!
+                for action in try SaffireEffectsCodec.plan(.init(previous:target,current:target,forceFX:true),hardware:live) {
+                    if case .write(let offset,let data)=action {live.raw.replaceSubrange(offset..<offset+data.count,with:data)}
+                }
+                live.savedParameters=nil
+                precondition(SaffireEffectsSnapshot.liveParameters(live,rate:rate,hint:SaffireEffectsSession()) != nil,"Hardware boundary controls rejected: \(rate), upper=\(upper)")
+            }
+        }
         var stopped=actualSnapshot
         stopped.effectsHardware?.raw.replaceSubrange(0x74..<0x78,with:[0,0,0,0])
         var activation:SaffireEffectsChange?
@@ -104,6 +135,6 @@ import Foundation
         assert(activation?.forceFX==true && activation?.current==beforeActivation)
         assert(activation?.current.dsp[0].threshold == -37,"Start FX must preserve live effects, not factory settings")
         store.clear();assert(!store.connected && !store.ready)
-        print("Effects state passed: read-only live recovery at four rates, active-bank validation, explicit defaults, preserved-setting FX start and disconnect.")
+        print("Effects state passed: read-only live recovery at four rates, active-bank and endpoint validation, read-only retry, preserved-setting FX start and disconnect.")
     }
 }

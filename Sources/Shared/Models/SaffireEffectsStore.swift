@@ -5,6 +5,8 @@ import Combine
 final class SaffireEffectsStore: ObservableObject {
     @Published private(set) var revision=0
     @Published private(set) var gainReduction=[0.0,0.0]
+    @Published private(set) var switchingMode:String?
+    func setSwitchingMode(_ mode:String?) {switchingMode=mode;if mode != nil {setGainReduction([0,0])}}
     private(set) var session=SaffireEffectsSession()
     private(set) var ready=false
     private(set) var connected=false
@@ -13,7 +15,9 @@ final class SaffireEffectsStore: ObservableObject {
     private var guid:UInt64?
     private var adoptionKey:Data?
     var onEdit:((SaffireEffectsChange)->Bool)?
-    func clear() {adoptionKey=nil;connected=false;ready=false;gainReduction=[0,0];revision += 1}
+    var onReadRequested:(()->Void)?
+    func readFromHardware() {adoptionKey=nil;onReadRequested?()}
+    func clear() {switchingMode=nil;adoptionKey=nil;connected=false;ready=false;gainReduction=[0,0];revision += 1}
     func adopt(_ snapshot:SaffireMixerSnapshot) {
         guard let hardware=snapshot.effectsHardware else {clear();return}
         let wasConnected=connected && guid==snapshot.device.guid
@@ -24,6 +28,7 @@ final class SaffireEffectsStore: ObservableObject {
         } else {key=hardware.raw}
         let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
         if let saved=hardware.savedParameters,let encoded=try? encoder.encode(saved) {key.append(encoded)}
+        key.append(snapshot.global.sourceLocked ? 1:0)
         key.append(SaffireWire.bytes(snapshot.global.nominalRateIndex));key.append(SaffireWire.bytes(snapshot.global.clockRateIndex))
         guard adoptionKey != key else {return};adoptionKey=key
         let previousRate=session.rate
@@ -32,12 +37,13 @@ final class SaffireEffectsStore: ObservableObject {
             let rates=[32000,44100,48000,88200,96000,176400,192000]
             let rate=rates.indices.contains(rateIndex) ? rates[rateIndex]:session.rate
             let hint=hardware.savedParameters ?? session
+            var unreadable="the current FX settings"
             let candidate=hardware.savedParameters.flatMap {matches($0,hardware:hardware) ? $0:nil}
                 ?? (matches(session,hardware:hardware) ? session:nil)
-                ?? SaffireEffectsSnapshot.liveParameters(hardware,rate:rate,hint:hint)
+                ?? SaffireEffectsSnapshot.liveParameters(hardware,rate:rate,hint:hint,onFailure:{unreadable=$0})
             ready=candidate != nil
             if let candidate {session=candidate}
-            message=ready ? nil:"Current FX knob values are unavailable. Use FX defaults only if you want to replace the current effects."
+            message=ready ? nil:"Could not read \(unreadable) from the device. Read FX again to retry. Hardware settings have not been changed."
         } else {ready=true;message=nil}
         SaffireEffectsSnapshot.read(hardware,into:&session)
         let index=Int(snapshot.global.sourceLocked ? snapshot.global.nominalRateIndex:snapshot.global.clockRateIndex)
@@ -103,10 +109,6 @@ final class SaffireEffectsStore: ObservableObject {
     func activateFX() {
         guard ready,session.dspMode=="FX",!connected else {return}
         submit(previous:session,current:session,force:true)
-    }
-    func defaults() {
-        var next=SaffireEffectsSession();next.rate=session.rate;next.dspMode="FX"
-        submit(previous:session,current:next,force:true)
     }
     func loadBundledLibrary(resources:URL?=Bundle.main.resourceURL) {
         guard library==nil else {return}
