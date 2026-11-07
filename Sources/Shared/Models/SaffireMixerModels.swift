@@ -663,6 +663,28 @@ enum SaffireDSPRouting {
             off = try ids(sources, 6, [0])[0]
         }
     }
+    // The output mute is applied by the DSP program, so it cannot hold the
+    // outputs while that program reboots: a VRM switch still put noise on
+    // every output with all of them muted (M4, 2026-11-07). The router keeps
+    // running through the reboot, so `plan` is applied with the analogue and
+    // S/PDIF outputs fed from Off; `reconnect` gives them the sources `plan`
+    // leaves them on.
+    static func disconnectingOutputs(_ state: SaffireMixerSnapshot, bank: SaffireRateBank,
+                                     plan: [SaffireRouteChange]) -> (silenced: [SaffireRouteChange], reconnect: [SaffireRouteChange]) {
+        let off: UInt8 = 0xf0
+        let physical = Set(SaffireSnapshotSignals.table(model: state.device.modelId, bank: bank, source: false)
+            .filter { $0.key / 256 == 0 || $0.key / 256 == 2 }.values)
+        let outputs: [UInt8] = Array(0x40...0x45) + [0x06, 0x07]
+        var silenced = plan, reconnect: [SaffireRouteChange] = []
+        for destination in outputs where physical.contains(destination) {
+            let planned = plan.first { $0.destination == destination }?.source
+            guard let source = planned ?? state.source(destination: destination), source != off else { continue }
+            reconnect.append(.init(destination: destination, source: source))
+            if let index = silenced.firstIndex(where: { $0.destination == destination }) { silenced[index].source = off }
+            else { silenced.append(.init(destination: destination, source: off)) }
+        }
+        return (silenced, reconnect)
+    }
     static func changes(_ state: SaffireMixerSnapshot, bank: SaffireRateBank, from: String, to: String) throws -> [SaffireRouteChange] {
         guard state.device.modelId == 8, from == "VRM" || to == "VRM" else { return [] }
         let s = try Signals(bank: bank), vrm = to == "VRM"

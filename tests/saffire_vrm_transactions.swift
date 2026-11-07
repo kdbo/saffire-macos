@@ -129,6 +129,21 @@ import Foundation
             assert(io.writes.prefix(firstRoute).filter{$0.0==app+0x5ec}.map{SaffireWire.word($0.1,0)}==[2,1,1,1,1,1,1],"\(allNotices)")
             assert(allNotices.suffix(7)==[1,1,1,1,1,1,2] && changed.outputs.raw==snapshot.outputs.raw,"\(allNotices)")
             assert(notices==[0x1c,0x1b,5,0x20,0x1b,5],"Scene and bypass are staged before DSP_REBOOT and activated again after boot: \(notices)")
+            // The router feeds the outputs from Off across the reboot and
+            // reconnects them before they are unmuted.
+            func source(_ table:Data,_ destination:UInt8)->UInt8? {
+                (0..<Int(SaffireWire.word(table,0))).map {SaffireWire.word(table,4+$0*4)}
+                    .first {UInt8(truncatingIfNeeded:$0)==destination}.map {UInt8(truncatingIfNeeded:$0>>8)}
+            }
+            let reboot=io.writes.firstIndex {$0.0==app+0x5ec && SaffireWire.word($0.1,0)==0x20}!
+            let unmute=io.writes.lastIndex {$0.0==app+0x5ec && SaffireWire.word($0.1,0)==1}!
+            let tables=io.writes.indices.filter {io.writes[$0].0<app && io.writes[$0].1.count>4}
+            let outputs:[UInt8]=[0x40,0x41,0x42,0x43,0x06,0x07]+([44100,48000].contains(rate) ? [line5,line5+1]:[])
+            let rebootTable=io.writes[tables.last {$0<reboot}!].1
+            for destination in outputs where snapshot.source(destination:destination) != nil {
+                assert(source(rebootTable,destination)==0xf0,"Output 0x\(String(destination,radix:16)) must be fed from Off while the DSP reboots at \(rate) Hz")
+            }
+            assert(tables.contains {$0>reboot && $0<unmute},"The outputs are reconnected before they are unmuted")
             assert(staged==([44100,88200].contains(rate) ? Data([4,3,2,1]):Data([8,7,6,5])),"The VRM program must boot with the selected scene staged")
             assert(activated==([44100,88200].contains(rate) ? Data([4,3,2,1]):Data([8,7,6,5])))
             assert(!notices.contains(0x1e))

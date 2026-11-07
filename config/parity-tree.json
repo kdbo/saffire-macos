@@ -187,7 +187,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
-      "blob": "17722f15c4409a52e8fcbcf1bdd01b987ce1660a",
+      "blob": "c9986cd242ccb99a335c003827e779e0c582512c",
       "mode": "100644",
       "type": "blob"
     },
@@ -472,7 +472,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "806fb929f3795f7d8394bd5c6967d03cc7b021dd",
+      "blob": "2c9147fe758632bb9f2ad5a549354be6d48077d9",
       "mode": "100644",
       "type": "blob"
     },

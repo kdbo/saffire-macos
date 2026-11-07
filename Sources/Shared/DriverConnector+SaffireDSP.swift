@@ -90,18 +90,24 @@ extension ASFWDriverConnector {
             default:break
             }
         }
+        // A DSP reboot (FX/VRM switch or cold FX start) routes the outputs
+        // through a program that is still starting; its first samples are
+        // noise. Keep the outputs muted, and fed from Off while the program
+        // reboots, until the reloaded program is verified.
+        let reboots=fresh.device.modelId==8 && actions.contains {if case .notice(0x20)=$0 {return true};return false}
         var coefficientRoutes:[SaffireRouteChange]=[]
+        var reconnectRoutes:[SaffireRouteChange]=[]
         if fresh.device.modelId==8 {
             coefficientRoutes=try SaffireDSPRouting.changes(fresh,bank:bank,from:hardware.mode,to:change.current.dspMode)
+            if reboots {
+                (coefficientRoutes,reconnectRoutes)=SaffireDSPRouting.disconnectingOutputs(fresh,bank:bank,plan:coefficientRoutes)
+            }
             if !coefficientRoutes.isEmpty {
                 var preflight=fresh
                 try preflight.preview(.routes(coefficientRoutes),restoringSnapshot:true)
+                if !reconnectRoutes.isEmpty {try preflight.preview(.routes(reconnectRoutes),restoringSnapshot:true)}
             }
         }
-        // A DSP reboot (FX/VRM switch or cold FX start) routes the outputs
-        // through a program that is still starting; its first samples are
-        // noise. Keep the outputs muted until the reloaded program is verified.
-        let reboots=fresh.device.modelId==8 && actions.contains {if case .notice(0x20)=$0 {return true};return false}
         let silence=reboots ? try silenceSaffireOutputs(&fresh):nil
         do {
             var verifiedHardware=hardware
@@ -182,10 +188,14 @@ extension ASFWDriverConnector {
                 fresh.effectsHardware=verifiedHardware
                 return fresh
             }
+            if !reconnectRoutes.isEmpty {try reconnectSaffireOutputs(reconnectRoutes,&fresh)}
             if let silence {try restoreSaffireOutputs(silence,&fresh)}
         } catch {
             if let silence {
-                do {try restoreSaffireOutputs(silence,&fresh)}
+                do {
+                    if !reconnectRoutes.isEmpty {try reconnectSaffireOutputs(reconnectRoutes,&fresh)}
+                    try restoreSaffireOutputs(silence,&fresh)
+                }
                 catch {saffireDSPLogger.error("DSP reboot failed; outputs stay muted: \(error.localizedDescription,privacy:.public)")}
             }
             throw error
@@ -281,6 +291,12 @@ extension ASFWDriverConnector {
         }
         saffireDSPLogger.notice("DSP reboot: outputs muted master=\(silence.masterMute,privacy:.public) channels=\(silence.channels,privacy:.public)")
         return silence
+    }
+    private func reconnectSaffireOutputs(_ routes:[SaffireRouteChange],_ state:inout SaffireMixerSnapshot) throws {
+        try saffireEffectsWaitMailbox(state)
+        state=try changeSaffireMixer(.routes(routes),guid:state.device.guid,cached:state,restoringSnapshot:true)
+        let summary=routes.map {"0x\(String($0.destination,radix:16))<-0x\(String($0.source,radix:16))"}.joined(separator:" ")
+        saffireDSPLogger.notice("DSP reboot: outputs reconnected \(summary,privacy:.public)")
     }
     private func restoreSaffireOutputs(_ silence:SaffireRebootSilence,_ state:inout SaffireMixerSnapshot) throws {
         try saffireEffectsWaitIdle(state)
