@@ -89,80 +89,94 @@ extension ASFWDriverConnector {
                 try preflight.preview(.routes(coefficientRoutes),restoringSnapshot:true)
             }
         }
-        var verifiedHardware=hardware
-        try saffireEffectsWaitMailbox(fresh)
-        try saffireEffectsWaitIdle(fresh)
-        if !coefficientRoutes.isEmpty {
-            let routed=try changeSaffireMixer(.routes(coefficientRoutes),guid:fresh.device.guid,cached:fresh,restoringSnapshot:true)
-            try saffireEffectsCheckClock(fresh)
-            guard routed.device.generation==snapshot.device.generation,routed.rateBank==bank else {
-                throw SaffireDSPError.invalid("The connection changed while preparing the DSP routing.")
-            }
-            fresh=routed
-            let routeSummary=coefficientRoutes.map {"0x\(String($0.destination,radix:16))<-0x\(String($0.source,radix:16))"}.joined(separator:" ")
-            saffireDSPLogger.notice("DSP mode routing verified: \(routeSummary,privacy:.public)")
-        }
-        // Cold FX initialization stages coefficients before boot, then the
-        // plan replays its notifications once the DSP reports running.
-        var awaitingInitialBoot=change.forceFX && !hardware.running
-        for action in actions {
-            try saffireEffectsCheckClock(fresh)
-            switch action {
-            case .write(let offset,let bytes):
-                if change.current.dspMode=="VRM",bytes.count>4096 {
-                    let summary="offset=0x\(String(offset,radix:16)) bytes=\(bytes.count) sha256=\(SHA256.hash(data:bytes).map {String(format:"%02x",$0)}.joined())"
-                    saffireDSPLogger.notice("VRM coefficient transfer \(summary,privacy:.public)")
-                }
-                for start in stride(from:0,to:bytes.count,by:512) {
-                    if !interactive {try saffireEffectsCheckClock(fresh)}
-                    let block=Data(bytes[start..<min(start+512,bytes.count)])
-                    try saffireWrite(fresh,section:"application",offset:offset+start,data:block,quadlet:block.count==4)
-                    let readback=try saffireEffectsRead(fresh,offset:offset+start,count:block.count)
-                    guard readback==block else {throw SaffireDSPError.invalid("DSP coefficient readback mismatch; pending changes were cancelled.")}
-                    if interactive {
-                        verifiedHardware.raw.replaceSubrange(offset+start..<offset+start+block.count,with:readback)
-                    }
-                }
-            case .patch(let offset,let mask,let value):
-                let old=try saffireEffectsRead(fresh,offset:offset,count:4)
-                let desired=(SaffireWire.word(old,0) & ~mask) | (value & mask)
-                try saffireWrite(fresh,section:"application",offset:offset,data:SaffireWire.bytes(desired),quadlet:true)
-                let readback=try saffireEffectsRead(fresh,offset:offset,count:4)
-                guard (SaffireWire.word(readback,0) & mask)==(desired & mask) else {throw SaffireDSPError.invalid("DSP control readback mismatch.")}
-                if interactive {verifiedHardware.raw.replaceSubrange(offset..<offset+4,with:readback)}
-            case .notice(let value):
-                if awaitingInitialBoot && value != 0x1c && value != 0x20 {continue}
-                try saffireEffectsNotice(fresh,value:value,requireRunning:value != 0x1c && value != 0x20)
-            case .waitRunning(let mode):
-                // Original MixControl waits 100 ms before trusting post-reboot status.
-                Thread.sleep(forTimeInterval:0.1)
-                let deadline=Date().addingTimeInterval(15)
-                var ready=false
-                while Date()<deadline {
-                    let data=try saffireEffectsRead(fresh,offset:0x70,count:8)
-                    if SaffireWire.word(data,0)&1 == (mode=="VRM" ? 1:0),SaffireWire.word(data,4)&3 == 1 {ready=true;break}
-                    Thread.sleep(forTimeInterval:0.02)
-                }
-                guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within fifteen seconds.")}
-                // MixControl also waits 100 ms after DSP_REBOOT before its next
-                // command; the program can report running before it handles one.
-                Thread.sleep(forTimeInterval:0.1)
-                awaitingInitialBoot=false
-            }
-        }
-        if interactive {
-            // A cleared mailbox can precede the DSP finishing its work. Avoid
-            // publishing a transient busy status as a failed knob transaction.
+        // A DSP reboot (FX/VRM switch or cold FX start) routes the outputs
+        // through a program that is still starting; its first samples are
+        // noise. Keep the outputs muted until the reloaded program is verified.
+        let reboots=fresh.device.modelId==8 && actions.contains {if case .notice(0x20)=$0 {return true};return false}
+        let silence=reboots ? try silenceSaffireOutputs(&fresh):nil
+        do {
+            var verifiedHardware=hardware
+            try saffireEffectsWaitMailbox(fresh)
             try saffireEffectsWaitIdle(fresh)
-            try saffireEffectsCheckClock(fresh)
-            let status=try saffireEffectsRead(fresh,offset:0x70,count:16)
-            verifiedHardware.raw.replaceSubrange(0x70..<0x80,with:status)
-            guard verifiedHardware.mode=="FX",verifiedHardware.running,!verifiedHardware.busy else {
-                throw SaffireDSPError.invalid("DSP mode changed during the edit. Refresh before retrying.")
+            if !coefficientRoutes.isEmpty {
+                let routed=try changeSaffireMixer(.routes(coefficientRoutes),guid:fresh.device.guid,cached:fresh,restoringSnapshot:true)
+                try saffireEffectsCheckClock(fresh)
+                guard routed.device.generation==snapshot.device.generation,routed.rateBank==bank else {
+                    throw SaffireDSPError.invalid("The connection changed while preparing the DSP routing.")
+                }
+                fresh=routed
+                let routeSummary=coefficientRoutes.map {"0x\(String($0.destination,radix:16))<-0x\(String($0.source,radix:16))"}.joined(separator:" ")
+                saffireDSPLogger.notice("DSP mode routing verified: \(routeSummary,privacy:.public)")
             }
-            verifiedHardware.savedParameters=change.current
-            fresh.effectsHardware=verifiedHardware
-            return fresh
+            // Cold FX initialization stages coefficients before boot, then the
+            // plan replays its notifications once the DSP reports running.
+            var awaitingInitialBoot=change.forceFX && !hardware.running
+            for action in actions {
+                try saffireEffectsCheckClock(fresh)
+                switch action {
+                case .write(let offset,let bytes):
+                    if change.current.dspMode=="VRM",bytes.count>4096 {
+                        let summary="offset=0x\(String(offset,radix:16)) bytes=\(bytes.count) sha256=\(SHA256.hash(data:bytes).map {String(format:"%02x",$0)}.joined())"
+                        saffireDSPLogger.notice("VRM coefficient transfer \(summary,privacy:.public)")
+                    }
+                    for start in stride(from:0,to:bytes.count,by:512) {
+                        if !interactive {try saffireEffectsCheckClock(fresh)}
+                        let block=Data(bytes[start..<min(start+512,bytes.count)])
+                        try saffireWrite(fresh,section:"application",offset:offset+start,data:block,quadlet:block.count==4)
+                        let readback=try saffireEffectsRead(fresh,offset:offset+start,count:block.count)
+                        guard readback==block else {throw SaffireDSPError.invalid("DSP coefficient readback mismatch; pending changes were cancelled.")}
+                        if interactive {
+                            verifiedHardware.raw.replaceSubrange(offset+start..<offset+start+block.count,with:readback)
+                        }
+                    }
+                case .patch(let offset,let mask,let value):
+                    let old=try saffireEffectsRead(fresh,offset:offset,count:4)
+                    let desired=(SaffireWire.word(old,0) & ~mask) | (value & mask)
+                    try saffireWrite(fresh,section:"application",offset:offset,data:SaffireWire.bytes(desired),quadlet:true)
+                    let readback=try saffireEffectsRead(fresh,offset:offset,count:4)
+                    guard (SaffireWire.word(readback,0) & mask)==(desired & mask) else {throw SaffireDSPError.invalid("DSP control readback mismatch.")}
+                    if interactive {verifiedHardware.raw.replaceSubrange(offset..<offset+4,with:readback)}
+                case .notice(let value):
+                    if awaitingInitialBoot && value != 0x1c && value != 0x20 {continue}
+                    try saffireEffectsNotice(fresh,value:value,requireRunning:value != 0x1c && value != 0x20)
+                case .waitRunning(let mode):
+                    // Original MixControl waits 100 ms before trusting post-reboot status.
+                    Thread.sleep(forTimeInterval:0.1)
+                    let deadline=Date().addingTimeInterval(15)
+                    var ready=false
+                    while Date()<deadline {
+                        let data=try saffireEffectsRead(fresh,offset:0x70,count:8)
+                        if SaffireWire.word(data,0)&1 == (mode=="VRM" ? 1:0),SaffireWire.word(data,4)&3 == 1 {ready=true;break}
+                        Thread.sleep(forTimeInterval:0.02)
+                    }
+                    guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within fifteen seconds.")}
+                    // MixControl also waits 100 ms after DSP_REBOOT before its next
+                    // command; the program can report running before it handles one.
+                    Thread.sleep(forTimeInterval:0.1)
+                    awaitingInitialBoot=false
+                }
+            }
+            if interactive {
+                // A cleared mailbox can precede the DSP finishing its work. Avoid
+                // publishing a transient busy status as a failed knob transaction.
+                try saffireEffectsWaitIdle(fresh)
+                try saffireEffectsCheckClock(fresh)
+                let status=try saffireEffectsRead(fresh,offset:0x70,count:16)
+                verifiedHardware.raw.replaceSubrange(0x70..<0x80,with:status)
+                guard verifiedHardware.mode=="FX",verifiedHardware.running,!verifiedHardware.busy else {
+                    throw SaffireDSPError.invalid("DSP mode changed during the edit. Refresh before retrying.")
+                }
+                verifiedHardware.savedParameters=change.current
+                fresh.effectsHardware=verifiedHardware
+                return fresh
+            }
+            if let silence {try restoreSaffireOutputs(silence,&fresh)}
+        } catch {
+            if let silence {
+                do {try restoreSaffireOutputs(silence,&fresh)}
+                catch {saffireDSPLogger.error("DSP reboot failed; outputs stay muted: \(error.localizedDescription,privacy:.public)")}
+            }
+            throw error
         }
         var result=try readSaffireMixer(guid:fresh.device.guid)
         guard let actual=result.effectsHardware,actual.running,actual.mode==change.current.dspMode else {
@@ -229,6 +243,45 @@ extension ASFWDriverConnector {
               current.clockRateIndex==state.global.clockRateIndex else {
             throw SaffireDSPError.invalid("Clock changed during DSP transfer. Pending changes were cancelled.")
         }
+    }
+    // Master mute silences the monitor-controlled outputs and the per-output
+    // mute the independent ones. Only controls that were open are changed, so
+    // restoring them returns the console to the user's settings.
+    private struct SaffireRebootSilence {var masterMute=false;var channels:[Int]=[]}
+    private func silenceSaffireOutputs(_ state:inout SaffireMixerSnapshot) throws -> SaffireRebootSilence {
+        var silence=SaffireRebootSilence()
+        do {
+            if !state.outputs.mute {
+                state=try changeSaffireMixer(.masterMute(true),guid:state.device.guid,cached:state)
+                silence.masterMute=true
+            }
+            for channel in 0..<state.outputs.channelCount where !state.outputs.muted(channel) {
+                try saffireEffectsWaitMailbox(state)
+                state=try changeSaffireMixer(.mute(channel,true),guid:state.device.guid,cached:state)
+                silence.channels.append(channel)
+            }
+            try saffireEffectsWaitMailbox(state)
+        } catch {
+            try? restoreSaffireOutputs(silence,&state)
+            throw error
+        }
+        saffireDSPLogger.notice("DSP reboot: outputs muted master=\(silence.masterMute,privacy:.public) channels=\(silence.channels,privacy:.public)")
+        return silence
+    }
+    private func restoreSaffireOutputs(_ silence:SaffireRebootSilence,_ state:inout SaffireMixerSnapshot) throws {
+        try saffireEffectsWaitIdle(state)
+        // The bypass notice is acknowledged before the program applies it.
+        Thread.sleep(forTimeInterval:0.05)
+        for channel in silence.channels {
+            try saffireEffectsWaitMailbox(state)
+            state=try changeSaffireMixer(.mute(channel,false),guid:state.device.guid,cached:state)
+        }
+        if silence.masterMute {
+            try saffireEffectsWaitMailbox(state)
+            state=try changeSaffireMixer(.masterMute(false),guid:state.device.guid,cached:state)
+        }
+        try saffireEffectsWaitMailbox(state)
+        saffireDSPLogger.notice("DSP reboot: outputs restored")
     }
     func saffireEffectsWaitMailbox(_ state:SaffireMixerSnapshot) throws {
         guard let model=SaffireHardwareModel.find(state.device.modelId) else {throw SaffireDSPError.invalid("Unsupported DSP model.")}

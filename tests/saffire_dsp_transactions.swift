@@ -176,8 +176,13 @@ import Foundation
         let asleep=try stopped.readSaffireMixer()
         let awake=try stopped.changeSaffireEffects(.init(previous:p,current:p,forceFX:true),snapshot:asleep)
         assert(awake.effectsHardware!.running)
-        let replay=stopped.writes.filter{$0.0==stoppedApp+0x5ec}.map {SaffireWire.word($0.1,0)}
+        let allReplay=stopped.writes.filter{$0.0==stoppedApp+0x5ec}.map {SaffireWire.word($0.1,0)}
+        let replay=allReplay.filter {$0>2}
         assert(replay==[0x20,0xb,0xe,0x11,0x14,0x17,8,0x1a,5])
+        // Outputs (master notice 2, per-output notice 1) are muted before the
+        // reboot and reopened after the replay, leaving the console as it was.
+        assert(allReplay.prefix(7)==[2,1,1,1,1,1,1] && allReplay.suffix(7)==[1,1,1,1,1,1,2],"\(allReplay)")
+        assert(awake.outputs.raw==asleep.outputs.raw)
         let bad=device(8);bad.corruptReadback=true
         let b=try bad.readSaffireMixer()
         fails {_ = try bad.changeSaffireEffects(.init(previous:p,current:p,forceFX:true),snapshot:b)}

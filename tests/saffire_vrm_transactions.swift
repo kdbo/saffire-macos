@@ -120,7 +120,14 @@ import Foundation
             assert(controls.session.room==scene.room && controls.session.speaker==scene.speaker)
             assert(controls.session.dspMode=="VRM" && controls.message==nil)
             assert(changed.effectsHardware!.word(0x5d0)==0x1024 && changed.effectsHardware!.word(0x5d4)==0x4567 && changed.effectsHardware!.word(0x5d8)==0x2345)
-            let notices=io.writes.filter{$0.0==app+0x5ec}.map {SaffireWire.word($0.1,0)}
+            let allNotices=io.writes.filter{$0.0==app+0x5ec}.map {SaffireWire.word($0.1,0)}
+            let notices=allNotices.filter {$0>2}
+            // The outputs stay muted from before the DSP routing until the
+            // scene is active again after the reboot.
+            // Output controls are quadlets; the route table is the first block write.
+            let firstRoute=io.writes.firstIndex {$0.1.count>4}!
+            assert(io.writes.prefix(firstRoute).filter{$0.0==app+0x5ec}.map{SaffireWire.word($0.1,0)}==[2,1,1,1,1,1,1],"\(allNotices)")
+            assert(allNotices.suffix(7)==[1,1,1,1,1,1,2] && changed.outputs.raw==snapshot.outputs.raw,"\(allNotices)")
             assert(notices==[0x1c,0x1b,5,0x20,0x1b,5],"Scene and bypass are staged before DSP_REBOOT and activated again after boot: \(notices)")
             assert(staged==([44100,88200].contains(rate) ? Data([4,3,2,1]):Data([8,7,6,5])),"The VRM program must boot with the selected scene staged")
             assert(activated==([44100,88200].contains(rate) ? Data([4,3,2,1]):Data([8,7,6,5])))
