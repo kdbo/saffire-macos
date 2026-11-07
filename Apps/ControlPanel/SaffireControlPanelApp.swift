@@ -37,6 +37,7 @@ struct SaffireControlPanelApp: App {
         .defaultSize(width: 1420, height: 1000)
         .commands {
             SaffireSnapshotCommands(context: snapshotCommands)
+            SaffireDriverLogCommands(connector: connector)
             CommandGroup(replacing: .appInfo) {
                 Button("About Saffire Control Panel") {
                     NSApplication.shared.orderFrontStandardAboutPanel(options: [.applicationVersion: releaseVersion])

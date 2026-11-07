@@ -293,6 +293,11 @@ targets:
       - path: ASFW/Models/SaffireSnapshotSignals.swift
       - path: ASFW/Views/SaffireSnapshotCommands.swift
       - path: ASFW/Views/SaffireMonitorHelp.swift
+      - path: ASFW/Views/SaffireDriverLogCommands.swift
+      - path: ASFW/DriverConnector+LogRing.swift
+      - path: ASFW/Models/ASFWLogCategoryCatalog.swift
+      - path: ASFW/Models/ASFWLogCategoryDescriptor.swift
+      - path: ASFW/Models/ASFWLogCategoryPreset.swift
       - path: ASFW/ViewModels/DiceRegisterModel.swift
       - path: ASFW/ViewModels/SaffireMixerViewModel.swift
       - path: ASFW/CoreAudio/SaffireSampleRateObserver.swift

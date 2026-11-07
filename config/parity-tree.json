@@ -741,6 +741,11 @@
       "mode": "100644",
       "type": "blob"
     },
+    "ASFW/Views/SaffireDriverLogCommands.swift": {
+      "blob": "61b242ede134f470ecb7ed09f77beff83bc8569d",
+      "mode": "100644",
+      "type": "blob"
+    },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "blob": "d7c480239512e75ab12340ba0c4f8ea2f03ba92a",
       "mode": "100644",
@@ -5567,7 +5572,7 @@
       "type": "blob"
     },
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
-      "blob": "741c7a9ba4b26bba9ce3139040475070d45d4e54",
+      "blob": "59466b1a81aaf8f7b4b478891776f7c0ebd24ef8",
       "mode": "100644",
       "type": "blob"
     },
@@ -5827,7 +5832,7 @@
       "type": "blob"
     },
     "project.yml": {
-      "blob": "24b2cccf91711cbb13fa2e4484c18aac07ee40f8",
+      "blob": "85f213c4c0dce49ed4ccefb1a844f56cbbc4f628",
       "mode": "100644",
       "type": "blob"
     },

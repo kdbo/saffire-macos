@@ -695,6 +695,11 @@
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
       "sha256": "854778d5a80d65b6a63626f08dff6b56fe17e2e40aa27b2242a7afb6f55ccaba"
     },
+    "ASFW/Views/SaffireDriverLogCommands.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireDriverLogCommands.swift",
+      "sha256": "680cbff28d8f7926f75e2716fcb8533943f0a6d5601a4769ff07e65963780d2a"
+    },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
@@ -1038,7 +1043,7 @@
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
       "mode": "100644",
       "path": "Apps/ControlPanel/SaffireControlPanelApp.swift",
-      "sha256": "9025c323aa053aeb739a0684bb29ab3239af53e61ff63368e0cb18d5d9410516"
+      "sha256": "e576623b124d1ddf9bbfd19966c5c9697ed1f20a2e37f1888bc44fa2ab07dc9f"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
       "mode": "100644",
@@ -1118,7 +1123,7 @@
     "project.yml": {
       "mode": "100644",
       "path": "build-support/project.yml",
-      "sha256": "8264cc27a4c75af57b9f2cb8a2fed5e0276187d6abcf569607898007daf6b77e"
+      "sha256": "3957e386ec39c7e1409067eab21b13aa733ecd05d68a93e0d167027233b30d56"
     }
   },
   "replace_roots": [
