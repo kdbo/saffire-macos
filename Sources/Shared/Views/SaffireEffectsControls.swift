@@ -32,7 +32,9 @@ struct SaffireLiveFXKnob:View {
     var body:some View {
         VStack(alignment:compact ? .leading : .center,spacing:compact ? 4 : 6) {
             Text(title).font(.system(size:compact ? 9 : 12)).foregroundStyle(SaffireTheme.secondary)
-                .frame(width:compact ? 76 : nil,alignment:compact ? .leading : .center).lineLimit(1).minimumScaleFactor(0.85)
+                .lineLimit(1).minimumScaleFactor(compact ? 0.75 : 0.85)
+                .frame(width:compact ? 40 : nil,alignment:.center)
+                .frame(width:compact ? 76 : nil,alignment:.leading)
             if compact {
                 HStack(spacing:0) {
                     dial
