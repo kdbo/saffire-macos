@@ -14,9 +14,174 @@ enum SaffireTheme {
     static let panel = LinearGradient(
         colors: [Color(red: 0.075, green: 0.192, blue: 0.365), surface],
         startPoint: .topLeading, endPoint: .bottomTrailing)
-    static let faderCap = [Color(red: 0.96, green: 0.98, blue: 1),
-                           Color(red: 0.64, green: 0.73, blue: 0.84),
-                           Color(red: 0.88, green: 0.93, blue: 0.99)]
+}
+
+// Knobs and faders are drawn as lit console hardware in the style of a Neve
+// desk: one key light from the upper left, a knurled grip around a turned
+// aluminium face, and scooped fader caps that cast a shadow on the panel.
+enum SaffireHardware {
+    struct RGB { var r, g, b: Double }
+    static func rgb(_ hex: UInt32) -> RGB {
+        RGB(r: Double((hex >> 16) & 0xff) / 255, g: Double((hex >> 8) & 0xff) / 255, b: Double(hex & 0xff) / 255)
+    }
+    static func mix(_ a: RGB, _ b: RGB, _ t: Double) -> RGB {
+        RGB(r: a.r + (b.r - a.r) * t, g: a.g + (b.g - a.g) * t, b: a.b + (b.b - a.b) * t)
+    }
+    static func shade(_ c: RGB, _ t: Double) -> RGB {
+        t >= 0 ? mix(c, RGB(r: 1, g: 1, b: 1), t) : mix(c, RGB(r: 0, g: 0, b: 0), -t)
+    }
+    static func color(_ c: RGB, _ opacity: Double = 1) -> Color {
+        Color(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: opacity)
+    }
+    /// Anodised face colours for the FX knobs, one per function.
+    enum Tint {
+        static let aluminium = rgb(0xa3a9b0), grey = rgb(0x8a8e92), blue = rgb(0x3f6fa6), green = rgb(0x4f7d57)
+        static let red = rgb(0x9b2f27), brown = rgb(0x6d5038), cyan = rgb(0x3f8fa9), yellow = rgb(0xbf9a3c)
+        static func function(_ title: String) -> RGB {
+            switch title {
+            case "Threshold": return blue
+            case "Ratio", "Q": return green
+            case "Attack", "Harmonics": return brown
+            case "Release": return grey
+            case "Gain", "Input", "Output": return red
+            case "Freq": return yellow
+            default: return cyan // Reverb and VRM parameters
+            }
+        }
+    }
+    static let pointerRed = rgb(0xc2302a)
+    private static let light = -Double.pi * 0.75
+
+    static func circle(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: -r, y: -r, width: r * 2, height: r * 2)) }
+    private static func point(_ angle: Double, _ r: CGFloat) -> CGPoint {
+        CGPoint(x: CGFloat(sin(angle)) * r, y: -CGFloat(cos(angle)) * r)
+    }
+
+    /// Scale printed on the panel around a knob; `angle` 0 points up.
+    static func scale(_ c: GraphicsContext, count: Int, majorEvery: Int, inner: CGFloat, outer: CGFloat, width: CGFloat) {
+        for i in 0..<count {
+            let a = (-135 + Double(i) * 270 / Double(count - 1)) * .pi / 180
+            let major = i % majorEvery == 0
+            var tick = Path()
+            tick.move(to: point(a, major ? inner : inner + (outer - inner) * 0.45))
+            tick.addLine(to: point(a, outer))
+            c.stroke(tick, with: .color(Color(red: 0.91, green: 0.94, blue: 0.98).opacity(major ? 0.88 : 0.5)),
+                     style: StrokeStyle(lineWidth: major ? width : width * 0.65, lineCap: .round))
+        }
+    }
+
+    /// Complete knob: shadow, knurled grip, collar, turned face and pointer.
+    /// `value` 0...1 maps to -135°...135°.
+    static func knob(_ c: GraphicsContext, radius R: CGFloat, value: Double, face: RGB,
+                     pointer: RGB, teeth: Int) {
+        let k = R / 22
+        // cast shadow on the panel
+        c.drawLayer { layer in
+            layer.addFilter(.shadow(color: .black.opacity(0.75), radius: 1.6 * k, x: 1.1 * k, y: 2.6 * k))
+            layer.fill(circle(R), with: .color(Color(red: 0.02, green: 0.03, blue: 0.04)))
+        }
+        c.fill(circle(R * 1.22), with: .radialGradient(Gradient(colors: [.black.opacity(0.45), .clear]),
+                                                       center: CGPoint(x: 0.8 * k, y: 1.6 * k), startRadius: R, endRadius: R * 1.22))
+        // knurled grip: every tooth is two facets, one turned toward the light
+        let rIn = R * 0.86, dark = rgb(0x101318), lit = rgb(0x7a838e)
+        for i in 0..<teeth {
+            let t0 = Double(i) * 2 * .pi / Double(teeth), step = .pi / Double(teeth)
+            for (side, a0) in [(1.0, t0), (-1.0, t0 + step)] {
+                // facet angles are screen angles (0 = right), like `light`
+                let mid = a0 + step / 2, d = mid - light
+                let b = max(0, min(1, 0.42 + 0.34 * cos(d) + side * 0.2 * sin(d)))
+                var facet = Path()
+                facet.move(to: point(a0 + .pi / 2, R))
+                for j in 1...2 { facet.addLine(to: point(a0 + step * Double(j) / 2 + .pi / 2, R)) }
+                for j in (0...2).reversed() { facet.addLine(to: point(a0 + step * Double(j) / 2 + .pi / 2, rIn)) }
+                facet.closeSubpath()
+                c.fill(facet, with: .color(color(mix(dark, lit, b))))
+            }
+        }
+        var gripRing = circle(R); gripRing.addPath(circle(rIn))
+        c.fill(gripRing, with: .radialGradient(Gradient(stops: [
+            .init(color: .black.opacity(0.45), location: 0), .init(color: .clear, location: 0.25),
+            .init(color: .clear, location: 0.8), .init(color: .black.opacity(0.55), location: 1)]),
+            center: .zero, startRadius: rIn, endRadius: R), style: FillStyle(eoFill: true))
+        c.stroke(circle(R - 0.3), with: .linearGradient(Gradient(stops: [
+            .init(color: .white.opacity(0.35), location: 0), .init(color: .clear, location: 0.5),
+            .init(color: .black.opacity(0.4), location: 1)]),
+            startPoint: CGPoint(x: -R, y: -R), endPoint: CGPoint(x: R, y: R)), lineWidth: 0.7)
+        // collar
+        c.fill(circle(rIn), with: .linearGradient(Gradient(colors: [color(rgb(0x454c56)), color(rgb(0x08090b))]),
+                                                 startPoint: CGPoint(x: -R, y: -R), endPoint: CGPoint(x: R, y: R)))
+        // turned (anodised) aluminium: conic sheen with two highlights, then turning marks
+        let r = R * 0.8
+        let hi = color(shade(face, 0.78)), mid = color(shade(face, 0.12)), lo = color(shade(face, -0.38))
+        c.fill(circle(r), with: .conicGradient(Gradient(stops: [
+            .init(color: mid, location: 0), .init(color: hi, location: 0.08), .init(color: mid, location: 0.18),
+            .init(color: lo, location: 0.32), .init(color: mid, location: 0.5), .init(color: hi, location: 0.58),
+            .init(color: mid, location: 0.68), .init(color: lo, location: 0.82), .init(color: mid, location: 1)]),
+            center: .zero, angle: .radians(light + .pi / 2)))
+        var turning = CGFloat(1.2), band = 0
+        while turning < r {
+            c.stroke(circle(turning), with: .color(band % 3 == 0 ? .black.opacity(0.07) : .white.opacity(0.05)), lineWidth: 0.35)
+            turning += 0.55; band += 1
+        }
+        c.fill(circle(r), with: .radialGradient(Gradient(colors: [.clear, .black.opacity(0.35)]),
+                                               center: .zero, startRadius: r * 0.7, endRadius: r))
+        // painted pointer with its engraving shadow
+        let a = (-135 + max(0, min(1, value)) * 270) * .pi / 180
+        let w = max(1.4, R * 0.075)
+        for (offset, paint) in [(CGFloat(0.35), Color.black.opacity(0.55)), (0, color(pointer))] {
+            var line = Path()
+            let shift = CGPoint(x: offset, y: offset)
+            let p1 = point(a, R * 0.45), p2 = point(a, R * 0.74)
+            line.move(to: CGPoint(x: p1.x + shift.x, y: p1.y + shift.y))
+            line.addLine(to: CGPoint(x: p2.x + shift.x, y: p2.y + shift.y))
+            c.stroke(line, with: .color(paint), style: StrokeStyle(lineWidth: offset > 0 ? w + 0.8 : w, lineCap: .round))
+        }
+    }
+
+    /// Recessed fader slot along x = cx between y0 and y1.
+    static func faderSlot(_ c: GraphicsContext, cx: CGFloat, y0: CGFloat, y1: CGFloat) {
+        let outer = Path(roundedRect: CGRect(x: cx - 3.2, y: y0, width: 6.4, height: y1 - y0), cornerRadius: 3.2)
+        c.fill(outer, with: .linearGradient(Gradient(stops: [
+            .init(color: color(rgb(0x02050a)), location: 0), .init(color: color(rgb(0x1b2533)), location: 0.25),
+            .init(color: color(rgb(0x3f4b5b)), location: 0.75), .init(color: color(rgb(0xa7b3c2)), location: 1)]),
+            startPoint: CGPoint(x: cx - 3.2, y: 0), endPoint: CGPoint(x: cx + 3.2, y: 0)))
+        let gap = Path(roundedRect: CGRect(x: cx - 2, y: y0 + 1.2, width: 4, height: y1 - y0 - 2.4), cornerRadius: 2)
+        c.fill(gap, with: .linearGradient(Gradient(stops: [
+            .init(color: .black, location: 0), .init(color: color(rgb(0x05080d)), location: 0.7),
+            .init(color: color(rgb(0x1d2735)), location: 1)]),
+            startPoint: CGPoint(x: cx - 2, y: 0), endPoint: CGPoint(x: cx + 2, y: 0)))
+    }
+
+    /// 20 × 28 pt fader cap centred on (cx, cy): two finger scoops around an index groove.
+    static func faderCap(_ c: GraphicsContext, cx: CGFloat, cy: CGFloat, master: Bool) {
+        let top = master ? rgb(0x4a4f57) : rgb(0xd3d7dc), mid = master ? rgb(0x24282e) : rgb(0x9da3aa)
+        let low = master ? rgb(0x0d0f12) : rgb(0x5f656c), index = master ? rgb(0xe0463a) : rgb(0x15181c)
+        let x = cx - 10, y = cy - 14
+        let body = Path(roundedRect: CGRect(x: x, y: y, width: 20, height: 28), cornerRadius: 2.4)
+        c.drawLayer { layer in
+            layer.addFilter(.shadow(color: .black.opacity(0.8), radius: 2.5, x: 1.2, y: 4))
+            layer.fill(body, with: .color(color(low)))
+        }
+        var cap = c
+        cap.clip(to: body)
+        for (a, b) in [(y + 0.8, y + 12.6), (y + 15.4, y + 24.6)] {
+            cap.fill(Path(CGRect(x: x, y: a, width: 20, height: b - a)), with: .linearGradient(Gradient(stops: [
+                .init(color: color(shade(top, 0.06)), location: 0), .init(color: color(low), location: 0.18),
+                .init(color: color(mid), location: 0.62), .init(color: color(shade(top, 0.2)), location: 1)]),
+                startPoint: CGPoint(x: 0, y: a), endPoint: CGPoint(x: 0, y: b)))
+        }
+        cap.fill(Path(CGRect(x: x, y: y + 24.6, width: 20, height: 3.4)), with: .linearGradient(
+            Gradient(colors: [color(mid), .black]), startPoint: CGPoint(x: 0, y: y + 24.6), endPoint: CGPoint(x: 0, y: y + 28)))
+        cap.fill(Path(CGRect(x: x, y: y + 12.6, width: 20, height: 2.8)), with: .color(color(shade(mid, 0.1))))
+        cap.fill(Path(CGRect(x: x, y: y, width: 20, height: 28)), with: .linearGradient(Gradient(stops: [
+            .init(color: .white.opacity(0.22), location: 0), .init(color: .clear, location: 0.12),
+            .init(color: .clear, location: 0.85), .init(color: .black.opacity(0.45), location: 1)]),
+            startPoint: CGPoint(x: x, y: 0), endPoint: CGPoint(x: x + 20, y: 0)))
+        cap.fill(Path(CGRect(x: x + 0.6, y: y + 13.1, width: 18.8, height: 1.9)), with: .color(.black.opacity(0.6)))
+        cap.fill(Path(CGRect(x: x + 0.9, y: y + 13.35, width: 18.2, height: 1.25)), with: .color(color(index)))
+        var edge = Path(); edge.move(to: CGPoint(x: x + 2, y: y + 0.45)); edge.addLine(to: CGPoint(x: x + 18, y: y + 0.45))
+        c.stroke(edge, with: .color(.white.opacity(0.18)), lineWidth: 0.5)
+    }
 }
 
 struct SaffireOutputPanel: Identifiable {
@@ -356,7 +521,7 @@ struct SaffireMixerView: View {
             HStack(spacing: 12) {
                 SaffireFader(value: Binding(get: { viewModel.masterLevels[selectedMix] ?? 0 }, set: {
                     viewModel.setMaster(selectedMix, db: $0)
-                }), range: -60...0)
+                }), range: -60...0, master: true)
                 HStack(spacing: 3) {
                     ForEach(viewModel.layout.mix(selectedMix), id: \.self) { output in
                         SaffireMeter(state: viewModel.meterState, source: .mix(output))
@@ -776,65 +941,41 @@ private extension View { func saffirePanel() -> some View { modifier(SaffirePane
 
 // Native tracking keeps slider drags responsive and handles double-clicks
 // without the first click consuming the reset gesture.
-private final class SaffireBalanceSliderCell:NSSliderCell {
-    override func drawBar(inside rect:NSRect,flipped:Bool) {
-        let midY=controlView?.bounds.midY ?? rect.midY
-        let track=NSRect(x:rect.minX,y:midY-1.5,width:rect.width,height:3)
-        NSColor(calibratedRed:0.40,green:0.48,blue:0.59,alpha:isEnabled ? 1:0.45).setFill()
-        NSBezierPath(roundedRect:track,xRadius:1.5,yRadius:1.5).fill()
-    }
-    override func drawKnob(_ rect:NSRect) {
-        let midY=controlView?.bounds.midY ?? rect.midY
-        let cap=NSRect(x:rect.midX-7,y:midY-5,width:14,height:10)
-        NSColor(calibratedRed:0.66,green:0.73,blue:0.82,alpha:isEnabled ? 1:0.45).setFill()
-        let path=NSBezierPath(roundedRect:cap,xRadius:2,yRadius:2)
-        path.fill()
-        NSColor(calibratedRed:0.08,green:0.14,blue:0.24,alpha:1).setStroke()
-        path.lineWidth=0.5;path.stroke()
-    }
-}
-private final class SaffireBalanceSlider:NSSlider {
-    override func draw(_ dirtyRect:NSRect) {
-        // Draw outside the native cell's bar clipping area; the cap covers
-        // the middle while both ends remain visible for alignment.
-        let marker=NSBezierPath()
-        marker.move(to:NSPoint(x:bounds.midX,y:bounds.midY-8))
-        marker.line(to:NSPoint(x:bounds.midX,y:bounds.midY+8))
-        marker.lineWidth=1
-        NSColor(calibratedRed:0.12,green:0.25,blue:0.42,alpha:1).setStroke()
-        marker.stroke()
-        super.draw(dirtyRect)
-    }
-    override func mouseDown(with event:NSEvent) {
-        if event.clickCount==2,isEnabled {
-            doubleValue=0
-            sendAction(action,to:target)
-            return
-        }
-        super.mouseDown(with:event)
-    }
-}
-private struct SaffireBalanceSliderView:NSViewRepresentable {
+/// Pan (mono) or balance (stereo) pot: -1 left … 0 centre … 1 right.
+private struct SaffirePanKnob:View {
     @Binding var value:Double
     @Environment(\.isEnabled) private var enabled
-    func makeCoordinator()->Coordinator {Coordinator(self)}
-    func makeNSView(context:Context)->SaffireBalanceSlider {
-        let slider=SaffireBalanceSlider(value:value,minValue:-1,maxValue:1,target:context.coordinator,action:#selector(Coordinator.changed(_:)))
-        slider.cell=SaffireBalanceSliderCell()
-        slider.minValue = -1;slider.maxValue=1;slider.doubleValue=value
-        slider.target=context.coordinator;slider.action=#selector(Coordinator.changed(_:))
-        slider.controlSize = .mini;slider.isContinuous=true
-        slider.setAccessibilityLabel("Balance")
-        return slider
-    }
-    func updateNSView(_ slider:SaffireBalanceSlider,context:Context) {
-        context.coordinator.owner=self
-        slider.doubleValue=value;slider.isEnabled=enabled
-    }
-    final class Coordinator:NSObject {
-        var owner:SaffireBalanceSliderView
-        init(_ owner:SaffireBalanceSliderView) {self.owner=owner}
-        @objc func changed(_ sender:NSSlider) {owner.value=sender.doubleValue}
+    @State private var dragStart:Double?
+    var body:some View {
+        Canvas { context,size in
+            var c=context
+            let s:CGFloat=14
+            c.translateBy(x:size.width/2,y:size.height/2)
+            // Centre detent drawn longest and brightest; L and R printed at the ends.
+            for i in 0..<11 {
+                let a=(-135+Double(i)*27) * .pi/180, centre=i==5, end=i==0||i==10
+                let r1=centre ? s*0.9:(end ? s*0.95:s), r2=centre ? s*1.22:s*1.12
+                var tick=Path()
+                tick.move(to:CGPoint(x:sin(a)*r1,y:-cos(a)*r1));tick.addLine(to:CGPoint(x:sin(a)*r2,y:-cos(a)*r2))
+                c.stroke(tick,with:.color(Color(red:0.91,green:0.94,blue:0.98).opacity(centre ? 1:(end ? 0.85:0.45))),
+                         style:StrokeStyle(lineWidth:centre ? 1.6:(end ? 1.3:0.9),lineCap:.round))
+            }
+            let legend={(t:String) in Text(t).font(.system(size:7.5,weight:.semibold,design:.rounded)).foregroundColor(SaffireTheme.secondary)}
+            c.draw(legend("L"),at:CGPoint(x:-s*0.98,y:s*0.98),anchor:.trailing)
+            c.draw(legend("R"),at:CGPoint(x:s*0.98,y:s*0.98),anchor:.leading)
+            SaffireHardware.knob(c,radius:s*0.78,value:(max(-1,min(1,value))+1)/2,face:SaffireHardware.Tint.aluminium,
+                                 pointer:SaffireHardware.pointerRed,teeth:24)
+        }.frame(width:46,height:35).contentShape(Rectangle()).opacity(enabled ? 1:0.45)
+            .gesture(DragGesture(minimumDistance:0).onChanged { drag in
+                if dragStart==nil {dragStart=value}
+                let next=max(-1,min(1,(dragStart ?? value)-drag.translation.height/60))
+                value=abs(next)<0.02 ? 0:next   // light centre detent
+            }.onEnded {_ in dragStart=nil})
+            .simultaneousGesture(TapGesture(count:2).onEnded {value=0})
+            .accessibilityElement().accessibilityAddTraits(.allowsDirectInteraction)
+            .accessibilityAdjustableAction { direction in
+                value=max(-1,min(1,value+(direction == .increment ? 0.05:-0.05)))
+            }
     }
 }
 private struct SaffireBalanceControl:View {
@@ -847,14 +988,7 @@ private struct SaffireBalanceControl:View {
         return String(format:"%@ %.0f%%",value<0 ? "L":"R",abs(value)*100)
     }
     var body:some View {
-        VStack(spacing:2) {
-            SaffireBalanceSliderView(value:$value).frame(height:16)
-            HStack {
-                Text("L");Spacer()
-                Text("C").fontWeight(.bold)
-                Spacer();Text("R")
-            }.font(.system(size:8,design:.monospaced)).foregroundStyle(SaffireTheme.secondary)
-        }
+        SaffirePanKnob(value:$value).frame(maxWidth:.infinity)
         .overlay(alignment:.top) {
             if hovering {
                 Text(readout).font(.system(size:9,weight:.medium,design:.monospaced))
@@ -876,28 +1010,35 @@ private struct SaffireBalanceControl:View {
 private struct SaffireFader: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
+    var master = false
     @State private var dragAnchor: Double?
     var body: some View {
         GeometryReader { geometry in
             let height = max(1, geometry.size.height - 28)
             let fraction = max(0, min(1, (value - range.lowerBound) / (range.upperBound - range.lowerBound)))
-            ZStack(alignment: .top) {
-                RoundedRectangle(cornerRadius: 3).fill(SaffireTheme.background).frame(width: 6)
-                    .padding(.vertical, 14)
-                ForEach([-60, -30, -12, -6, 0, 6, 12].filter { range.contains(Double($0)) }, id: \.self) { db in
-                    let y = (1 - (Double(db) - range.lowerBound) / (range.upperBound - range.lowerBound)) * height + 14
-                    HStack(spacing: 4) {
-                        Text(db == -60 ? "∞" : "\(db)").font(.system(size: 7, design: .monospaced))
-                            .foregroundStyle(SaffireTheme.secondary).frame(width: 16, alignment: .trailing)
-                        Rectangle().fill(Color.white.opacity(db == 0 ? 0.5 : 0.12)).frame(width: 14, height: 1)
-                    }.frame(maxWidth: .infinity, alignment: .leading).position(x: geometry.size.width / 2, y: y)
+            Canvas { context, size in
+                let span = range.upperBound - range.lowerBound
+                let position = { (db: Double) in (1 - (db - range.lowerBound) / span) * height + 14 }
+                // The slot sits right of centre to leave room for the printed scale.
+                let cx = size.width / 2 + 5
+                let legend = Color(red: 0.84, green: 0.89, blue: 0.95)
+                for db in [-50.0, -40, -20, -9, -3, 3, 9] where db > range.lowerBound && db < range.upperBound {
+                    let y = position(db)
+                    context.fill(Path(CGRect(x: cx - 9, y: y - 0.35, width: 5, height: 0.7)), with: .color(legend.opacity(0.38)))
+                    context.fill(Path(CGRect(x: cx + 4, y: y - 0.35, width: 5, height: 0.7)), with: .color(legend.opacity(0.38)))
                 }
-                RoundedRectangle(cornerRadius: 4)
-                    .fill(LinearGradient(colors: SaffireTheme.faderCap, startPoint: .top, endPoint: .bottom))
-                    .frame(width: 20, height: 28)
-                    .overlay { Rectangle().fill(SaffireTheme.background).frame(height: 2).padding(.horizontal, 2) }
-                    .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
-                    .offset(y: (1 - fraction) * height)
+                for db in [-60, -30, -12, -6, 0, 6, 12] where range.contains(Double(db)) {
+                    let y = position(Double(db)), unity = db == 0
+                    context.draw(Text(db == -60 ? "∞" : (db > 0 ? "+\(db)" : "\(db)"))
+                        .font(.system(size: 7, weight: .semibold, design: .rounded))
+                        .foregroundColor(unity ? Color(red: 0.93, green: 0.96, blue: 0.98) : legend.opacity(0.8)),
+                        at: CGPoint(x: cx - 11, y: y), anchor: .trailing)
+                    context.fill(Path(CGRect(x: cx - (unity ? 10 : 8), y: y - (unity ? 0.7 : 0.45),
+                                             width: unity ? 20 : 16, height: unity ? 1.4 : 0.9)),
+                                 with: .color(Color(red: 0.93, green: 0.96, blue: 0.98).opacity(unity ? 0.92 : 0.55)))
+                }
+                SaffireHardware.faderSlot(context, cx: cx, y0: 9, y1: size.height - 9)
+                SaffireHardware.faderCap(context, cx: cx, cy: (1 - fraction) * height + 14, master: master)
             }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
@@ -976,18 +1117,30 @@ private struct SaffireMonitorKnob: View {
     var accessibilityName = "Monitor 1 and 2 level"
     @State private var dragStart: Double?
     var body: some View {
-        let scale = diameter / 124
-        ZStack {
-            Circle().trim(from: 0.125, to: 0.875).stroke(SaffireTheme.background, style: StrokeStyle(lineWidth: 5 * scale, lineCap: .round))
-                .rotationEffect(.degrees(90))
-            Circle().trim(from: 0.125, to: 0.125 + max(0, min(127, value)) / 127 * 0.75)
-                .stroke(SaffireTheme.accent, style: StrokeStyle(lineWidth: 4 * scale, lineCap: .round)).rotationEffect(.degrees(90))
-            Circle().fill(LinearGradient(colors: [SaffireTheme.raised, SaffireTheme.background], startPoint: .topLeading, endPoint: .bottomTrailing))
-                .padding(10 * scale).overlay { Circle().stroke(SaffireTheme.border).padding(10 * scale) }
-            Capsule().fill(Color.white).frame(width: 3 * scale, height: 14 * scale).offset(y: -35 * scale)
-                .rotationEffect(.degrees(-135 + value / 127 * 270))
-            Text("\(Int(value / 127 * 100))%").font(.system(size: max(9, 19 * scale), weight: .medium, design: .rounded)).monospacedDigit()
+        let fraction = max(0, min(127, value)) / 127
+        Canvas { context, size in
+            var c = context
+            let s = size.width / 2, large = diameter > 80
+            c.translateBy(x: s, y: s)
+            if large {
+                // 0–10 legend around the scale; the level sits in the scale's open bottom.
+                SaffireHardware.scale(c, count: 21, majorEvery: 2, inner: s * 0.79, outer: s * 0.86, width: 1.3)
+                for i in 0...10 {
+                    let a = (-135 + Double(i) * 27) * .pi / 180
+                    c.draw(Text("\(i)").font(.system(size: s * 0.105, weight: .semibold, design: .rounded))
+                        .foregroundColor(SaffireTheme.secondary),
+                           at: CGPoint(x: sin(a) * s * 0.935, y: -cos(a) * s * 0.935))
+                }
+                c.draw(Text("\(Int(fraction * 100))%").font(.system(size: s * 0.12, weight: .medium, design: .monospaced))
+                    .foregroundColor(Color(red: 0.93, green: 0.96, blue: 0.98)), at: CGPoint(x: 0, y: s * 0.9))
+            } else {
+                SaffireHardware.scale(c, count: 11, majorEvery: 5, inner: s * 0.87, outer: s * 0.98, width: 1.3)
+            }
+            SaffireHardware.knob(c, radius: large ? s * 0.72 : s * 0.8, value: fraction,
+                                 face: SaffireHardware.Tint.aluminium, pointer: SaffireHardware.pointerRed,
+                                 teeth: large ? 84 : 30)
         }.frame(width: diameter, height: diameter).contentShape(Circle())
+            .help("\(Int(fraction * 100))%")
             .gesture(DragGesture(minimumDistance: 0).onChanged { gesture in
                 if dragStart == nil { dragStart = value }
                 value = max(0, min(127, (dragStart ?? value) - gesture.translation.height * 0.65)).rounded()

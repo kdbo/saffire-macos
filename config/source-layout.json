@@ -698,12 +698,12 @@
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
-      "sha256": "11b4a721f15c2e1f673ebc132cba888f2925e92a30a2cc66188d1dc67e0af06a"
+      "sha256": "a5f490bba732000070cd2dfe54ed4fc8826b86bcd9d319bb69bbe4205ab18b25"
     },
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "06ea61cf118ef89bce80f3c4cd8130ebcff61ed0fa5caa0227a10043fa7882af"
+      "sha256": "08d6b8a983524124e0f4257dfc3b9d36e21f69fb012c6c216b7aa890dcf68b1d"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",

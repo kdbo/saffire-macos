@@ -50,30 +50,13 @@ struct SaffireLiveFXKnob:View {
 
     private var dial:some View {
         Canvas { context,size in
-            let center=CGPoint(x:size.width/2,y:size.height/2)
-            let radius=size.width/2
-            func point(_ angle:Double,_ distance:CGFloat)->CGPoint {
-                let radians=angle * .pi/180
-                return CGPoint(x:center.x+CGFloat(sin(radians))*distance,y:center.y-CGFloat(cos(radians))*distance)
-            }
-            let rect=CGRect(origin:.zero,size:size)
-            let rim=rect.insetBy(dx:compact ? 3 : 7,dy:compact ? 3 : 7)
-            context.fill(Path(ellipseIn:rim),with:.linearGradient(Gradient(colors:[Color(red:0.82,green:0.87,blue:0.92),Color(red:0.34,green:0.42,blue:0.53)]),startPoint:rim.origin,endPoint:CGPoint(x:rim.maxX,y:rim.maxY)))
-            for tick in 0..<11 {
-                let major=tick.isMultiple(of:5)
-                let angle = -135+Double(tick)*27
-                var line=Path()
-                line.move(to:point(angle,radius-(major ? 0.5:1.5)))
-                line.addLine(to:point(angle,radius-(major ? 6:4)))
-                context.stroke(line,with:.color(SaffireTheme.background),style:StrokeStyle(lineWidth:major ? 3:2.5,lineCap:.round))
-                context.stroke(line,with:.color(Color.white.opacity(major ? 0.95:0.7)),style:StrokeStyle(lineWidth:major ? 1.8:1.2,lineCap:.round))
-            }
-            let cap=rect.insetBy(dx:compact ? 4 : 9,dy:compact ? 4 : 9)
-            context.fill(Path(ellipseIn:cap),with:.linearGradient(Gradient(colors:[Color(red:0.72,green:0.78,blue:0.85),Color(red:0.38,green:0.47,blue:0.58)]),startPoint:cap.origin,endPoint:CGPoint(x:cap.minX,y:cap.maxY)))
-            context.stroke(Path(ellipseIn:cap),with:.color(.white.opacity(0.4)),lineWidth:0.5)
-            let angle = -135+normalized*270
-            var pointer=Path();pointer.move(to:point(angle,compact ? 4 : 6));pointer.addLine(to:point(angle,compact ? 14 : 17))
-            context.stroke(pointer,with:.color(Color(red:0.025,green:0.06,blue:0.12)),style:StrokeStyle(lineWidth:compact ? 2.2 : 2.5,lineCap:.round))
+            // Built like the monitor knob; the turned face is anodised in this knob's function colour.
+            var c=context
+            let s=size.width/2
+            c.translateBy(x:s,y:s)
+            SaffireHardware.scale(c,count:11,majorEvery:5,inner:s*0.86,outer:s*0.98,width:compact ? 1.3 : 1.15)
+            SaffireHardware.knob(c,radius:s*0.8,value:normalized,face:SaffireHardware.Tint.function(title),
+                                 pointer:SaffireHardware.rgb(0xf4f7fa),teeth:compact ? 30 : 40)
         }.frame(width:compact ? 40 : 54,height:compact ? 40 : 54).contentShape(Circle())
                 .gesture(DragGesture(minimumDistance:3).onChanged { point in
                     if dragStart==nil {dragStart=normalized}
