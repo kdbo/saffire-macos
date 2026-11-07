@@ -33,8 +33,11 @@ import Foundation
             assert(!notices.contains(0x1e),"Audition must not store flash")
             io.word(app+0x5e4,(12<<2)|(23<<18))
             let reduction=try io.readSaffireGainReduction(after);assert(reduction==[12,23])
+            assert(io.writes.last!.0==app+0x5ec && SaffireWire.word(io.writes.last!.1,0)==0x1d,"An active compressor latches the next reading")
             io.word(app+0x78,0)
+            let latched=io.writes.count
             let disabled=try io.readSaffireGainReduction(after);assert(disabled==[0,0])
+            assert(io.writes.count==latched,"Without an active compressor the meter tick sends no DSP notice")
             var invalid=state;invalid.dsp[0].q[0]=Double.nan
             let count=io.writes.count
             fails {_ = try io.changeSaffireEffects(.init(previous:state,current:invalid,forceFX:true),snapshot:after)}

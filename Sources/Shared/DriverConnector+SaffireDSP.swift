@@ -331,14 +331,18 @@ extension ASFWDriverConnector {
     }
     func readSaffireGainReduction(_ state:SaffireMixerSnapshot) throws -> [Double] {
         guard state.device.modelId==8 else {return [0,0]}
-        let status=try saffireEffectsRead(state,offset:0x70,count:8)
+        // Mode, status and compressor flags in one read. The meter timer runs
+        // this 20 times a second; without an active compressor the result is
+        // zero, so the latch handshake below is skipped.
+        let status=try saffireEffectsRead(state,offset:0x70,count:12)
         guard SaffireWire.word(status,0)&1==0,SaffireWire.word(status,4)&3==1 else {return [0,0]}
+        let flags=SaffireWire.word(status,8)
+        guard flags & (2 | 2<<16) != 0 else {return [0,0]}
         // Original getFxMeters reads the previous packed result, requests the
         // next latch with 0x1d, then extracts the two six-bit GR indications.
         let packed=try saffireEffectsRead(state,offset:0x5e4,count:4)
         try saffireEffectsNotice(state,value:0x1d)
         let value=SaffireWire.word(packed,0)
-        let flags=SaffireWire.word(try saffireEffectsRead(state,offset:0x78,count:4),0)
         return [flags & 2 != 0 ? Double((value>>2)&0x3f):0,flags & (2<<16) != 0 ? Double((value>>18)&0x3f):0]
     }
 }

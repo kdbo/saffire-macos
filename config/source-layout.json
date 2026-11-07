@@ -143,7 +143,7 @@
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireDSP.swift",
-      "sha256": "3f59337c191bee741249f32fa31379f3b62ef823f23300e8954f549cab88bb08"
+      "sha256": "122ae9207ccc4d9aec355d3aafe4659c0e5babc94a9e01afc1faa913811a4fdb"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
