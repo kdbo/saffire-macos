@@ -149,29 +149,19 @@ struct SaffireLiveFXControls:View {
                 Spacer()
                 toggle("EQ after comp",index,\.eqAfterCompressor).font(.caption2)
             }.frame(height:14)
-            HStack(alignment:.top,spacing:8) {
+            HStack(alignment:.top,spacing:10) {
                 VStack(alignment:.leading,spacing:8) {
                     toggle("EQ",index,\.eq).frame(height:14)
                     HStack(alignment:.top,spacing:4) {
-                        ForEach(0..<4,id:\.self){band in eqBand(index,band)}
+                        ForEach(0..<4,id:\.self){band in eqBand(index,band).fxBay()}
                         VStack(spacing:6) {
                             Text("I/O").font(.caption.bold()).frame(height:14)
                             Color.clear.frame(height:16)
                             knob("Input",index,\.eqInputGain,-18...18,unit:"dB")
                             knob("Output",index,\.eqOutput,-36...36,unit:"dB")
-                        }.frame(width:76,height:228,alignment:.top)
-                    }.overlay {
-                        GeometryReader { geometry in
-                            Path { path in
-                                for boundary in 1...4 {
-                                    let x=(geometry.size.width+4)/5*CGFloat(boundary)-2
-                                    path.move(to:CGPoint(x:x,y:2));path.addLine(to:CGPoint(x:x,y:geometry.size.height-2))
-                                }
-                            }.stroke(SaffireTheme.border.opacity(0.65),lineWidth:0.5)
-                        }.allowsHitTesting(false)
+                        }.frame(width:76,height:228,alignment:.top).fxBay()
                     }
-                }.frame(width:396)
-                Rectangle().fill(SaffireTheme.border).frame(width:0.5,height:250)
+                }.frame(width:396).fxSection()
                 VStack(alignment:.leading,spacing:8) {
                     HStack(spacing:4) {
                         toggle("Comp",index,\.compressor)
@@ -192,8 +182,8 @@ struct SaffireLiveFXControls:View {
                             knob("Input",index,\.compressorInputGain,-18...18,unit:"dB")
                         }
                     }
-                }.frame(width:160)
-            }.frame(height:250,alignment:.top)
+                }.frame(width:160,height:250,alignment:.top).fxSection()
+            }.frame(height:262,alignment:.top)
         }.padding(8).background(fxPanel,in:RoundedRectangle(cornerRadius:6))
     }
     private func eqBand(_ channel:Int,_ band:Int)->some View {
@@ -396,5 +386,19 @@ struct SaffireLiveReverbControls:View {
         SaffireLiveFXBound(state:state,read:{state.session[keyPath:path]*100},write:{v in state.update{$0[keyPath:path]=v/100}}) {
             SaffireLiveFXKnob(title:title,value:$0,range:range,unit:"%",integerDisplay:true,reset:reset)
         }
+    }
+}
+
+private extension View {
+    /// One EQ band (or the I/O column): a recessed bay, so the bands read as separate.
+    func fxBay()->some View {
+        background(RoundedRectangle(cornerRadius:6).fill(Color.black.opacity(0.2)))
+            .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.white.opacity(0.07),lineWidth:0.5))
+    }
+    /// A section of the channel (EQ, compressor) on its own panel.
+    func fxSection()->some View {
+        padding(6)
+            .background(RoundedRectangle(cornerRadius:8).fill(SaffireTheme.raised.opacity(0.3)))
+            .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(SaffireTheme.border,lineWidth:1))
     }
 }

@@ -184,6 +184,22 @@ enum SaffireHardware {
     }
 }
 
+/// Recessed level window, like the readout beside a console's master section.
+struct SaffireLevelReadout: View {
+    let text: String
+    var compact = false
+    @Environment(\.isEnabled) private var enabled
+    var body: some View {
+        Text(text).font(.system(size: compact ? 10 : 13, weight: .semibold, design: .monospaced)).monospacedDigit()
+            .foregroundStyle(enabled ? SaffireTheme.accent : SaffireTheme.secondary)
+            .lineLimit(1)
+            .padding(.horizontal, compact ? 5 : 8).padding(.vertical, compact ? 2 : 3)
+            .frame(minWidth: compact ? 42 : 76)
+            .background(RoundedRectangle(cornerRadius: 4).fill(Color.black.opacity(0.55)))
+            .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(Color.white.opacity(0.1), lineWidth: 0.5))
+    }
+}
+
 struct SaffireOutputPanel: Identifiable {
     var title: String
     var content: AnyView
@@ -529,8 +545,8 @@ struct SaffireMixerView: View {
                 }.frame(width: 19)
             }.frame(height: 188)
             let db = viewModel.masterLevels[selectedMix] ?? 0
-            Text(db <= -60 ? "−∞ dB" : String(format: "%.1f dB", db))
-                .font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(SaffireTheme.accent)
+            SaffireLevelReadout(text: db <= -60 ? "−∞ dB" : String(format: "%.1f dB", db))
+                .accessibilityLabel("Mix level")
             stripButton("MUTE", active: viewModel.mutedMixes.contains(selectedMix), color: .red) {
                 viewModel.toggleMixMute(selectedMix)
             }
@@ -682,6 +698,9 @@ struct SaffireMixerView: View {
                 get: { Double(viewModel.monitorValue(state)) },
                 set: { viewModel.monitorLevel(Int($0)) }))
                 .disabled(state.outputs.monitorChannels.isEmpty || ([5,6,222].contains(state.device.modelId) && state.outputs.monitorChannels.contains(where: { state.outputs.hardwareControlled($0) })))
+            SaffireLevelReadout(text: state.outputs.monitorChannels.isEmpty ? "—" : "\(Int(Double(viewModel.monitorValue(state)) / 127 * 100))%")
+                .disabled(state.outputs.monitorChannels.isEmpty)
+                .accessibilityLabel("Monitor level")
             if [5,6,222].contains(state.device.modelId) {
                 stripButton("H/W CONTROL", active: !state.outputs.monitorChannels.isEmpty && state.outputs.monitorChannels.allSatisfy { state.outputs.hardwareControlled($0) }, color: SaffireTheme.accent) {
                     viewModel.monitorHardwareControl()
@@ -723,7 +742,12 @@ struct SaffireMixerView: View {
                 diameter: 44, accessibilityName: "\(title) level")
                 .disabled([5,6,222].contains(state.device.modelId) && state.outputs.hardwareControlled(output))
             VStack(alignment: .leading, spacing: 4) {
-                Text(title).font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(title).font(.system(size: 10, weight: .semibold)).lineLimit(1)
+                    Spacer(minLength: 0)
+                    SaffireLevelReadout(text: "\(Int(Double(state.outputs.level(output)) / 127 * 100))%", compact: true)
+                        .accessibilityLabel("\(title) level")
+                }
                 Toggle("Mute", isOn: Binding(get: { state.outputs.muted(output) }, set: {
                     viewModel.change(.mute(output, $0))
                 }))
@@ -1123,7 +1147,7 @@ private struct SaffireMonitorKnob: View {
             let s = size.width / 2, large = diameter > 80
             c.translateBy(x: s, y: s)
             if large {
-                // 0–10 legend around the scale; the level sits in the scale's open bottom.
+                // 0–10 legend around the scale; the level is shown in the readout below.
                 SaffireHardware.scale(c, count: 21, majorEvery: 2, inner: s * 0.79, outer: s * 0.86, width: 1.3)
                 for i in 0...10 {
                     let a = (-135 + Double(i) * 27) * .pi / 180
@@ -1131,8 +1155,6 @@ private struct SaffireMonitorKnob: View {
                         .foregroundColor(SaffireTheme.secondary),
                            at: CGPoint(x: sin(a) * s * 0.935, y: -cos(a) * s * 0.935))
                 }
-                c.draw(Text("\(Int(fraction * 100))%").font(.system(size: s * 0.12, weight: .medium, design: .monospaced))
-                    .foregroundColor(Color(red: 0.93, green: 0.96, blue: 0.98)), at: CGPoint(x: 0, y: s * 0.9))
             } else {
                 SaffireHardware.scale(c, count: 11, majorEvery: 5, inner: s * 0.87, outer: s * 0.98, width: 1.3)
             }
