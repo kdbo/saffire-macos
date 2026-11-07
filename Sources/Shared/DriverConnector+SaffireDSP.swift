@@ -67,7 +67,7 @@ extension ASFWDriverConnector {
         let actions=try SaffireEffectsCodec.plan(change,hardware:hardware)
         if change.current.dspMode=="VRM" {
             let scene="room=\(change.current.vrmRoomUID ?? 0) speaker=\(change.current.vrmSpeakerUID ?? 0) position=\(change.current.vrmPositionUID ?? 0) rate=\(change.current.rate)"
-            saffireDSPLogger.info("VRM request \(scene,privacy:.public)")
+            saffireDSPLogger.notice("VRM request \(scene,privacy:.public)")
         }
         // Validate the complete plan before any register or mode is changed.
         for action in actions {
@@ -100,7 +100,7 @@ extension ASFWDriverConnector {
             }
             fresh=routed
             let routeSummary=coefficientRoutes.map {"0x\(String($0.destination,radix:16))<-0x\(String($0.source,radix:16))"}.joined(separator:" ")
-            saffireDSPLogger.info("DSP mode routing verified: \(routeSummary,privacy:.public)")
+            saffireDSPLogger.notice("DSP mode routing verified: \(routeSummary,privacy:.public)")
         }
         // Cold FX initialization stages coefficients before boot, then the
         // plan replays its notifications once the DSP reports running.
@@ -111,7 +111,7 @@ extension ASFWDriverConnector {
             case .write(let offset,let bytes):
                 if change.current.dspMode=="VRM",bytes.count>4096 {
                     let summary="offset=0x\(String(offset,radix:16)) bytes=\(bytes.count) sha256=\(SHA256.hash(data:bytes).map {String(format:"%02x",$0)}.joined())"
-                    saffireDSPLogger.info("VRM coefficient transfer \(summary,privacy:.public)")
+                    saffireDSPLogger.notice("VRM coefficient transfer \(summary,privacy:.public)")
                 }
                 for start in stride(from:0,to:bytes.count,by:512) {
                     if !interactive {try saffireEffectsCheckClock(fresh)}
@@ -144,6 +144,9 @@ extension ASFWDriverConnector {
                     Thread.sleep(forTimeInterval:0.02)
                 }
                 guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within fifteen seconds.")}
+                // MixControl also waits 100 ms after DSP_REBOOT before its next
+                // command; the program can report running before it handles one.
+                Thread.sleep(forTimeInterval:0.1)
                 awaitingInitialBoot=false
             }
         }
@@ -167,7 +170,7 @@ extension ASFWDriverConnector {
         }
         if change.current.dspMode=="VRM" {
             let actualState="mode=\(actual.mode) status=0x\(String(actual.word(0x74),radix:16)) room=\(actual.word(0x5d0)) speaker=\(actual.word(0x5d8)) position=\(actual.word(0x5d4))"
-            saffireDSPLogger.info("VRM transfer completed \(actualState,privacy:.public)")
+            saffireDSPLogger.notice("VRM transfer completed \(actualState,privacy:.public)")
         }
         result.effectsHardware?.savedParameters=change.current
         return result
@@ -212,7 +215,7 @@ extension ASFWDriverConnector {
         while true {
             let message=try saffireEffectsRead(state,offset:model.noticeOffset,count:4)
             if SaffireWire.word(message,0)==0 {
-                if [0x1b,0x1c,0x20].contains(value) {saffireDSPLogger.info("DSP command acknowledged: \(value,privacy:.public)")}
+                if [0x1b,0x1c,0x20].contains(value) {saffireDSPLogger.notice("DSP command acknowledged: \(value,privacy:.public)")}
                 return
             }
             guard Date()<completed else {throw SaffireDSPError.invalid("DSP command acknowledgement timed out; refresh before retrying.")}

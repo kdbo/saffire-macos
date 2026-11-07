@@ -63,7 +63,7 @@ import Foundation
             let line5:UInt8=[44100,48000].contains(rate) ? 0x44:0x48
             io.word(routeBase,14);io.word(routeBase+52,0x2000|UInt32(line5));io.word(routeBase+56,0x2100|UInt32(line5+1))
             var runningMode:UInt32=0
-            var activated=Data()
+            var activated=Data(),staged=Data()
             io.onWrite={address,data in
                 if address==app+0x5ec {
                     let command=SaffireWire.word(data,0)
@@ -74,11 +74,13 @@ import Foundation
                         io.word(app+0x45f0,0);io.word(app+0x145f0,0)
                     }
                     if command==0x1b {
-                        assert(runningMode==1,"Activate VRM coefficients only after the VRM program boots")
+                        // MixControl stages the scene before DSP_REBOOT as well;
+                        // only the load after boot proves which scene is active.
                         let current=try! io.readSaffireMixer(guid:io.device.guid)
                         assert(current.source(destination:dspLeft)==0xa0 && current.source(destination:dspRight)==0xa1,
                                "VRM activation requires the ARM coefficient stream connected to DSP inputs 2/3")
-                        activated=io.readDiceBlock(node:0xffc1,base:app,offset:[44100,88200].contains(rate) ? 0x45f0:0x145f0,length:4)!
+                        let slot=io.readDiceBlock(node:0xffc1,base:app,offset:[44100,88200].contains(rate) ? 0x45f0:0x145f0,length:4)!
+                        if runningMode==1 {activated=slot} else {staged=slot}
                     }
                     io.word(address,0)
                 }
@@ -119,7 +121,8 @@ import Foundation
             assert(controls.session.dspMode=="VRM" && controls.message==nil)
             assert(changed.effectsHardware!.word(0x5d0)==0x1024 && changed.effectsHardware!.word(0x5d4)==0x4567 && changed.effectsHardware!.word(0x5d8)==0x2345)
             let notices=io.writes.filter{$0.0==app+0x5ec}.map {SaffireWire.word($0.1,0)}
-            assert(notices==[0x1c,0x20,0x1b,5])
+            assert(notices==[0x1c,0x1b,5,0x20,0x1b,5],"Scene and bypass are staged before DSP_REBOOT and activated again after boot: \(notices)")
+            assert(staged==([44100,88200].contains(rate) ? Data([4,3,2,1]):Data([8,7,6,5])),"The VRM program must boot with the selected scene staged")
             assert(activated==([44100,88200].contains(rate) ? Data([4,3,2,1]):Data([8,7,6,5])))
             assert(!notices.contains(0x1e))
             assert(io.writes.contains{$0.0==app+0x45f0 && $0.1.prefix(4)==Data([4,3,2,1])})

@@ -17,13 +17,8 @@ enum SaffireEffectsCodec {
         var actions:[SaffireDSPAction]=[]
         if switching {actions += [.patch(0x70,1,new.dspMode=="VRM" ? 1:0),.notice(0x1c)]}
         if new.dspMode=="VRM" {
-            // The old program remains active until DSP_REBOOT. Its INSITU_CHANGE
-            // handler ignores VRM loads in FX mode, and boot may restore stored
-            // coefficients. Load and activate the selected DAT blocks AFTER the
-            // VRM program reports running, without an implicit flash store.
-            if switching {actions += [.notice(0x20),.waitRunning("VRM")]}
             let selectionChanged = old.rate != new.rate || old.vrmRoomUID != new.vrmRoomUID || old.vrmSpeakerUID != new.vrmSpeakerUID || old.vrmPositionUID != new.vrmPositionUID
-            if switching || selectionChanged || change.forceVRM {
+            func sceneLoad() throws -> [SaffireDSPAction] {
                 guard let library=change.library,let scene=library.scene(new) else {throw SaffireDSPError.invalid("Load the original VRM library and select a valid scene first.")}
                 // Both coefficient-family slots are staged. The active-family
                 // notification comes after its data and identifier block.
@@ -31,14 +26,27 @@ enum SaffireEffectsCodec {
                 let active=try library.coefficients(scene:scene,family44:family44)
                 let alternate=try library.coefficients(scene:scene,family44:!family44)
                 let activeOffset=family44 ? 0x45f0:0x145f0
-                actions += [.write(0x5e0,SaffireWire.bytes(UInt32(active.count/2))),.write(activeOffset,active)]
                 var ids=Data()
                 for value in [scene.roomUID,scene.positionUID,scene.speakerUID,UInt32(new.rate)] {ids.append(SaffireWire.bytes(value))}
-                actions += [.write(0x5d0,ids),.notice(0x1b),.write(family44 ? 0x145f0:0x45f0,alternate)]
                 // STORE_INSITU (0x1e) is issued by the explicit hardware-save
                 // path; a scene audition must not implicitly wear flash.
+                return [.write(0x5e0,SaffireWire.bytes(UInt32(active.count/2))),.write(activeOffset,active),
+                        .write(0x5d0,ids),.notice(0x1b),.write(family44 ? 0x145f0:0x45f0,alternate)]
             }
-            if switching || old.vrmBypass != new.vrmBypass {actions += [.write(0x7c,SaffireWire.bytes(new.vrmBypass ? 0:1)),.notice(5)]}
+            let bypass:[SaffireDSPAction]=[.write(0x7c,SaffireWire.bytes(new.vrmBypass ? 0:1)),.notice(5)]
+            if switching {
+                // MixControl's enableInSitu (0x10003e0cc) stages the scene and
+                // bypass before DSP_REBOOT, so the VRM program boots with a valid
+                // scene. The boot may still restore stored coefficients, so the
+                // same load is activated again once the VRM program reports running.
+                // Without both, VRM could run on no valid scene and produce noise
+                // until the next scene selection.
+                let load=try sceneLoad()
+                actions += load+bypass+[.notice(0x20),.waitRunning("VRM")]+load+bypass
+            } else {
+                if selectionChanged || change.forceVRM {actions += try sceneLoad()}
+                if old.vrmBypass != new.vrmBypass {actions += bypass}
+            }
         } else {
             let force=change.forceFX
             for channel in 0..<2 {
