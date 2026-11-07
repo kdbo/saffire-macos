@@ -18,7 +18,7 @@
     "ASFW/ASFWDriverConnector.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ASFWDriverConnector.swift",
-      "sha256": "fe79d219f0aeef065f6a70bc7a508847c9ea1c14610be0ba63538c709e78c2bb"
+      "sha256": "ffb52f28439f7816989d33eda310e4461fd68c03625eff86803270f68149540b"
     },
     "ASFW/App.entitlements": {
       "mode": "100644",

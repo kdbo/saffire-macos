@@ -3,6 +3,11 @@ import Combine
 import IOKit
 import SystemExtensions
 import Darwin.Mach
+import OSLog
+
+// The in-app log lives only in memory; mirror it so a failure can still be
+// read after the app has been quit.
+private let connectorLogger = Logger(subsystem: "be.kdbo.saffire", category: "Connector")
 
 final class ASFWDriverConnector: ObservableObject {
     // MARK: - Types
@@ -199,6 +204,13 @@ final class ASFWDriverConnector: ObservableObject {
 
     func log(_ message: String, level: LogMessage.Level = .info) {
         let logEntry = LogMessage(timestamp: Date(), level: level, message: message)
+        // Errors and warnings are persisted; info stays in memory so routine
+        // activity cannot push the app into log quarantine.
+        switch level {
+        case .error: connectorLogger.error("\(message, privacy: .public)")
+        case .warning: connectorLogger.notice("\(message, privacy: .public)")
+        case .info, .success: connectorLogger.info("\(message, privacy: .public)")
+        }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.logMessages = self.logStore.append(logEntry)
