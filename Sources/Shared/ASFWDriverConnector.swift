@@ -24,6 +24,7 @@ final class ASFWDriverConnector: ObservableObject {
         case asyncRead = 8
         case asyncWrite = 9
         case registerStatusListener = 10
+        case registerTransactionListener = 13
         case getTransactionResult = 12
         case exportConfigROM = 14
         case triggerROMRead = 15
@@ -134,6 +135,11 @@ final class ASFWDriverConnector: ObservableObject {
 
     var asyncPort: mach_port_t = mach_port_t(MACH_PORT_NULL)
     var asyncSource: DispatchSourceMachReceive?
+    var transactionPort: mach_port_t = mach_port_t(MACH_PORT_NULL)
+    var transactionSource: DispatchSourceMachReceive?
+    let transactionCompletions = DriverTransactionCompletions()
+    /// Not `connectionQueue`: a waiter may block that queue while it waits.
+    let transactionNoticeQueue = DispatchQueue(label: "be.kdbo.saffire.connector.transactions")
 
     var sharedMemoryAddress: mach_vm_address_t = 0
     var sharedMemoryLength: mach_vm_size_t = 0

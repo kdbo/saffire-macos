@@ -13,7 +13,8 @@ DSP = [APP / 'Models' / (name + '.swift') for name in ['SaffireDSPMath', 'Saffir
 COMMON = [APP / 'ViewModels' / 'DiceRegisterModel.swift', MODEL, CATALOG, *DSP,
           APP / 'Models' / 'SaffireAudioSettingsModels.swift',
           APP / 'Models' / 'SaffireLiveGain.swift', APP/'Models'/'SaffirePFLSession.swift', APP/'Models'/'SaffireSnapshotFile.swift', APP/'Models'/'SaffireSnapshotSignals.swift',
-          APP / 'DriverConnector+Saffire.swift', APP / 'DriverConnector+SaffireDSP.swift', ROOT / 'tests' / 'saffire_mixer_transactions.swift']
+          APP / 'DriverConnector+Saffire.swift', APP / 'DriverConnector+SaffireDSP.swift', APP / 'DriverTransactionCompletions.swift',
+          ROOT / 'tests' / 'saffire_mixer_transactions.swift']
 
 
 def main():
@@ -21,6 +22,7 @@ def main():
         target = Path(directory)
         cases = [
             ('async-message', [APP/'DriverConnectorAsyncMessage.swift', ROOT/'tests/driver_connector_async_message.swift'], []),
+            ('transaction-completions', [APP/'DriverTransactionCompletions.swift', ROOT/'tests/driver_transaction_completions.swift'], []),
             ('connector-errors', [APP / 'DriverConnectorErrorState.swift',
                                   ROOT / 'tests' / 'driver_connector_error_state.swift'], []),
             ('live-io', [APP / 'DriverConnector+LegacyIO.swift',

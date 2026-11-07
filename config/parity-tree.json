@@ -62,7 +62,7 @@
       "type": "blob"
     },
     "ASFW/ASFWDriverConnector.swift": {
-      "blob": "373240f6675ceb2c4370017b26f1f1085add7ea2",
+      "blob": "3e3e601d83fc9042a8f2665f4bfc7d12859aa3d9",
       "mode": "100644",
       "type": "blob"
     },
@@ -142,7 +142,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Dice.swift": {
-      "blob": "8fd2a538ada67a91aa0a10e5bd44a90908cd6a4c",
+      "blob": "a031747f47fda25edeb579ae450678c8bac5674a",
       "mode": "100644",
       "type": "blob"
     },
@@ -167,7 +167,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Lifecycle.swift": {
-      "blob": "30baa0beb628272cff7a61eed40e2378ba5d79cb",
+      "blob": "3586210d6d8629810c6ef921421541db3b78fcff",
       "mode": "100644",
       "type": "blob"
     },
@@ -182,7 +182,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Saffire.swift": {
-      "blob": "6d8a7b1c5f778b00b4d6446f17f6313eeadfa9f1",
+      "blob": "2a9c67a34dd8f83fba67dbeb6498480b0cd93092",
       "mode": "100644",
       "type": "blob"
     },
@@ -228,6 +228,11 @@
     },
     "ASFW/DriverModels.swift": {
       "blob": "e8688521068d10b9c37f641dd1c075b91c16d2cc",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFW/DriverTransactionCompletions.swift": {
+      "blob": "b55b06a5f0db8a15f01b22f822706eb3e23e994d",
       "mode": "100644",
       "type": "blob"
     },
@@ -5832,7 +5837,7 @@
       "type": "blob"
     },
     "project.yml": {
-      "blob": "85f213c4c0dce49ed4ccefb1a844f56cbbc4f628",
+      "blob": "47a5bee6514d2d9039a79874972b9269cba3a5cd",
       "mode": "100644",
       "type": "blob"
     },

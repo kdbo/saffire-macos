@@ -268,6 +268,7 @@ targets:
       - path: ASFW/DriverConnectorLogStore.swift
       - path: ASFW/DriverConnectorTransport.swift
       - path: ASFW/DriverConnectorAsyncMessage.swift
+      - path: ASFW/DriverTransactionCompletions.swift
       - path: ASFW/DriverConnector+Lifecycle.swift
       - path: ASFW/DriverConnector+Discovery.swift
       - path: ASFW/DriverConnector+LegacyIO.swift

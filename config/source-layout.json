@@ -18,7 +18,7 @@
     "ASFW/ASFWDriverConnector.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ASFWDriverConnector.swift",
-      "sha256": "ffb52f28439f7816989d33eda310e4461fd68c03625eff86803270f68149540b"
+      "sha256": "caff4f849df70c5a2837b920e54ece146c2ab77e53fe0d9ed35bdfb551623a78"
     },
     "ASFW/App.entitlements": {
       "mode": "100644",
@@ -98,7 +98,7 @@
     "ASFW/DriverConnector+Dice.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Dice.swift",
-      "sha256": "d99326a302116da697615103e0819c26a9ec77364b28012e178a4c27fc529e8b"
+      "sha256": "6f28c7b480e1f5ccec09973c388afef36fab2f6f55494bb4cef38b97eb5f7482"
     },
     "ASFW/DriverConnector+Discovery.swift": {
       "mode": "100644",
@@ -123,7 +123,7 @@
     "ASFW/DriverConnector+Lifecycle.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Lifecycle.swift",
-      "sha256": "703d5848334cb70d61c7cee9d2e274974d4e6d9155bcf789e4788dfa059fb099"
+      "sha256": "945a150a4d7601c4a5d303eab5b99378f6fa87e3bd2270d8c3722bc7f486e890"
     },
     "ASFW/DriverConnector+LogRing.swift": {
       "mode": "100644",
@@ -138,7 +138,7 @@
     "ASFW/DriverConnector+Saffire.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Saffire.swift",
-      "sha256": "f519279be74e4fb9c1a2e586ceeb54525274ebc784e920ce81a0644f4d88f9e3"
+      "sha256": "f4215400f1321f68f905ca1e709c183f1d2e3145854530309c0889a819bf0614"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
@@ -184,6 +184,11 @@
       "mode": "100644",
       "path": "Apps/Diagnostics/DriverModels.swift",
       "sha256": "0a42968ae0d91b64a3de1405d20cac5fb9fbde9b3510092e78ffc71091e97c40"
+    },
+    "ASFW/DriverTransactionCompletions.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverTransactionCompletions.swift",
+      "sha256": "51c424a8c2c8f67cdbd1cff3c2272a3294ffc5bf956d957783594fd1f845e98e"
     },
     "ASFW/Item.swift": {
       "mode": "100644",
@@ -1123,7 +1128,7 @@
     "project.yml": {
       "mode": "100644",
       "path": "build-support/project.yml",
-      "sha256": "3957e386ec39c7e1409067eab21b13aa733ecd05d68a93e0d167027233b30d56"
+      "sha256": "71efe105092e5f1f4e1537b7b99e5d121e1e901c1f8b5f360bf40a3e7f49fe7d"
     }
   },
   "replace_roots": [

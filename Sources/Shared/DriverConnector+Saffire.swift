@@ -159,19 +159,14 @@ extension ASFWDriverConnector {
             : asyncBlockWrite(destinationID: node, addressHigh: UInt16(address >> 32),
                               addressLow: UInt32(truncatingIfNeeded: address), payload: data, reportActivity: false)
         guard let handle else { throw SaffireMixerError.unavailable("Could not submit mixer change.") }
-        let deadline = Date().addingTimeInterval(2)
-        while Date() < deadline {
-            if let result = getTransactionResult(handle: handle) {
-                guard result.status == 0, result.responseCode == 0 else {
-                    throw SaffireMixerError.unavailable(String(format: "Mixer write failed at %@ + 0x%X (0x%012llX, %@): 0x%08X / %u. Refresh before retrying.",
-                                                               section, offset, address, isCommand ? "quadlet" : "block", result.status, result.responseCode))
-                }
-                try saffireCheck(snapshot.device)
-                return
-            }
-            Thread.sleep(forTimeInterval: 0.001)
+        guard let result = transactionCompletions.await(timeout: 2, { getTransactionResult(handle: handle) }) else {
+            throw SaffireMixerError.unavailable("Mixer write timed out; its result is unknown. Refresh before retrying.")
         }
-        throw SaffireMixerError.unavailable("Mixer write timed out; its result is unknown. Refresh before retrying.")
+        guard result.status == 0, result.responseCode == 0 else {
+            throw SaffireMixerError.unavailable(String(format: "Mixer write failed at %@ + 0x%X (0x%012llX, %@): 0x%08X / %u. Refresh before retrying.",
+                                                       section, offset, address, isCommand ? "quadlet" : "block", result.status, result.responseCode))
+        }
+        try saffireCheck(snapshot.device)
     }
 
     func changeSaffireMixer(_ edit: SaffireEdit, guid: UInt64,

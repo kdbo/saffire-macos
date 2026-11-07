@@ -107,6 +107,8 @@ extension ASFWDriverConnector {
             closeConnectionLocked(reason: "Failed to register status notifications")
             return
         }
+        // Optional: without it, transaction results are polled as before.
+        _ = registerTransactionNotificationsLocked()
 
         DispatchQueue.main.async { [weak self] in
             self?.isConnected = true
@@ -122,6 +124,14 @@ extension ASFWDriverConnector {
             mach_port_deallocate(mach_task_self_, asyncPort)
         }
         asyncPort = mach_port_t(MACH_PORT_NULL)
+        if let source = transactionSource {
+            source.cancel()
+            transactionSource = nil
+        } else if transactionPort != mach_port_t(MACH_PORT_NULL) {
+            mach_port_deallocate(mach_task_self_, transactionPort)
+        }
+        transactionPort = mach_port_t(MACH_PORT_NULL)
+        transactionCompletions.setListening(false)
 
         if sharedMemoryPointer != nil {
             IOConnectUnmapMemory64(connection,
@@ -220,6 +230,68 @@ extension ASFWDriverConnector {
         source.resume()
         emitCurrentStatus()
         return true
+    }
+
+    /// Completion notices for this connection's async transactions. Each one
+    /// wakes the waiters, which then fetch their own result.
+    func registerTransactionNotificationsLocked() -> Bool {
+        guard transactionPort == mach_port_t(MACH_PORT_NULL) else { return true }
+
+        var port: mach_port_t = mach_port_t(MACH_PORT_NULL)
+        var kr = mach_port_allocate(mach_task_self_, MACH_PORT_RIGHT_RECEIVE, &port)
+        guard kr == KERN_SUCCESS else {
+            log("Transaction listener: mach_port_allocate failed: \(kernResultString(kr))", level: .warning)
+            return false
+        }
+        kr = mach_port_insert_right(mach_task_self_, port, port, mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND))
+        guard kr == KERN_SUCCESS else {
+            mach_port_deallocate(mach_task_self_, port)
+            log("Transaction listener: mach_port_insert_right failed: \(kernResultString(kr))", level: .warning)
+            return false
+        }
+
+        let token = UInt64(UInt(bitPattern: Unmanaged.passUnretained(self).toOpaque()))
+        var asyncRef: [UInt64] = [token]
+        kr = IOConnectCallAsyncScalarMethod(connection,
+                                            Method.registerTransactionListener.rawValue,
+                                            port,
+                                            &asyncRef,
+                                            UInt32(asyncRef.count),
+                                            nil, 0, nil, nil)
+        guard kr == KERN_SUCCESS else {
+            mach_port_deallocate(mach_task_self_, port)
+            log("Transaction listener unavailable, polling results: \(interpretIOReturn(kr))", level: .warning)
+            return false
+        }
+
+        transactionPort = port
+        let source = DispatchSource.makeMachReceiveSource(port: port, queue: transactionNoticeQueue)
+        source.setEventHandler { [weak self] in
+            self?.drainTransactionNotices(port)
+        }
+        source.setCancelHandler { [port] in
+            mach_port_deallocate(mach_task_self_, port)
+        }
+        transactionSource = source
+        source.resume()
+        transactionCompletions.setListening(true)
+        return true
+    }
+
+    private func drainTransactionNotices(_ port: mach_port_t) {
+        var buffer = [UInt8](repeating: 0, count: 256)
+        let size = mach_msg_size_t(buffer.count)
+        var received = false
+        while true {
+            let result = buffer.withUnsafeMutableBytes { raw -> kern_return_t in
+                mach_msg(raw.bindMemory(to: mach_msg_header_t.self).baseAddress!,
+                         mach_msg_option_t(MACH_RCV_MSG | MACH_RCV_TIMEOUT),
+                         0, size, port, 0, mach_port_name_t(MACH_PORT_NULL))
+            }
+            guard result == KERN_SUCCESS else { break }
+            received = true
+        }
+        if received { transactionCompletions.signal() }
     }
 
     func handleAsyncMessages() {

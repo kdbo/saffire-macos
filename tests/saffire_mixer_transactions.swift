@@ -17,6 +17,7 @@ final class ASFWDriverConnector: @unchecked Sendable {
     let diceNotificationSubject=PassthroughSubject<DiceDeviceNotification,Never>()
     @Published var isConnected = true
     var writeDelay: TimeInterval = 0
+    let transactionCompletions = DriverTransactionCompletions()
     struct Result { var status: UInt32 = 0; var responseCode: UInt8 = 0 }
     var device = FWDeviceInfo()
     var discoveredDevices: [FWDeviceInfo]?
