@@ -1,5 +1,5 @@
 {
-  "driver_commit": "c5d3cdbae2257f7bc8d8352b91a3672843d419ed",
+  "driver_commit": "b42a2068128d651129121ec06ac30b7620ef9d63",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -792,7 +792,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.cpp": {
-      "blob": "4536d7c0e696171c21c6e60328f7f481e5aef85b",
+      "blob": "19220cad226882258e059722caa4d4b60ee9f03a",
       "mode": "100644",
       "type": "blob"
     },
@@ -1167,7 +1167,7 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Track/TransactionCompletionHandler.hpp": {
-      "blob": "b56772681ed9af13e597ac28b6fb451379f31a26",
+      "blob": "006e0eaea373cb00f1afb37ebb1d5c67a53e6c40",
       "mode": "100644",
       "type": "blob"
     },
@@ -1187,7 +1187,7 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Tx/PacketBuilder.cpp": {
-      "blob": "6ea96c5703e5edcc57939506d739a74f247fc6ec",
+      "blob": "adaca776e6022754407dd2401eb617a2b84bf53e",
       "mode": "100644",
       "type": "blob"
     },
@@ -1297,7 +1297,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "4685deae51ac94d76c227b594492078877a0c6e5",
+      "blob": "a40786f8cc4246bc3721a0d88a414662bb4610bf",
       "mode": "100644",
       "type": "blob"
     },
@@ -2082,7 +2082,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/DuplexIRMReservations.hpp": {
-      "blob": "26e267a0e00bed804ac3830efc0d92a97f9d6c55",
+      "blob": "139e7fe0f463c05b4ddba91adcaaa8e84583cbfe",
       "mode": "100644",
       "type": "blob"
     },
@@ -2092,7 +2092,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/IsochDuplexHostTransport.cpp": {
-      "blob": "9f1488761a47ec2fa9563323360dee824bb8f126",
+      "blob": "f7fde52206785364953f0e82c8fe3afecbc70fa5",
       "mode": "100644",
       "type": "blob"
     },
@@ -3892,12 +3892,12 @@
       "type": "blob"
     },
     "ASFWDriver/Hardware/HardwareInterface.cpp": {
-      "blob": "b6c704f502213345faa44d4f223fd0b6a915807b",
+      "blob": "7dfa99e4399b6d38f652cde182e3a6466093206a",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Hardware/HardwareInterface.hpp": {
-      "blob": "82091425837a661570759882e8270d90f90b9cd6",
+      "blob": "11c9cc73dceea53efce46478ff8d88f17ac462ea",
       "mode": "100644",
       "type": "blob"
     },
@@ -4112,7 +4112,7 @@
       "type": "blob"
     },
     "ASFWDriver/Logging/Logging.hpp": {
-      "blob": "037e0433582cc764ea09594ee7aa7394ab5dacdd",
+      "blob": "7fb3c74aecc245340769b6948cd4e8bb18464eb6",
       "mode": "100644",
       "type": "blob"
     },
@@ -4897,7 +4897,7 @@
       "type": "blob"
     },
     "ASFWDriver/Service/Lifecycle/WakeRecoveryPolicy.hpp": {
-      "blob": "8f172f00e9ba7ae26ec49d8cff4f91698aebcbf6",
+      "blob": "45809794dc2b48450fbfbe93a11b84b2fbc980e5",
       "mode": "100644",
       "type": "blob"
     },
@@ -5037,7 +5037,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/ASFWDriverUserClient.cpp": {
-      "blob": "e1df1e8dc9963329e75754c10dde95a59c8c870f",
+      "blob": "29bc7bff5727c352d932d9403f895cdab18c4cc8",
       "mode": "100644",
       "type": "blob"
     },
@@ -5102,7 +5102,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/DeviceDiscoveryHandler.cpp": {
-      "blob": "bf34799608dd26da75ad1cd667e93aa36a766b8b",
+      "blob": "2fe8fd86a7cc7ef1fbc6e403253f827039200e56",
       "mode": "100644",
       "type": "blob"
     },
@@ -5162,7 +5162,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/TransactionHandler.cpp": {
-      "blob": "80ade818f77e9508c6e3a86bcc041ef2b7f2af2a",
+      "blob": "1c5a513b6e0ad802878b5d305ad5fa058422228d",
       "mode": "100644",
       "type": "blob"
     },
@@ -5172,7 +5172,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Storage/TransactionStorage.cpp": {
-      "blob": "706d57451f48ce34d7fd808bae733c804569b927",
+      "blob": "b755a3c8409661413c273fa0ab3aeda248a37008",
       "mode": "100644",
       "type": "blob"
     },
@@ -6452,7 +6452,7 @@
       "type": "blob"
     },
     "tests/common/WakeRecoveryPolicyTests.cpp": {
-      "blob": "c4af38b1296079e61c410c1cbe968ea1c40f31e5",
+      "blob": "60b92c6eacd0cdd7d9820f9e0dca54953e94d825",
       "mode": "100644",
       "type": "blob"
     },
@@ -10134,6 +10134,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "76f419399750e309422952023ff3c74e8202ba9a",
+  "tree": "18baa0f8bde7f29a6b66efe508051d3fe11c2a94",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/kdbo/saffire-asfw.git",
-  "commit": "c5d3cdbae2257f7bc8d8352b91a3672843d419ed",
+  "commit": "b42a2068128d651129121ec06ac30b7620ef9d63",
   "upstream_repository": "https://github.com/mrmidi/ASFireWire.git",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7",
   "source_product_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
