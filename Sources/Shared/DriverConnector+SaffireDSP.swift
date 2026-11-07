@@ -5,6 +5,8 @@ import OSLog
 import CryptoKit
 
 private let saffireDSPLogger=Logger(subsystem:"be.kdbo.saffire",category:"DSP")
+// Numbers VRM requests so audible artefacts can be matched to one attempt.
+private var saffireVRMAttempts=0
 
 extension ASFWDriverConnector {
     func readSaffireEffects(_ state:SaffireMixerSnapshot) throws -> SaffireEffectsHardware? {
@@ -65,9 +67,16 @@ extension ASFWDriverConnector {
             guard fresh.global.sourceLocked,actual==change.current.rate else {throw SaffireDSPError.invalid("DSP sample rate changed. Refresh before retrying.")}
         }
         let actions=try SaffireEffectsCodec.plan(change,hardware:hardware)
-        if change.current.dspMode=="VRM" {
+        // Per-attempt timeline: step@milliseconds since the request.
+        let vrm=change.current.dspMode=="VRM"
+        let vrmStart=Date()
+        var vrmSteps:[String]=[]
+        func vrmStep(_ step:String) {if vrm {vrmSteps.append("\(step)@\(Int(Date().timeIntervalSince(vrmStart)*1000))")}}
+        if vrm {
+            saffireVRMAttempts += 1
             let scene="room=\(change.current.vrmRoomUID ?? 0) speaker=\(change.current.vrmSpeakerUID ?? 0) position=\(change.current.vrmPositionUID ?? 0) rate=\(change.current.rate)"
-            saffireDSPLogger.notice("VRM request \(scene,privacy:.public)")
+            let before="mode=\(hardware.mode) status=0x\(String(hardware.word(0x74),radix:16)) bypass=\(hardware.word(0x7c))"
+            saffireDSPLogger.notice("VRM request #\(saffireVRMAttempts,privacy:.public) \(scene,privacy:.public) before \(before,privacy:.public)")
         }
         // Validate the complete plan before any register or mode is changed.
         for action in actions {
@@ -129,6 +138,7 @@ extension ASFWDriverConnector {
                             verifiedHardware.raw.replaceSubrange(offset+start..<offset+start+block.count,with:readback)
                         }
                     }
+                    if bytes.count>4096 {vrmStep("coef-0x\(String(offset,radix:16))")}
                 case .patch(let offset,let mask,let value):
                     let old=try saffireEffectsRead(fresh,offset:offset,count:4)
                     let desired=(SaffireWire.word(old,0) & ~mask) | (value & mask)
@@ -139,6 +149,7 @@ extension ASFWDriverConnector {
                 case .notice(let value):
                     if awaitingInitialBoot && value != 0x1c && value != 0x20 {continue}
                     try saffireEffectsNotice(fresh,value:value,requireRunning:value != 0x1c && value != 0x20)
+                    vrmStep("ack-0x\(String(value,radix:16))")
                 case .waitRunning(let mode):
                     // Original MixControl waits 100 ms before trusting post-reboot status.
                     Thread.sleep(forTimeInterval:0.1)
@@ -150,6 +161,7 @@ extension ASFWDriverConnector {
                         Thread.sleep(forTimeInterval:0.02)
                     }
                     guard ready else {throw SaffireDSPError.invalid("DSP mode did not become ready within fifteen seconds.")}
+                vrmStep("running")
                     // MixControl also waits 100 ms after DSP_REBOOT before its next
                     // command; the program can report running before it handles one.
                     Thread.sleep(forTimeInterval:0.1)
@@ -185,6 +197,8 @@ extension ASFWDriverConnector {
         if change.current.dspMode=="VRM" {
             let actualState="mode=\(actual.mode) status=0x\(String(actual.word(0x74),radix:16)) room=\(actual.word(0x5d0)) speaker=\(actual.word(0x5d8)) position=\(actual.word(0x5d4))"
             saffireDSPLogger.notice("VRM transfer completed \(actualState,privacy:.public)")
+            let timeline=vrmSteps.joined(separator:" ")
+            saffireDSPLogger.notice("VRM request #\(saffireVRMAttempts,privacy:.public) timeline \(timeline,privacy:.public) total@\(Int(Date().timeIntervalSince(vrmStart)*1000),privacy:.public)")
         }
         result.effectsHardware?.savedParameters=change.current
         return result
