@@ -1,5 +1,5 @@
 {
-  "driver_commit": "079eb932abc32c04e14abb1dbdeb829d5b4abf30",
+  "driver_commit": "c53d869749beb7bc3bce6ff1c75543235a1fdd8b",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -4907,7 +4907,7 @@
       "type": "blob"
     },
     "ASFWDriver/Service/Lifecycle/WakeRecoveryPolicy.hpp": {
-      "blob": "67ac12deac9a704b1689c20c843fec0e39573561",
+      "blob": "397beb6a9d10e04d5ef72bbd91f38f3390c01ab5",
       "mode": "100644",
       "type": "blob"
     },
@@ -6462,7 +6462,7 @@
       "type": "blob"
     },
     "tests/common/WakeRecoveryPolicyTests.cpp": {
-      "blob": "18057250da3f59d7d593fef0b1037df3e2ddf57d",
+      "blob": "7e2bf190a284c96058bc0fc905273c693ab7e74a",
       "mode": "100644",
       "type": "blob"
     },
@@ -10144,6 +10144,6 @@
   },
   "schema_version": 2,
   "source_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
-  "tree": "6d64d2db3956dfa082ed3bb5de2a3c3c844a57e9",
+  "tree": "139bf863b9ea76aa678724ce8951ac8d0a74cff1",
   "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7"
 }
