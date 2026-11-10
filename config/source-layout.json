@@ -98,7 +98,7 @@
     "ASFW/DriverConnector+Dcp.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Dcp.swift",
-      "sha256": "159fd2ab5b4149fb233669fefac57abeccd9ad50134b7c320afe9cfeac0182e2"
+      "sha256": "0c138352e25b055636294a434806155b3a6f0f6e3939f258c16238c9eb43aad7"
     },
     "ASFW/DriverConnector+Dice.swift": {
       "mode": "100644",
@@ -143,7 +143,7 @@
     "ASFW/DriverConnector+Saffire.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Saffire.swift",
-      "sha256": "24c399c381a87bd1c7dfe051fcbd3d98cd371eebbe0105f546e47dfeeac1b0f3"
+      "sha256": "d1ea6d77a70c92a16c003934a3db53af90393b71daea237d797abed3f2b26d16"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
@@ -153,7 +153,7 @@
     "ASFW/DriverConnector+SaffireDcp.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireDcp.swift",
-      "sha256": "88cd171d864944c0adb09e9925d26d7a8529822b0bae8da89f788d6b026d19d0"
+      "sha256": "2e3425e0ce8f04f6eedba27b668921fc9e3a283db941677436276d65d6a8a333"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
@@ -418,7 +418,7 @@
     "ASFW/Models/SaffireDcp.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireDcp.swift",
-      "sha256": "62730525f3f80297617588c895b36c49e59cbb65f605e9b3ab8318385045edbb"
+      "sha256": "253cb4ed0a59433da655580297b66f13b08415fb6d57cf90306cf831038ffd19"
     },
     "ASFW/Models/SaffireEffectsCodec.swift": {
       "mode": "100644",
@@ -448,7 +448,7 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "a8bdc71620e84d423e86e13abc6b6058ccf9ea59ea0813d7c1db59f20afd4850"
+      "sha256": "d7d67ed35ff5430b15226846593a59abf8d0539559abcf068e65b725eb9ed132"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",

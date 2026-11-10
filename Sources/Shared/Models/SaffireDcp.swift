@@ -8,6 +8,7 @@ import Foundation
 
 nonisolated enum SaffireDcp {
     enum Category {
+        static let peaks: UInt16 = 1
         static let mixer: UInt16 = 2
         static let router: UInt16 = 3
         static let appSpace: UInt16 = 0x800
@@ -95,6 +96,24 @@ nonisolated enum SaffireDcp {
     static func mixerSet(output: Int, firstInput: Int, coefficients: [Int16]) -> (payload: Data, length: Int) {
         let bytes = [UInt8(output), UInt8(firstInput)] + coefficients.flatMap { le16(UInt16(bitPattern: $0)) }
         return (wire(bytes), bytes.count)
+    }
+    /// {u16 first router slot, u16 count, u32 flag}: MixControl
+    /// device::get_peaks @0x1000e7928, flag 0 from eap_impl_dice3_pro40::getPeak.
+    static func peaksGet(start: Int, count: Int) -> Data {
+        wire(le16(UInt16(start)) + le16(UInt16(count)) + le32(0))
+    }
+    /// Router slot of each entry routes(fromRouterReply:) keeps, in order.
+    static func routeSlots(_ entries: [UInt32]) -> [Int] { entries.indices.filter { entries[$0] != 0 } }
+    /// One peak per router slot in the snapshot's EAP peak words. The DICE JR
+    /// getPeak keeps bits 16-27 of each EAP router word; the DICE III getPeak
+    /// passes this reply to the same meter code unchanged, so it is already
+    /// the 12-bit level.
+    static func eapPeaks(slotPeaks: [UInt32], slots: [Int], routes: Data) -> Data {
+        let count = min(slots.count, Int(SaffireWire.word(routes, 0)), max(0, (routes.count - 4) / 4))
+        return (0..<count).reduce(into: Data()) { words, index in
+            let peak = slots[index] < slotPeaks.count ? min(slotPeaks[slots[index]], 0xfff) : 0
+            words += SaffireWire.bytes(peak << 16 | SaffireWire.word(routes, 4 + index * 4) & 0xffff)
+        }
     }
     static func appSpaceRead(offset: Int, length: Int) -> Data {
         wire(le32(UInt32(offset)) + le32(UInt32(length)))

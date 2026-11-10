@@ -15,8 +15,19 @@ Writes are implemented and host-tested, not yet verified on hardware:
 On DICE III the Pro 40 notice register (application item `0x1a`) is a NOTIFY
 command, never a write. Router buffers: 0 = 32–48 kHz (74 entries), 1 =
 88.2–96 kHz (66 entries). Coefficients have 13 fraction bits; an odd UI value
-reads back one lower, which the readback checks allow. Meters are not
-implemented: the category 1 peak format is still unknown.
+reads back one lower, which the readback checks allow.
+
+Build 1093 on hardware: routing, a mixer fader and Save to Hardware work.
+Meters (next build, not yet verified on hardware): peak get `{u16 first slot,
+u16 count, u32 flag 0}` returns one u32 per router slot. MixControl's DICE JR
+`getPeak` keeps bits 16-27 of each EAP router word, and its DICE III `getPeak`
+passes the DCP reply to the same meter code unchanged, so each word is taken as
+the 12-bit level of that slot.
+
+Idle LED and audio start after host sleep: the TCD3070 kept stream channels
+assigned (TX 1, RX 0) with no owner, so `SaffireIdleEnable` refused to claim it
+and the next `Configure` failed with `kIOReturnNotReady`. It now claims an
+unowned device and clears such channels before enabling.
 
 Driver: `DcpProtocol.hpp`, `DcpSession.hpp`, `DcpLocalHandler`,
 `DICETcatProtocol::SubmitDcpCommand` (model `0xde`), user-client selectors

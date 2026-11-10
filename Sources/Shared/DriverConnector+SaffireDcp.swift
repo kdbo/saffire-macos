@@ -40,8 +40,8 @@ extension ASFWDriverConnector {
               info.inputs == 18, (1...16).contains(info.outputs) else {
             throw SaffireMixerError.unavailable("Unexpected mixer capabilities for the connected Focusrite Saffire Audio Interface.")
         }
-        let routes = try SaffireDcp.routes(fromRouterReply: readSaffireDcpRouterTable(device, bank: bank).entries
-            .reduce(into: Data()) { $0 += SaffireWire.bytes($1) })
+        let table = try readSaffireDcpRouterTable(device, bank: bank)
+        let routes = try SaffireDcp.routes(fromRouterReply: table.entries.reduce(into: Data()) { $0 += SaffireWire.bytes($1) })
         guard SaffireWire.word(routes, 0) > 0 else { throw SaffireMixerError.unavailable("Invalid active route count.") }
         var caps = DiceEapCaps()
         caps.routerExposed = true
@@ -52,6 +52,7 @@ extension ASFWDriverConnector {
         caps.mixerInputCount = UInt8(info.inputs)
         caps.mixerOutputCount = UInt8(model.mixCount(bank: bank, advertised: info.outputs))
         caps.storageAvailable = true
+        caps.peakAvailable = true
         if let cached = routingContext {
             guard cached.device.guid == device.guid, cached.device.generation == device.generation,
                   cached.device.modelId == device.modelId, cached.rateBank == bank,
@@ -73,7 +74,24 @@ extension ASFWDriverConnector {
                                     caps: caps, global: global, outputs: outputs,
                                     inputs: routingContext?.inputs ?? Data(repeating: 0, count: 8),
                                     routes: routes, mixer: mixer,
-                                    panelConfiguration: model.configuration(bank: bank, mixCount: Int(caps.mixerOutputCount), routes: routes))
+                                    panelConfiguration: model.configuration(bank: bank, mixCount: Int(caps.mixerOutputCount), routes: routes),
+                                    dcpRouterSlots: SaffireDcp.routeSlots(table.entries))
+    }
+
+    /// Peaks of the router slots that hold the snapshot's routes. A short
+    /// timeout: a missed meter frame is cheaper than a stalled fader.
+    func readSaffireDcpMeters(_ snapshot: SaffireMixerSnapshot, slots: [Int]) throws -> SaffireMeterLevels {
+        guard let last = slots.last else { throw SaffireMixerError.unavailable("Device meters are unavailable.") }
+        var peaks: [UInt32] = []
+        for start in stride(from: 0, through: last, by: SaffireDcp.routerChunk) {
+            let count = min(SaffireDcp.routerChunk, last + 1 - start)
+            let reply = try dcpCommand(snapshot.device, category: SaffireDcp.Category.peaks, command: SaffireDcp.Command.get,
+                                       payload: SaffireDcp.peaksGet(start: start, count: count), timeout: 0.5)
+            guard reply.count >= count * 4 else { throw SaffireMixerError.unavailable("Short TCD3070 meter read.") }
+            peaks += (0..<count).map { SaffireWire.word(reply, $0 * 4) }
+        }
+        return SaffireMeterLevels.decode(peaks: SaffireDcp.eapPeaks(slotPeaks: peaks, slots: slots, routes: snapshot.routes),
+                                         routes: snapshot.routes)
     }
 
     func readSaffireDcpAppSpace(_ device: FWDeviceInfo, offset: Int, count: Int) throws -> Data {

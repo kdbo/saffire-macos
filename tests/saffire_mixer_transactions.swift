@@ -317,12 +317,17 @@ final class ASFWDriverConnector: @unchecked Sendable {
             case (0x800, 0):
                 let offset = Int(SaffireWire.word(payload, 0)), length = Int(SaffireWire.word(payload, 4))
                 return application.subdata(in: offset..<offset + length)
+            case (1, 1):
+                // Analog 1 -> Mix input 1 (slot 40) at 1024, Mix 1 -> mute (slot 58) above full scale.
+                let start = Int(fields[0]) | Int(fields[1]) << 8, count = Int(fields[2]) | Int(fields[3]) << 8
+                assert(SaffireWire.word(payload, 4) == 0, "Peak flag 0, as MixControl's DICE III getPeak")
+                return quadlets((start..<start + count).map { [40: 0x400, 58: 0x1_0000][$0] ?? 0 })
             default: throw SaffireMixerError.unavailable("Unexpected DCP command \(category)/\(command).")
             }
         }
         let state=try io.readSaffireMixer()
         assert(io.bytesRead==0x28+0x60, "Only the DICE general and global registers are read directly")
-        assert(!state.caps.mixerReadOnly && !state.caps.routerReadOnly && state.caps.storageAvailable && !state.caps.peakAvailable)
+        assert(!state.caps.mixerReadOnly && !state.caps.routerReadOnly && state.caps.storageAvailable && state.caps.peakAvailable)
         assert(state.caps.mixerInputCount==18 && state.caps.mixerOutputCount==16)
         assert(state.routeCount==60 && state.source(destination:0x30)==0xb0 && state.source(destination:0xb0)==0x50)
         assert(state.source(destination:0x40)==0x10 && state.source(destination:0x56)==0xf0, "Monitor 1 and Line 9 follow the write mapping")
@@ -332,8 +337,12 @@ final class ASFWDriverConnector: @unchecked Sendable {
         assert(io.dcpCommands.filter { $0.0==2 && $0.1==1 }.count==16, "One mixer read per mix output")
         let outputs=try io.readSaffireOutputs(state)
         assert(outputs.raw==state.outputs.raw)
-        expectFailure { _=try io.readSaffireMeters(state) }
-        print("TCD3070 DCP snapshot passed: router translation, mixer rows, application space.")
+        let peakReads=io.dcpCommands.count
+        let meters=try io.readSaffireMeters(state)
+        assert(io.dcpCommands[peakReads...].map { [$0.0,$0.1] }==[[1,1]], "One peak read covers the 60 route slots")
+        assert(SaffireDcp.native(io.dcpCommands.last!.2).prefix(4)==[0,0,60,0])
+        assert(abs(meters.inputs[0]!-1024.0/4095)<1e-9 && meters.inputs[1]==0 && meters.mixes[0]==1, "Per-slot peaks, clamped to 12 bits")
+        print("TCD3070 DCP snapshot passed: router translation, mixer rows, application space, meters.")
     }
     // TCD3070 writes, against the DCP emulation of the shared EAP memory.
     static func dcpModelWrites() throws {

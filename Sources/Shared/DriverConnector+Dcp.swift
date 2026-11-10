@@ -28,6 +28,8 @@ extension ASFWDriverConnector {
             throw SaffireMixerError.unavailable("The TCD3070 control channel is unavailable (\(interpretIOReturn(submitted))).")
         }
 
+        // A reply takes a few milliseconds and live faders send one command
+        // per frame, so poll finely: each call is a cheap user-client lookup.
         let deadline = Date().addingTimeInterval(timeout)
         repeat {
             var scalarsIn: [UInt64] = [requestID]
@@ -45,7 +47,7 @@ extension ASFWDriverConnector {
                 }
             }
             if kr == kIOReturnNotReady {
-                Thread.sleep(forTimeInterval: 0.002)
+                Thread.sleep(forTimeInterval: 0.0002)
                 continue
             }
             guard kr == KERN_SUCCESS else {

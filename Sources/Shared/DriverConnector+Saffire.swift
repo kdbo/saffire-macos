@@ -422,6 +422,7 @@ extension ASFWDriverConnector {
     }
 
     func readSaffireMeters(_ snapshot: SaffireMixerSnapshot) throws -> SaffireMeterLevels {
+        if let slots = snapshot.dcpRouterSlots { return try readSaffireDcpMeters(snapshot, slots: slots) }
         guard snapshot.caps.peakAvailable, let peak = snapshot.sections["peak"], peak.isPresent,
               peak.byteSize >= snapshot.routeCount * 4 else {
             throw SaffireMixerError.unavailable("Device meters are unavailable.")

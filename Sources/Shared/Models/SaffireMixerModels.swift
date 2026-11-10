@@ -331,6 +331,8 @@ struct SaffireMixerSnapshot {
     var effectsHardware: SaffireEffectsHardware? = nil
     var pflInputs: [Int]? = nil
     var pflOriginalRoutes: [UInt8: UInt8] = [:]
+    /// TCD3070: the router slot of each route, for the per-slot peaks.
+    var dcpRouterSlots: [Int]? = nil
     var rateBank: SaffireRateBank? {
         SaffireRateBank(rateIndex: global.sourceLocked ? global.nominalRateIndex : global.clockRateIndex)
     }

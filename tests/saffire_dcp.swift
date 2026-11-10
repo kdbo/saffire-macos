@@ -38,6 +38,14 @@ struct DiceGlobal { var enable: UInt32 = 0; var sourceLocked = true; var nominal
         check(SaffireDcp.appSpaceRead(offset: 0x0c, length: 80) == hex([0x0000_000c, 0x0000_0050]), "u32 fields are plain big-endian quadlets")
         check(SaffireDcp.mixerGet(output: 1, firstInput: 0, count: 18) == hex([0x0012_0001]), "Mixer get is {output, first input, u16 count}")
         check(SaffireDcp.native(SaffireDcp.wire([1, 2, 3])) == [1, 2, 3, 0], "Wire conversion pads to whole quadlets")
+        check(SaffireDcp.peaksGet(start: 64, count: 10) == hex([0x000a_0040, 0]), "Peak get is {u16 start, u16 count, u32 flag 0}")
+        // Peaks are per router slot; routes skip unused slots.
+        let slots = SaffireDcp.routeSlots([0x0008_0400, 0, 0x0018_0408])
+        check(slots == [0, 2], "Route slots skip unused entries")
+        let peakWords = SaffireDcp.eapPeaks(slotPeaks: [0x123, 0x7ff, 0x2000], slots: slots, routes: hex([2, 0x50b0, 0x00b8]))
+        check(peakWords == hex([0x0123_50b0, 0x0fff_00b8]), "Peaks move to the EAP peak bits of their route, clamped to 12 bits")
+        check(SaffireDcp.eapPeaks(slotPeaks: [1], slots: slots, routes: hex([2, 0x50b0, 0x00b8])) == hex([0x0001_50b0, 0x0000_00b8]),
+              "A slot beyond the reply reads as silent")
 
         guard let info = SaffireDcp.MixerInfo(payload: hex([0x0d10_1210, 0x0000_0007])) else {
             preconditionFailure("Mixer info must decode")

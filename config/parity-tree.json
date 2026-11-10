@@ -1,5 +1,5 @@
 {
-  "driver_commit": "f9a659cf197329ad25fd0a5369bc1bc0db336b1c",
+  "driver_commit": "1ce6552d01a861d8cdeea61c7aa563cb5ecb05bc",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -142,7 +142,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Dcp.swift": {
-      "blob": "03129bad3a30a3cff1ceb8305eafeb8d5d3ff71f",
+      "blob": "878b560bd31b22c2cd8102e445e84a875f1d92e9",
       "mode": "100644",
       "type": "blob"
     },
@@ -187,7 +187,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Saffire.swift": {
-      "blob": "4d30ea36f28d8de84190a77d29ae7fc625430bed",
+      "blob": "ade0901ea20ad0ee5f335635dfd7a73df1c19934",
       "mode": "100644",
       "type": "blob"
     },
@@ -197,7 +197,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDcp.swift": {
-      "blob": "98decbad00f4c4d7b30370787e7b72d8b04b892e",
+      "blob": "8f64d4e095449a3844262ac3851b95e14c8c8de7",
       "mode": "100644",
       "type": "blob"
     },
@@ -462,7 +462,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireDcp.swift": {
-      "blob": "7f83ee2fb7858aedaccfbcc499f3aa466dba16af",
+      "blob": "66c7e1cb56b485d5bcc40951e909ff1e27f136aa",
       "mode": "100644",
       "type": "blob"
     },
@@ -492,7 +492,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "2c9147fe758632bb9f2ad5a549354be6d48077d9",
+      "blob": "faae0c7725a215d30dd2a23685fa20b8300089f8",
       "mode": "100644",
       "type": "blob"
     },
@@ -2337,7 +2337,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/SaffireIdleEnable.hpp": {
-      "blob": "67dade152e058a1c8649f47cbe6cd71f361a4345",
+      "blob": "18e3359439f200883911a35e9768c0292ba51a73",
       "mode": "100644",
       "type": "blob"
     },
@@ -6747,7 +6747,7 @@
       "type": "blob"
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
-      "blob": "b18026b81b8139aaf09c2d7bdfc2ea01622f712f",
+      "blob": "e30a7ec29c743f6729a42801db9e2cf966f3bd94",
       "mode": "100644",
       "type": "blob"
     },
