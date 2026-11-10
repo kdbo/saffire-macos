@@ -1,5 +1,5 @@
 {
-  "driver_commit": "1ce6552d01a861d8cdeea61c7aa563cb5ecb05bc",
+  "driver_commit": "248a8aabcb8f984801f5bca4bdb8333c50b9be0a",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -617,7 +617,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "8bca0f2ce387c7b946de1f064486a2aacff177a6",
+      "blob": "61f900a67c57c7f07547bad71069f3cf79c9a95e",
       "mode": "100644",
       "type": "blob"
     },
@@ -1467,7 +1467,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.cpp": {
-      "blob": "255650bd083d72f7a1173a779fdd4336d977111c",
+      "blob": "46510357f444df42a17afe6ba87545d791a3453c",
       "mode": "100644",
       "type": "blob"
     },
@@ -2117,12 +2117,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/IsochDuplexHostTransport.cpp": {
-      "blob": "f7fde52206785364953f0e82c8fe3afecbc70fa5",
+      "blob": "b3de82141d69fa3469fdb9788f540984e984f848",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/IsochDuplexHostTransport.hpp": {
-      "blob": "5b433a6dbdfbac2d7ca1bdde08dc8f525f8e4a9a",
+      "blob": "bd92c475455852a385a9bb3801eed383e8b780f7",
       "mode": "100644",
       "type": "blob"
     },
@@ -2207,7 +2207,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Core/DICETransaction.cpp": {
-      "blob": "b0409ab774e466775ae274ce87b4ace4ea48e06b",
+      "blob": "bcebbc3c70277cb69bd4896cdb07a0b57bafd779",
       "mode": "100644",
       "type": "blob"
     },
@@ -3627,7 +3627,7 @@
       "type": "blob"
     },
     "ASFWDriver/Controller/ControllerCoreLifecycle.cpp": {
-      "blob": "b2040aa3ea9b98b42bf83888e1451c5ccff7d951",
+      "blob": "5da5955c82be9c87cd31a2255678a780c35d440d",
       "mode": "100644",
       "type": "blob"
     },
@@ -3932,7 +3932,7 @@
       "type": "blob"
     },
     "ASFWDriver/Hardware/HardwareInterface.hpp": {
-      "blob": "11c9cc73dceea53efce46478ff8d88f17ac462ea",
+      "blob": "cad428abbfbfa0bfbe523bd9b2aa4a5d76e99ab6",
       "mode": "100644",
       "type": "blob"
     },
@@ -3942,7 +3942,7 @@
       "type": "blob"
     },
     "ASFWDriver/Hardware/InterruptDispatcher.cpp": {
-      "blob": "65d0ad0d78b75171d628a0ef11fde94caf825ea8",
+      "blob": "56be6bc8e1f7960911300834ff0a0abcc6d8c09e",
       "mode": "100644",
       "type": "blob"
     },
@@ -3963,6 +3963,11 @@
     },
     "ASFWDriver/Hardware/InterruptManager.hpp": {
       "blob": "dc5be421ed1e84f2d816a4e70a20b08b0890e339",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Hardware/IsoContextProbe.hpp": {
+      "blob": "89e8855f4efa804b5446ef80d851df345b140d92",
       "mode": "100644",
       "type": "blob"
     },
@@ -4022,12 +4027,12 @@
       "type": "blob"
     },
     "ASFWDriver/Isoch/IsochService.cpp": {
-      "blob": "5af8c08e3225aed563c44537b587aba29de08e0a",
+      "blob": "bd98815389e3364fa2610561737d64bcbc52981f",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Isoch/IsochService.hpp": {
-      "blob": "b3f6edd1f9c035b706a85cc14f32dae1e55aca61",
+      "blob": "0cf8c5ff0ebe87dec3f5471fc7385f28e2d61cbb",
       "mode": "100644",
       "type": "blob"
     },
@@ -4047,7 +4052,7 @@
       "type": "blob"
     },
     "ASFWDriver/Isoch/Receive/IsochReceiveContext.cpp": {
-      "blob": "d4379b28b7263b4245f12272fe622b6a8dd21a20",
+      "blob": "db3f0491d35a92b06ca50437094f99276b63935b",
       "mode": "100644",
       "type": "blob"
     },
@@ -6192,7 +6197,7 @@
       "type": "blob"
     },
     "tests/audio/IsochServiceTxPreparationTests.cpp": {
-      "blob": "177be5a4497ab3e80c16973afd4e7ae70db15b40",
+      "blob": "5d87b436932e8e6a93e5b80ce30a75ac55261c0a",
       "mode": "100644",
       "type": "blob"
     },
@@ -6517,7 +6522,7 @@
       "type": "blob"
     },
     "tests/core/CMakeLists.txt": {
-      "blob": "e184d8ddc0d260cef3043f3f0a48852d820004ba",
+      "blob": "0e93d6bd4cae989e637b5d2b9a2780a1ed845819",
       "mode": "100644",
       "type": "blob"
     },
@@ -6563,6 +6568,11 @@
     },
     "tests/core/InterruptMaskShadowTests.cpp": {
       "blob": "ee84103cb40df39ec2ec5c09bb57acf2b28e9b1a",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "tests/core/IsoContextProbeTests.cpp": {
+      "blob": "9ecb804a9600865c05c1e1b34ced984b6402ba9f",
       "mode": "100644",
       "type": "blob"
     },

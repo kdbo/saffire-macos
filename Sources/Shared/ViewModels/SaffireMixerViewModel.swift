@@ -231,16 +231,27 @@ final class SaffireMeterState: ObservableObject {
             }
         }
     }
+    // SAFFIRE_CONTROL_TIMING=1: one line per fader update, to show whether a
+    // drag's pointer moves reach the live gain stream or where they stop.
+    private static let traceControls = ProcessInfo.processInfo.environment["SAFFIRE_CONTROL_TIMING"] == "1"
+    private func traceControl(_ event: @autoclosure () -> String) {
+        guard Self.traceControls else { return }
+        print(String(format: "[SaffireControl] control t=%.1fms ", ProcessInfo.processInfo.systemUptime * 1000) + event())
+    }
     func change(_ edit: SaffireEdit, smoothGain: Bool = false) {
-        guard !isSaving, !routingRefreshRequested else { return }
+        guard !isSaving, !routingRefreshRequested else {
+            traceControl("\(edit.key) dropped saving=\(isSaving) routingRefresh=\(routingRefreshRequested)")
+            return
+        }
         saveMessage = nil
-        guard confirmed != nil else { return }
+        guard confirmed != nil else { traceControl("\(edit.key) dropped: no snapshot"); return }
         if case .pfl = edit, pflSession == nil { pflSession = SaffirePFLSession() }
         if case .matrix(let key, let cells) = edit,
            let current = active, case .matrix(let activeKey, _) = current, key == activeKey,
            let live = activeLiveGain {
             do {
                 if let latest = try live.update(cells) {
+                    traceControl("\(edit.key) live update cells=\(cells.count)")
                     active = .matrix(key, latest)
                     // Mute/solo/clear on this bus supersede the moving fader;
                     // never finish an obsolete gain increase before muting.
@@ -256,6 +267,7 @@ final class SaffireMeterState: ObservableObject {
         }
         // Other controls get their turn after the last accepted gain has been
         // reached; a continuously moving pointer must not starve mute/routing.
+        traceControl("\(edit.key) queued smooth=\(smoothGain) active=\(active?.key ?? "none") live=\(activeLiveGain != nil) loading=\(isLoading) pending=\(pending.waiting.count)")
         activeLiveGain?.freeze()
         if smoothGain { smoothPendingKeys.insert(edit.key) }
         else { smoothPendingKeys.remove(edit.key) }
@@ -288,6 +300,7 @@ final class SaffireMeterState: ObservableObject {
             return
         }
         guard !isLoading, let baseline = confirmed, let edit = pending.pop() else { return }
+        traceControl("\(edit.key) start live=\(smoothPendingKeys.contains(edit.key))")
         active = edit
         if case .effects(let change)=edit,change.previous.dspMode != change.current.dspMode {
             effects.setSwitchingMode(change.current.dspMode)
@@ -796,7 +809,11 @@ final class SaffireMeterState: ObservableObject {
     }
 
     func setStrip(mix: Int, inputs: [Int], db: Double, pan: Double) {
-        guard !isSaving, !routingRefreshRequested, db.isFinite, pan.isFinite, let state = snapshot else { return }
+        guard !isSaving, !routingRefreshRequested, db.isFinite, pan.isFinite, let state = snapshot else {
+            traceControl("strip \(mix):\(inputs) dropped saving=\(isSaving) routingRefresh=\(routingRefreshRequested) snapshot=\(snapshot != nil)")
+            return
+        }
+        traceControl(String(format: "strip %d:%@ db=%.2f", mix, inputs.description, db))
         // Pointer position is not a hardware coefficient. In the bottom part
         // of the range several pointer positions map to the same 14-bit word.
         // Keep the requested position exact, even when no bus write is needed.
@@ -828,7 +845,8 @@ final class SaffireMeterState: ObservableObject {
         applyMix(mix)
     }
     func setMaster(_ mix: Int, db: Double) {
-        guard !isSaving else { return }
+        guard !isSaving else { traceControl("master \(mix) dropped: saving"); return }
+        traceControl(String(format: "master %d db=%.2f", mix, db))
         masterLevels[layout.mix(mix)[0]] = min(0, max(-60, db))
         applyMix(mix, smoothGain: true)
     }
@@ -855,6 +873,7 @@ final class SaffireMeterState: ObservableObject {
             }
         }
         if !cells.isEmpty { change(.matrix("mix-\(base)", cells), smoothGain: smoothGain) }
+        else if smoothGain { traceControl("mix-\(base) no gain change") }
     }
     func clearMix(_ mix: Int) {
         guard let state = snapshot, !isSaving else { return }
