@@ -108,6 +108,20 @@ final class ASFWDriverConnector: ObservableObject {
         }
     }
 
+    // Topology is refetched on driver status updates, which arrive with every
+    // asynchronous interrupt. Its success line is logged only when the bus
+    // generation changes, so routine polling cannot flood the log.
+    private let topologyLogLock = NSLock()
+    private var loggedTopologyGeneration: UInt32?
+
+    func shouldLogTopology(generation: UInt32) -> Bool {
+        topologyLogLock.lock()
+        defer { topologyLogLock.unlock() }
+        guard loggedTopologyGeneration != generation else { return false }
+        loggedTopologyGeneration = generation
+        return true
+    }
+
     // MARK: - Public Publishers
 
     let diceNotificationSubject=PassthroughSubject<DiceDeviceNotification,Never>()

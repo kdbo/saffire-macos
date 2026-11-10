@@ -464,7 +464,9 @@ struct SaffireMixerView: View {
             HStack(spacing: 7) {
                 SaffireFader(value: Binding(get: { values.db }, set: {
                     viewModel.setStrip(mix: selectedMix, inputs: inputs, db: $0, pan: values.pan)
-                }), range: -60...12)
+                }), range: -60...12, live: {
+                    viewModel.setStrip(mix: selectedMix, inputs: inputs, db: $0, pan: values.pan, editing: true)
+                })
                 HStack(spacing: 2) {
                     ForEach(inputs, id: \.self) { input in
                         SaffireMeter(state: viewModel.meterState, source: .input(input))
@@ -537,7 +539,9 @@ struct SaffireMixerView: View {
             HStack(spacing: 12) {
                 SaffireFader(value: Binding(get: { viewModel.masterLevels[selectedMix] ?? 0 }, set: {
                     viewModel.setMaster(selectedMix, db: $0)
-                }), range: -60...0, master: true)
+                }), range: -60...0, master: true, live: {
+                    viewModel.setMaster(selectedMix, db: $0, editing: true)
+                })
                 HStack(spacing: 3) {
                     ForEach(viewModel.layout.mix(selectedMix), id: \.self) { output in
                         SaffireMeter(state: viewModel.meterState, source: .mix(output))
@@ -1035,11 +1039,17 @@ private struct SaffireFader: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
     var master = false
+    // Called for every pointer move while dragging. The fader draws its own
+    // position meanwhile and commits `value` once when the drag ends, so a
+    // drag never waits for the whole console to redraw.
+    var live: ((Double) -> Void)? = nil
     @State private var dragAnchor: Double?
+    @State private var dragValue: Double?
     var body: some View {
         GeometryReader { geometry in
             let height = max(1, geometry.size.height - 28)
-            let fraction = max(0, min(1, (value - range.lowerBound) / (range.upperBound - range.lowerBound)))
+            let shown = dragValue ?? value
+            let fraction = max(0, min(1, (shown - range.lowerBound) / (range.upperBound - range.lowerBound)))
             Canvas { context, size in
                 let span = range.upperBound - range.lowerBound
                 let position = { (db: Double) in (1 - (db - range.lowerBound) / span) * height + 14 }
@@ -1075,12 +1085,22 @@ private struct SaffireFader: View {
                         dragAnchor = abs(drag.startLocation.y - capCenter) <= 14
                             ? value : range.lowerBound + trackFraction * span
                     }
-                    let next = (dragAnchor ?? value) - drag.translation.height / height * span
-                    value = min(range.upperBound, max(range.lowerBound, next))
-                }.onEnded { _ in dragAnchor = nil })
+                    let next = min(range.upperBound, max(range.lowerBound,
+                                   (dragAnchor ?? value) - drag.translation.height / height * span))
+                    if let live {
+                        dragValue = next
+                        live(next)
+                    } else {
+                        value = next
+                    }
+                }.onEnded { _ in
+                    if let final = dragValue { value = final }
+                    dragValue = nil
+                    dragAnchor = nil
+                })
         }
         .accessibilityElement().accessibilityLabel("Level")
-        .accessibilityValue(value <= -60 ? "Muted" : String(format: "%.1f decibels", value))
+        .accessibilityValue((dragValue ?? value) <= -60 ? "Muted" : String(format: "%.1f decibels", dragValue ?? value))
         .accessibilityAdjustableAction { direction in
             value = min(range.upperBound, max(range.lowerBound, value + (direction == .increment ? 0.5 : -0.5)))
         }

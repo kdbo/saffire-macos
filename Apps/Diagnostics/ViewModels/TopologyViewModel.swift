@@ -21,17 +21,25 @@ class TopologyViewModel: ObservableObject {
         self.connector = connector
         statusCancellable = connector.statusPublisher
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.refresh()
+            .sink { [weak self] status in
+                self?.refreshIfBusChanged(status)
             }
     }
-    
+
     func startAutoRefresh(interval: TimeInterval = 1.0) {
         statusCancellable = connector.statusPublisher
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.refresh()
+            .sink { [weak self] status in
+                self?.refreshIfBusChanged(status)
             }
+        refresh()
+    }
+
+    // Self-ID and topology only change with a bus reset, but status arrives on
+    // every asynchronous interrupt. Refetch until the shown topology matches
+    // the bus generation, then stay quiet.
+    private func refreshIfBusChanged(_ status: DriverStatus) {
+        if let topology, topology.generation == status.busGeneration { return }
         refresh()
     }
     

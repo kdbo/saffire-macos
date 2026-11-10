@@ -295,6 +295,31 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         waitFor { !meterModel.isLoading && meterModel.pendingCount == 0 }
         meterModel.stopAutoRefresh()
         assert(!meterModel.metersAvailable, "Stopping the visible mixer clears the meter presentation")
+        // A dragged fader updates the running gain stream without republishing
+        // the console (a full redraw per pointer move stalled hardware drags),
+        // and dragging back to the starting value still ends there.
+        let dragBus = ASFWDriverConnector()
+        let drag = SaffireMixerViewModel(connector: dragBus, sampleRateObserver: TestSampleRateObserver())
+        drag.refresh()
+        waitFor { drag.snapshot != nil && !drag.isLoading }
+        let start = drag.strip(mix: 0, inputs: [0])
+        let startGain = drag.snapshot!.gain(output: 0, input: 0)
+        var redraws = 0
+        let redrawCount = drag.objectWillChange.sink { redraws += 1 }
+        drag.setStrip(mix: 0, inputs: [0], db: -20, pan: start.pan, editing: true)
+        let afterStart = redraws
+        for step in 1...20 {
+            drag.setStrip(mix: 0, inputs: [0], db: -20 + Double(step) * 0.6, pan: start.pan, editing: true)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.004))
+        }
+        assert(redraws == afterStart, "Pointer moves while dragging must not republish the console")
+        assert(dragBus.writes.count > 1, "A drag writes while the pointer moves")
+        drag.setStrip(mix: 0, inputs: [0], db: start.db, pan: start.pan)
+        assert(redraws > afterStart, "Releasing the fader republishes once")
+        waitFor { !drag.isLoading && drag.pendingCount == 0 }
+        precondition(drag.errorMessage == nil, drag.errorMessage ?? "")
+        assert(drag.snapshot!.gain(output: 0, input: 0) == startGain, "Dragging back to the start ends at the starting gain")
+        redrawCount.cancel()
         print("Mixer UI queue tests passed: immediate preview, coalescing, failure cancellation and event-driven sample rate without register polling.")
     }
 }

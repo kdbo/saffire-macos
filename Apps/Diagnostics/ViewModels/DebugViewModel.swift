@@ -25,7 +25,9 @@ class DebugViewModel: ObservableObject {
     private var driverViewModel: DriverViewModel?
     private let statusFetchQueue = DispatchQueue(label: "net.mrmidi.ASFW.debug.fetch", qos: .userInitiated)
     private var cancellables = Set<AnyCancellable>()
-    
+    private var logCursor = DriverConnectorLogCursor()
+    private var snapshotRefresh = RefreshCoalescer(interval: 0.25)
+
     init() {
         connector.$isConnected
             .receive(on: DispatchQueue.main)
@@ -62,9 +64,8 @@ class DebugViewModel: ObservableObject {
         connector.$logMessages
             .sink { [weak self] messages in
                 guard let self = self, let driverVM = self.driverViewModel else { return }
-                
-                // Forward only new messages
-                for message in messages {
+
+                for message in self.logCursor.newMessages(in: messages) {
                     let level: DriverViewModel.LogEntry.Level
                     switch message.level {
                     case .info: level = .info
@@ -95,7 +96,24 @@ class DebugViewModel: ObservableObject {
 
     private func handleStatusUpdate(_ status: DriverStatus) {
         sharedStatus = status
-        fetchLatestSnapshots()
+        performSnapshotRefresh(snapshotRefresh.request(at: ProcessInfo.processInfo.systemUptime))
+    }
+
+    private func performSnapshotRefresh(_ step: RefreshCoalescer.Step) {
+        switch step {
+        case .run:
+            fetchLatestSnapshots { [weak self] in
+                guard let self else { return }
+                self.performSnapshotRefresh(self.snapshotRefresh.finished(at: ProcessInfo.processInfo.systemUptime))
+            }
+        case .wait(let delay):
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                guard let self else { return }
+                self.performSnapshotRefresh(self.snapshotRefresh.timerFired(at: ProcessInfo.processInfo.systemUptime))
+            }
+        case .ignore:
+            break
+        }
     }
 
     func dumpDebugSnapshot() {
@@ -104,7 +122,7 @@ class DebugViewModel: ObservableObject {
         print("[DebugVM] connected=\(isConnected)")
     }
 
-    private func fetchLatestSnapshots() {
+    private func fetchLatestSnapshots(completion: (@MainActor () -> Void)? = nil) {
         statusFetchQueue.async { [weak self] in
             guard let self = self else { return }
             let status = self.connector.getControllerStatus()
@@ -114,6 +132,7 @@ class DebugViewModel: ObservableObject {
                 self.controllerStatus = status
                 self.busResetHistory = history
                 self.topologyCache = topology
+                completion?()
             }
         }
     }

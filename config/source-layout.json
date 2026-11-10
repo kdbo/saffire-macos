@@ -18,7 +18,7 @@
     "ASFW/ASFWDriverConnector.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ASFWDriverConnector.swift",
-      "sha256": "b4b8b24e8a7917f6a3e6ff5896b293e69d5a35c85ff894cbac144c73e0bbf999"
+      "sha256": "9b53d2447528454b01ba0dba7910974893058ff2296b221a0e3a57ba09c29e51"
     },
     "ASFW/App.entitlements": {
       "mode": "100644",
@@ -158,7 +158,7 @@
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/DriverConnector+Status.swift",
-      "sha256": "16de397db0c74db86be1022554d3d9c3b3d0abf526595687496be5c0c5c4b7e8"
+      "sha256": "aba618692ae76c810733c5dcf5dbcc350011023a43f7518f68600c40af778e52"
     },
     "ASFW/DriverConnectorAsyncMessage.swift": {
       "mode": "100644",
@@ -173,7 +173,7 @@
     "ASFW/DriverConnectorLogStore.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnectorLogStore.swift",
-      "sha256": "51f94b8c1ec384782193b986c1647f69b863deb11bd90ec51563fb04c9586055"
+      "sha256": "4fd1a9c92812ebd6c42bf2f5ce9ae76474837f79bf2d51da1924cc26e77d994b"
     },
     "ASFW/DriverConnectorTransport.swift": {
       "mode": "100644",
@@ -493,7 +493,7 @@
     "ASFW/ViewModels/DebugViewModel.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/DebugViewModel.swift",
-      "sha256": "ba5c793b95141bc2eeea35c53f38a1c95bd72aff36bde91156a5ec2bb1566ac4"
+      "sha256": "31ec1376d5dff7ce9958ae4d6d6a6d06591e3a9e1c2e4b1385f79ffb0c09aa77"
     },
     "ASFW/ViewModels/DiagnosticsReport.swift": {
       "mode": "100644",
@@ -553,7 +553,7 @@
     "ASFW/ViewModels/DriverViewModel.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/DriverViewModel.swift",
-      "sha256": "3f7dde533a106709630e6d92155a4a377440afbd4a95bff2dc267f98d09d12bc"
+      "sha256": "d9aaf03062b197cdc7acc86f03edbee99bf1bc3dd0033e5477c42578713c9cad"
     },
     "ASFW/ViewModels/DuetControlViewModel.swift": {
       "mode": "100644",
@@ -573,12 +573,12 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "c33adaedcba3b631e7dea7568986a00b01688ca8f2d37106adfd7c253c462aea"
+      "sha256": "8cc3b649843dce50a45fd1e0ca6e424e0fdf24c5f28134a821afd7a7d858736e"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/TopologyViewModel.swift",
-      "sha256": "fd4c22c1619fc5facbd4de9554642dff3288b0a956d2fdff0006271142c37704"
+      "sha256": "36eb0f44cb499c261747dd8ae138c0609829e07cb479ff4e5959d69af648bf56"
     },
     "ASFW/Views/AVCCommandView.swift": {
       "mode": "100644",
@@ -728,7 +728,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "1995ea23fbd31b2c9f17704bd48638e1190758a39549a1977de49f3d6f4d4ef6"
+      "sha256": "617f3cce4b108abeaea85c0c76faa1fdd528d25662928eb25a839f2ed434c11c"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",

@@ -24,6 +24,8 @@ def main():
         cases = [
             ('async-message', [APP/'DriverConnectorAsyncMessage.swift', ROOT/'tests/driver_connector_async_message.swift'], []),
             ('transaction-completions', [APP/'DriverTransactionCompletions.swift', ROOT/'tests/driver_transaction_completions.swift'], []),
+            ('connector-log', [APP / 'DriverConnectorLogStore.swift', APP / 'Models' / 'BoundedDeque.swift',
+                               ROOT / 'tests' / 'driver_connector_log_forwarding.swift'], []),
             ('connector-errors', [APP / 'DriverConnectorErrorState.swift',
                                   ROOT / 'tests' / 'driver_connector_error_state.swift'], []),
             ('live-io', [APP / 'DriverConnector+LegacyIO.swift',

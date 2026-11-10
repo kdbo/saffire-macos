@@ -1,5 +1,5 @@
 {
-  "driver_commit": "248a8aabcb8f984801f5bca4bdb8333c50b9be0a",
+  "driver_commit": "2b2d3f9e137db83317043841f5a73c8e8794405d",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -62,7 +62,7 @@
       "type": "blob"
     },
     "ASFW/ASFWDriverConnector.swift": {
-      "blob": "084e3d4be91a3e4dc533907d4303474856069605",
+      "blob": "13cc429be148326d2a135ab76315db1a0f9ca991",
       "mode": "100644",
       "type": "blob"
     },
@@ -202,7 +202,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Status.swift": {
-      "blob": "2a9471d8e3af9bcd02a90f94d26dde232ef20ba7",
+      "blob": "2d58d793c26c7ad8c5fb91070322017a4490ad38",
       "mode": "100644",
       "type": "blob"
     },
@@ -217,7 +217,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnectorLogStore.swift": {
-      "blob": "0e0094c563a2dd8b1f6cb9ce99282e9871160b30",
+      "blob": "bd337d83ad02cd647950242c839abe937331ec50",
       "mode": "100644",
       "type": "blob"
     },
@@ -537,7 +537,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/DebugViewModel.swift": {
-      "blob": "2575b0e3f2f51ebf4f803497f3353db954e6bda6",
+      "blob": "5d72a210128444e387f5c2c941135a615dd3a8c2",
       "mode": "100644",
       "type": "blob"
     },
@@ -597,7 +597,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/DriverViewModel.swift": {
-      "blob": "ff09729ef412487e2858da2665cc19e99a76362e",
+      "blob": "e537b48aa1fb4f5f6c6966b81c3c0388b8767e9b",
       "mode": "100644",
       "type": "blob"
     },
@@ -617,12 +617,12 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "61f900a67c57c7f07547bad71069f3cf79c9a95e",
+      "blob": "741e6e478ce85f95418248991290ed945a112230",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
-      "blob": "f26ce9ec33d28f7059132cb981303c18102b2cd8",
+      "blob": "73d3832ecca159370b42d9c3ba8a9efb5402d991",
       "mode": "100644",
       "type": "blob"
     },
@@ -772,7 +772,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "0ea2c794ea5989ce080ba10c34d0f4af424fab11",
+      "blob": "9083990a90cc280a6791e7461b6f5b50efd85fee",
       "mode": "100644",
       "type": "blob"
     },
@@ -4027,12 +4027,12 @@
       "type": "blob"
     },
     "ASFWDriver/Isoch/IsochService.cpp": {
-      "blob": "bd98815389e3364fa2610561737d64bcbc52981f",
+      "blob": "27405342dd461c14109cdf09c1d0a71697932cb4",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Isoch/IsochService.hpp": {
-      "blob": "0cf8c5ff0ebe87dec3f5471fc7385f28e2d61cbb",
+      "blob": "0ba1e07edd510de3277c78e89d5cb9abc96ed6d6",
       "mode": "100644",
       "type": "blob"
     },
