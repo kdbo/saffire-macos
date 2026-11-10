@@ -15,8 +15,18 @@ nonisolated enum SaffireDcp {
     enum Command {
         static let info: UInt16 = 0
         static let get: UInt16 = 1
+        static let set: UInt16 = 2
         static let appSpaceRead: UInt16 = 0
+        static let appSpaceWrite: UInt16 = 1
+        static let appSpaceNotify: UInt16 = 2
     }
+    /// Coefficient fraction bits the TCD3070 reports (unity 8192). Writes are
+    /// only enabled when the device reports exactly this.
+    static let fractionBits = 13
+    /// The Pro 40 notice register (application item 0x1a); on DICE III it is
+    /// a NOTIFY command, never a write. Value 5 stores the settings to flash
+    /// (MixControl eap_impl_dice3_pro40::storeToFlash).
+    static let saveNotice: UInt32 = 5
     // Payload structs are little-endian inside each big-endian wire quadlet,
     // so each quadlet's bytes are reversed between memory and wire.
     static func wire(_ native: [UInt8]) -> Data {
@@ -48,9 +58,43 @@ nonisolated enum SaffireDcp {
     // so tables are read in chunks.
     static let routerChunk = 64
 
-    static func routerGet(start: Int, count: Int) -> Data {
+    /// Router buffer per rate band (MixControl getCurrentRouting/setRouting).
+    static func routerBuffer(_ bank: SaffireRateBank) -> UInt8? {
+        switch bank {
+        case .low: return 0
+        case .mid: return 1
+        default: return nil
+        }
+    }
+    /// Router info: one u16 capacity per buffer (74 and 66 on the TCD3070).
+    static func routerCapacity(info: Data, buffer: UInt8) -> Int? {
+        let bytes = native(info)
+        let at = Int(buffer) * 2
+        guard bytes.count >= at + 2 else { return nil }
+        let capacity = Int(bytes[at]) | Int(bytes[at + 1]) << 8
+        return (1...255).contains(capacity) ? capacity : nil
+    }
+    /// {u16 start, u8 count, u8 buffer}
+    static func routerGet(start: Int, count: Int, buffer: UInt8) -> Data {
         precondition((1...255).contains(count))
-        return wire(le16(UInt16(start)) + [UInt8(count), 0])
+        return wire(le16(UInt16(start)) + [UInt8(count), buffer])
+    }
+    /// {u16 start, u8 buffer, u8 0}, then the entries (MixControl device::set_router).
+    static func routerSet(start: Int, buffer: UInt8, entries: [UInt32]) -> Data {
+        precondition((1...255).contains(entries.count))
+        return wire(le16(UInt16(start)) + [buffer, 0] + entries.flatMap(le32))
+    }
+    /// {u32 offset, u32 length, u32 value}: one application-space word.
+    static func appSpaceWrite(offset: Int, value: UInt32) -> Data {
+        wire(le32(UInt32(offset)) + le32(4) + le32(value))
+    }
+    /// {u32 value}
+    static func appSpaceNotify(_ value: UInt32) -> Data { wire(le32(value)) }
+    /// {u8 mix output, u8 first input, int16 coefficients}: 2 + 2n meaningful
+    /// bytes, padded to quadlets on the wire.
+    static func mixerSet(output: Int, firstInput: Int, coefficients: [Int16]) -> (payload: Data, length: Int) {
+        let bytes = [UInt8(output), UInt8(firstInput)] + coefficients.flatMap { le16(UInt16(bitPattern: $0)) }
+        return (wire(bytes), bytes.count)
     }
     static func appSpaceRead(offset: Int, length: Int) -> Data {
         wire(le32(UInt32(offset)) + le32(UInt32(length)))
@@ -153,6 +197,17 @@ nonisolated enum SaffireDcp {
             count += 1
         }
         return SaffireWire.bytes(count) + routes
+    }
+
+    /// UI gain (unity 16384) to the device's signed fixed point.
+    static func deviceGain(_ ui: UInt16, fractionBits: Int) -> Int16 {
+        let shift = 14 - fractionBits
+        let scaled = shift >= 0 ? Int(ui) >> shift : Int(ui) << -shift
+        return Int16(min(scaled, Int(Int16.max)))
+    }
+    /// The UI value a write of `ui` reads back as.
+    static func quantizedGain(_ ui: UInt16, fractionBits: Int) -> UInt16 {
+        uiGain(deviceGain(ui, fractionBits: fractionBits), fractionBits: fractionBits)
     }
 
     /// Device coefficient (signed fixed point) to the UI scale, unity 16384.

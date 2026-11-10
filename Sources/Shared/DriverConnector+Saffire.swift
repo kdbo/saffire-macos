@@ -10,6 +10,10 @@ extension ASFWDriverConnector {
     // FFADO SaffirePro24::~SaffirePro24 uses the same EAP store operation.
     func saveSaffireToDevice(guid: UInt64) throws {
         let state = try readSaffireMixer(guid: guid)
+        if SaffireHardwareModel.find(state.device.modelId)?.usesDCP == true {
+            try saveSaffireDcpToDevice(state)
+            return
+        }
         guard state.caps.storageAvailable, let cmd = state.sections["cmd"], cmd.byteSize >= 8 else {
             throw SaffireMixerError.unavailable("Device does not advertise permanent storage.")
         }
@@ -192,6 +196,10 @@ extension ASFWDriverConnector {
         } else {
             before = try readSaffireMixer(guid: guid, routingContext: pflRouting ? cached : nil)
         }
+        if let model = SaffireHardwareModel.find(before.device.modelId), model.usesDCP {
+            return try changeSaffireMixerDcp(edit, guid: guid, before: before, model: model,
+                                             restoringSnapshot: restoringSnapshot, pflRouting: pflRouting)
+        }
         if case .effects(let change) = edit {
             return try changeSaffireEffects(change, snapshot: before)
         }
@@ -373,6 +381,16 @@ extension ASFWDriverConnector {
     func streamSaffireGains(_ target: SaffireLiveGainTarget, cached: SaffireMixerSnapshot,
                             on queue: DispatchQueue,
                             completion: @escaping @Sendable (Swift.Result<SaffireMixerSnapshot, Error>) -> Void) {
+        if SaffireHardwareModel.find(cached.device.modelId)?.usesDCP == true {
+            guard !cached.caps.mixerReadOnly else {
+                completion(.failure(SaffireMixerError.unavailable("The device mixer is read-only.")))
+                return
+            }
+            let io = saffireDcpLiveGainIO(cached.device)
+            SaffireLiveGainWriter(target: target, snapshot: cached, queue: queue,
+                                  read: io.read, write: io.write, completion: completion).start()
+            return
+        }
         guard !cached.caps.mixerReadOnly, let mixer = cached.sections["mixer"] else {
             completion(.failure(SaffireMixerError.unavailable("The device mixer is read-only.")))
             return

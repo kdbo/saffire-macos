@@ -19,8 +19,22 @@ struct DiceGlobal { var enable: UInt32 = 0; var sourceLocked = true; var nominal
     }
     static func main() throws {
         // Payload structs are little-endian inside big-endian quadlets.
-        check(SaffireDcp.routerGet(start: 0, count: 64) == hex([0x0040_0000]), "Router get {0, 64} must match the accepted frame")
-        check(SaffireDcp.routerGet(start: 64, count: 10) == hex([0x000a_0040]), "Router get {64, 10} must match the accepted frame")
+        check(SaffireDcp.routerGet(start: 0, count: 64, buffer: 0) == hex([0x0040_0000]), "Router get {0, 64} must match the accepted frame")
+        check(SaffireDcp.routerGet(start: 64, count: 10, buffer: 0) == hex([0x000a_0040]), "Router get {64, 10} must match the accepted frame")
+        check(SaffireDcp.routerGet(start: 0, count: 64, buffer: 1) == hex([0x0140_0000]), "The buffer byte follows the count")
+        check(SaffireDcp.routerBuffer(.low) == 0 && SaffireDcp.routerBuffer(.mid) == 1, "Router buffer per rate band")
+        let routerInfo = hex([0x0042_004a, 0, 3])
+        check(SaffireDcp.routerCapacity(info: routerInfo, buffer: 0) == 74 && SaffireDcp.routerCapacity(info: routerInfo, buffer: 1) == 66 &&
+              SaffireDcp.routerCapacity(info: routerInfo, buffer: 2) == nil, "Router capacity per buffer")
+        check(SaffireDcp.routerSet(start: 0, buffer: 1, entries: [0x0008_0400]) == hex([0x0001_0000, 0x0008_0400]),
+              "Router set is {start, buffer, 0} and the entries")
+        check(SaffireDcp.appSpaceWrite(offset: 0x14, value: 0x1a1a_2020) == hex([0x14, 4, 0x1a1a_2020]), "Application write is {offset, 4, value}")
+        check(SaffireDcp.appSpaceNotify(SaffireDcp.saveNotice) == hex([5]), "Save is notice 5")
+        let mixerSet = SaffireDcp.mixerSet(output: 1, firstInput: 2, coefficients: [8192, -1])
+        check(mixerSet.payload == hex([0x2000_0201, 0x0000_ffff]) && mixerSet.length == 6, "Mixer set is 2 + 2n bytes, padded on the wire")
+        check(SaffireDcp.deviceGain(16384, fractionBits: 13) == 8192 && SaffireDcp.deviceGain(65535, fractionBits: 13) == 32767,
+              "UI gains scale to the device without overflow")
+        check(SaffireDcp.quantizedGain(101, fractionBits: 13) == 100, "Odd UI gains read back one lower")
         check(SaffireDcp.appSpaceRead(offset: 0x0c, length: 80) == hex([0x0000_000c, 0x0000_0050]), "u32 fields are plain big-endian quadlets")
         check(SaffireDcp.mixerGet(output: 1, firstInput: 0, count: 18) == hex([0x0012_0001]), "Mixer get is {output, first input, u16 count}")
         check(SaffireDcp.native(SaffireDcp.wire([1, 2, 3])) == [1, 2, 3, 0], "Wire conversion pads to whole quadlets")

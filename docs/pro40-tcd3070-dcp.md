@@ -1,22 +1,30 @@
 # Pro 40 TCD3070 control: DCP implementation plan
 
-Status, 2026-11-10: verification steps 1–2 are confirmed on hardware (see
-"Hardware results"). Implemented locally, not yet on hardware:
+Status, 2026-11-10: the read path is verified on hardware (diagnostic build
+of `fc3b396`: routing, mixer coefficients and output levels match the device).
+Writes are implemented and host-tested, not yet verified on hardware:
 
-- Driver: `DcpProtocol.hpp` (wire format), `DcpSession.hpp` (owner, reset,
-  one command in flight, notify mailbox, single response read), the
-  `DcpLocalHandler` at host offset `0x0001_0000_0100`,
-  `IDeviceProtocol::SubmitDcpCommand` implemented by `DICETcatProtocol` for
-  model `0xde`, and user-client selectors 1018 (submit) and 1019 (result).
-  Host tests: `tests/devices/DcpSessionTests.cpp`.
-- Control Panel: `SaffireDcp.swift` (payloads, router translation both ways,
-  gain conversion), `DriverConnector+Dcp.swift` (selectors 1018/1019) and
-  `DriverConnector+SaffireDcp.swift` (read-only snapshot for model 222).
-  Tests: `tests/saffire_dcp.swift` and the TCD3070 case in
-  `tests/saffire_mixer_transactions.swift`.
+| Control | DCP command | Readback |
+|---|---|---|
+| Output level, mute, dim, H/W control, master | app-space SET `{offset, 4, value}`, then NOTIFY `{notice}` | the same word |
+| Mixer gain, pan, matrix, copy/clear mix | mixer set `{output, first input, int16 × n}`, 2 + 2n bytes | the mix output's row |
+| Live faders | mixer set through the live-gain writer | the writer's own readback |
+| Routing, PFL, snapshot restore | router set of the whole buffer for the rate band | the whole buffer |
+| Save to Hardware | NOTIFY `{5}` (MixControl `storeToFlash`) | device status |
 
-Writes (routes, mixer, application space, save) are not implemented: the
-TCD3070 snapshot is read-only, and every existing write path refuses it.
+On DICE III the Pro 40 notice register (application item `0x1a`) is a NOTIFY
+command, never a write. Router buffers: 0 = 32–48 kHz (74 entries), 1 =
+88.2–96 kHz (66 entries). Coefficients have 13 fraction bits; an odd UI value
+reads back one lower, which the readback checks allow. Meters are not
+implemented: the category 1 peak format is still unknown.
+
+Driver: `DcpProtocol.hpp`, `DcpSession.hpp`, `DcpLocalHandler`,
+`DICETcatProtocol::SubmitDcpCommand` (model `0xde`), user-client selectors
+1018/1019. Payloads may be padded to quadlets with a smaller meaningful
+length; replies are returned padded. Host tests: `tests/devices/DcpSessionTests.cpp`.
+Control Panel: `SaffireDcp.swift`, `DriverConnector+Dcp.swift`,
+`DriverConnector+SaffireDcp.swift`. Tests: `tests/saffire_dcp.swift` and the
+TCD3070 cases in `tests/saffire_mixer_transactions.swift`.
 
 ## Problem
 
@@ -151,8 +159,8 @@ Each step is checked on the TCD3070 before the next one starts.
 3. Diagnostic driver build: ownership, mailbox, transport, and logging of the
    category 0–3 info plus a full router dump. No writes.
 4. Control Panel read-only: routes, mixer and app space shown, no writes.
-5. Writes one at a time with readback: one route, one mixer gain, one output
-   level, then save to hardware.
+5. Writes on hardware: one route, one mixer gain, one output level, a live
+   fader drag, then Save to Hardware followed by a power cycle.
 
 ### Step 2: manual command
 

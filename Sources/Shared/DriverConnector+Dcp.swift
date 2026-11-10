@@ -5,16 +5,17 @@ import Foundation
 import IOKit
 
 extension ASFWDriverConnector {
-    /// Sends one DCP command and returns the device's reply payload.
-    /// `payload` is in wire order (see SaffireDcp.wire).
+    /// Sends one DCP command and returns the device's reply payload, padded to
+    /// whole quadlets. `payload` is in wire order (see SaffireDcp.wire);
+    /// `length` is its meaningful size when it is padded.
     func dcpCommand(_ device: FWDeviceInfo, category: UInt16, command: UInt16,
-                    payload: Data = Data(), timeout: TimeInterval = 2) throws -> Data {
+                    payload: Data = Data(), length: Int? = nil, timeout: TimeInterval = 4) throws -> Data {
         guard isConnected else { throw SaffireMixerError.unavailable("The driver is not connected.") }
         var request = Data()
         withUnsafeBytes(of: device.guid.littleEndian) { request.append(contentsOf: $0) }
         withUnsafeBytes(of: category.littleEndian) { request.append(contentsOf: $0) }
         withUnsafeBytes(of: command.littleEndian) { request.append(contentsOf: $0) }
-        withUnsafeBytes(of: UInt32(payload.count).littleEndian) { request.append(contentsOf: $0) }
+        withUnsafeBytes(of: UInt32(length ?? payload.count).littleEndian) { request.append(contentsOf: $0) }
         request += payload
 
         var requestID: UInt64 = 0
