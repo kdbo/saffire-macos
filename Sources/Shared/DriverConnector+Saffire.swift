@@ -65,9 +65,20 @@ extension ASFWDriverConnector {
         try saffireCheck(device)
         return data
     }
+    func readSaffireGlobal(_ device: FWDeviceInfo) throws -> DiceGlobal {
+        let generalData = try saffireRead(device, base: DiceWire.generalBase, offset: 0, count: 40)
+        guard let general = DiceSectionTable.decode(generalData, names: DiceSectionTable.generalNames),
+              let globalSection = general["global"], globalSection.byteSize >= 0x60 else {
+            throw SaffireMixerError.unavailable("Cannot determine the device clock.")
+        }
+        let globalData = try saffireRead(device, base: DiceWire.generalBase,
+                                        offset: globalSection.byteOffset, count: 0x60)
+        return DiceGlobal.decode(globalData, size: 0x60)
+    }
     func readSaffireMixer(guid: UInt64? = nil, routingContext: SaffireMixerSnapshot? = nil) throws -> SaffireMixerSnapshot {
         let device = try saffireDevice(guid)
         guard let model = SaffireHardwareModel.find(device.modelId) else { throw SaffireMixerError.unavailable("Unsupported Saffire model.") }
+        if model.usesDCP { return try readSaffireMixerDcp(device, model: model, routingContext: routingContext) }
         let tableData = try saffireRead(device, offset: 0, count: 72)
         guard let table = DiceSectionTable.decode(tableData, names: DiceSectionTable.extensionNames) else {
             throw SaffireMixerError.unavailable("Invalid mixer section table.")
@@ -78,14 +89,7 @@ extension ASFWDriverConnector {
             }
             return try saffireRead(device, offset: s.byteOffset + offset, count: count)
         }
-        let generalData = try saffireRead(device, base: DiceWire.generalBase, offset: 0, count: 40)
-        guard let general = DiceSectionTable.decode(generalData, names: DiceSectionTable.generalNames),
-              let globalSection = general["global"], globalSection.byteSize >= 0x60 else {
-            throw SaffireMixerError.unavailable("Cannot determine the device clock.")
-        }
-        let globalData = try saffireRead(device, base: DiceWire.generalBase,
-                                        offset: globalSection.byteOffset, count: 0x60)
-        let global = DiceGlobal.decode(globalData, size: 0x60)
+        let global = try readSaffireGlobal(device)
         guard let bank = SaffireRateBank(rateIndex: global.sourceLocked ? global.nominalRateIndex : global.clockRateIndex), model.supports(bank) else {
             throw SaffireMixerError.unavailable("This mixer requires a 44.1, 48, 88.2 or 96 kHz clock.")
         }
@@ -131,6 +135,9 @@ extension ASFWDriverConnector {
     }
 
     func readSaffireOutputs(_ state:SaffireMixerSnapshot) throws -> SaffireOutputState {
+        if let model=SaffireHardwareModel.find(state.device.modelId),model.usesDCP {
+            return try SaffireOutputState(readSaffireDcpAppSpace(state.device,offset:model.outputBase,count:80),channelCount:model.analogOutputs)
+        }
         guard let model=SaffireHardwareModel.find(state.device.modelId),let application=state.sections["application"],
               model.outputBase+80<=application.byteSize else {
             throw SaffireMixerError.unavailable("Output state is unavailable for this interface.")

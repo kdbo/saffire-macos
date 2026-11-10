@@ -1,5 +1,5 @@
 {
-  "driver_commit": "8e2fc882a8aaaa2a629a2c05d70239de8b698cbe",
+  "driver_commit": "51dc463b9961803010d1bf7a1c95071db9d3f874",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -62,7 +62,7 @@
       "type": "blob"
     },
     "ASFW/ASFWDriverConnector.swift": {
-      "blob": "3e3e601d83fc9042a8f2665f4bfc7d12859aa3d9",
+      "blob": "084e3d4be91a3e4dc533907d4303474856069605",
       "mode": "100644",
       "type": "blob"
     },
@@ -141,6 +141,11 @@
       "mode": "100644",
       "type": "blob"
     },
+    "ASFW/DriverConnector+Dcp.swift": {
+      "blob": "5fc1228ebecaac47e0c7ccfff9ccfc04382e8211",
+      "mode": "100644",
+      "type": "blob"
+    },
     "ASFW/DriverConnector+Dice.swift": {
       "blob": "a031747f47fda25edeb579ae450678c8bac5674a",
       "mode": "100644",
@@ -182,12 +187,17 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Saffire.swift": {
-      "blob": "2a9c67a34dd8f83fba67dbeb6498480b0cd93092",
+      "blob": "a48905f1eb5f1bcf8840452aca1c97074b51abd7",
       "mode": "100644",
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "blob": "c757d89fe3ac091c1e87edb46e4e38e4528adfdc",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFW/DriverConnector+SaffireDcp.swift": {
+      "blob": "50d39187d64a78c1a967626cf8cd1d03615ccd5f",
       "mode": "100644",
       "type": "blob"
     },
@@ -451,6 +461,11 @@
       "mode": "100644",
       "type": "blob"
     },
+    "ASFW/Models/SaffireDcp.swift": {
+      "blob": "57fb47cd74be49ad3ceba4adea1064436224f0a6",
+      "mode": "100644",
+      "type": "blob"
+    },
     "ASFW/Models/SaffireEffectsCodec.swift": {
       "blob": "4015855b8a766a1c53979df491e7690552033a11",
       "mode": "100644",
@@ -482,7 +497,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
-      "blob": "c9227b92eeff907319ee5da192479bf1b452a38f",
+      "blob": "23b64f66630e7ed2d70e3de4755b955ef60f583b",
       "mode": "100644",
       "type": "blob"
     },
@@ -2206,6 +2221,16 @@
       "mode": "100644",
       "type": "blob"
     },
+    "ASFWDriver/Audio/Protocols/DICE/Core/DcpProtocol.hpp": {
+      "blob": "068bd15eab3e52145b0d328331d9dca575e36bdb",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/Protocols/DICE/Core/DcpSession.hpp": {
+      "blob": "7ca7c0916d65dfb236835029ad6cd7fba1732018",
+      "mode": "100644",
+      "type": "blob"
+    },
     "ASFWDriver/Audio/Protocols/DICE/Core/DiceClockChangeObserver.hpp": {
       "blob": "c61424d7a57c71dd465ed49841fbfbd19691ba60",
       "mode": "100644",
@@ -2302,12 +2327,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.cpp": {
-      "blob": "3c1beddb953ee7583b64b573b00b468bb8e282b8",
+      "blob": "b2f29ba69f1661bf0e84bcde01f31125ac9cc342",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.hpp": {
-      "blob": "ba19701413236f77d9a5419eab90638bfc38bdfd",
+      "blob": "f9229b4c4581d58b5600f72acdb7d5affda5f7cd",
       "mode": "100644",
       "type": "blob"
     },
@@ -2397,7 +2422,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/IDeviceProtocol.hpp": {
-      "blob": "d5a798eb668fa7686a99d2d024dd1394bb6de510",
+      "blob": "bdc1e26028d2952bb745b1091a2eafa5114ee533",
       "mode": "100644",
       "type": "blob"
     },
@@ -4912,7 +4937,7 @@
       "type": "blob"
     },
     "ASFWDriver/Service/LocalRequestWiring.cpp": {
-      "blob": "0cc5acb9e2f482a727f91208589f63fc68863039",
+      "blob": "58f6b934fd04a34082275da422b1bdc84a25a204",
       "mode": "100644",
       "type": "blob"
     },
@@ -5047,7 +5072,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/ASFWDriverUserClient.cpp": {
-      "blob": "29bc7bff5727c352d932d9403f895cdab18c4cc8",
+      "blob": "c252b8088f1c2dd05398249b593984a2aabdd323",
       "mode": "100644",
       "type": "blob"
     },
@@ -5122,12 +5147,12 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/DiagnosticsHandler.cpp": {
-      "blob": "3cea0df6586dd44699ffd922cccf4bc949630169",
+      "blob": "7902552550ce3d8118aae6369e4a4beb51153503",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/DiagnosticsHandler.hpp": {
-      "blob": "f40a465ef1ab082f36db87fc4f39718b41d17cab",
+      "blob": "b639b67065eed0897cf984aee59d53bc973976bd",
       "mode": "100644",
       "type": "blob"
     },
@@ -5837,7 +5862,7 @@
       "type": "blob"
     },
     "project.yml": {
-      "blob": "47a5bee6514d2d9039a79874972b9269cba3a5cd",
+      "blob": "aa6ebe046e35fc86d74af539bcbdb0132b1bca53",
       "mode": "100644",
       "type": "blob"
     },
@@ -6707,7 +6732,7 @@
       "type": "blob"
     },
     "tests/devices/CMakeLists.txt": {
-      "blob": "1808de5b6c2a46fe01fbbd3ec5f25e3eb7b89b45",
+      "blob": "dba888f60a1454d4aeeecab11e82631e41d622a6",
       "mode": "100644",
       "type": "blob"
     },
@@ -6723,6 +6748,11 @@
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
       "blob": "b18026b81b8139aaf09c2d7bdfc2ea01622f712f",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "tests/devices/DcpSessionTests.cpp": {
+      "blob": "80fafa930e34c56f6983207007bb1b1430c4d8ce",
       "mode": "100644",
       "type": "blob"
     },

@@ -13,6 +13,7 @@ DSP = [APP / 'Models' / (name + '.swift') for name in ['SaffireDSPMath', 'Saffir
 COMMON = [APP / 'ViewModels' / 'DiceRegisterModel.swift', MODEL, CATALOG, *DSP,
           APP / 'Models' / 'SaffireAudioSettingsModels.swift',
           APP / 'Models' / 'SaffireLiveGain.swift', APP/'Models'/'SaffirePFLSession.swift', APP/'Models'/'SaffireSnapshotFile.swift', APP/'Models'/'SaffireSnapshotSignals.swift',
+          APP / 'Models' / 'SaffireDcp.swift', APP / 'DriverConnector+SaffireDcp.swift',
           APP / 'DriverConnector+Saffire.swift', APP / 'DriverConnector+SaffireDSP.swift', APP / 'DriverTransactionCompletions.swift',
           ROOT / 'tests' / 'saffire_mixer_transactions.swift']
 
@@ -31,6 +32,7 @@ def main():
                               APP / 'DriverConnectorTransport.swift', APP / 'DriverConnector+Discovery.swift',
                               ROOT / 'tests' / 'driver_connector_discovery_io.swift'], []),
             ('wire', [MODEL, APP/'Models/SaffireSnapshotSignals.swift', *DSP, ROOT / 'tests' / 'saffire_mixer_wire.swift'], []),
+            ('dcp', [MODEL, APP/'Models/SaffireSnapshotSignals.swift', *DSP, APP/'Models/SaffireDcp.swift', ROOT/'tests'/'saffire_dcp.swift'], []),
             ('transactions', COMMON, []),
             ('dsp-transactions', COMMON + [ROOT / 'tests' / 'saffire_dsp_transactions.swift'], ['-D', 'MIXER_VIEWMODEL_TEST']),
             ('vrm-transactions', COMMON + [APP/'Models'/'SaffireEffectsStore.swift',ROOT / 'tests' / 'saffire_vrm_transactions.swift'], ['-D', 'MIXER_VIEWMODEL_TEST']),

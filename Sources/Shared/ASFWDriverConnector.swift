@@ -70,6 +70,9 @@ final class ASFWDriverConnector: ObservableObject {
         case getAudioTelemetry = 1013
         // Driver-owned LogRing category names and named filter presets.
         case getLogCatalog = 1014
+        // DICE III control-protocol commands (Pro 40 TCD3070 mixer): submit, then fetch.
+        case submitDcpCommand = 1018
+        case getDcpCommandResult = 1019
     }
 
     // MARK: - Re-exported Models

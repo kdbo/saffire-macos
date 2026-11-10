@@ -23,6 +23,8 @@ struct SaffireHardwareModel {
         .init(id: 6, name: "Liquid Saffire 56", analogOutputs: 10, selectableMixes: 16, outputBase: 0x0c, inputBase: nil, noticeOffset: 0x2c8)
     ]
     static func find(_ id: UInt32) -> Self? { all.first { $0.id == id } }
+    /// DICE III (TCD3070) has no EAP space; its mixer is reached through DCP commands.
+    var usesDCP: Bool { id == 222 }
     func supports(_ bank: SaffireRateBank) -> Bool { bank != .high || id == 6 }
     func mixCount(bank: SaffireRateBank, advertised: Int) -> Int {
         // PRO 24 DSP has eight ordinary buses plus the L/R reverb send.
