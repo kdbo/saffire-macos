@@ -487,7 +487,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireLiveGain.swift": {
-      "blob": "533dcf2d559fc9e6defa76fd6eec779fc3ee2e5c",
+      "blob": "13e41688c2ea0b19ef79610a4d85956426a7def6",
       "mode": "100644",
       "type": "blob"
     },
@@ -617,7 +617,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "741e6e478ce85f95418248991290ed945a112230",
+      "blob": "92eb5aa933aa5c3ed3cb4758af988edf50d30a7c",
       "mode": "100644",
       "type": "blob"
     },
@@ -722,7 +722,7 @@
       "type": "blob"
     },
     "ASFW/Views/ModernContentView.swift": {
-      "blob": "25d24d6293392390d245ba159e243598fddf07a5",
+      "blob": "d312b04a15851496a00e30d24e7c4f4d95b20f01",
       "mode": "100644",
       "type": "blob"
     },
@@ -772,7 +772,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "9083990a90cc280a6791e7461b6f5b50efd85fee",
+      "blob": "998053ccb150a15e1ec73e88d6f0f31733999491",
       "mode": "100644",
       "type": "blob"
     },
@@ -5607,7 +5607,7 @@
       "type": "blob"
     },
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
-      "blob": "c39f4ea6df7b9d9aeb62611afba274078899981f",
+      "blob": "af3ca50b3b089a96cfdd6d8594bcd087f1d7591b",
       "mode": "100644",
       "type": "blob"
     },

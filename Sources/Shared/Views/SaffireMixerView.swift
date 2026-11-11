@@ -222,6 +222,67 @@ private struct SaffireMonitorHost<Content:View>:View {
     }
 }
 
+// A distinct view-model lifetime for each selected GUID prevents queued edits,
+// saved layouts and CoreAudio clock selections from crossing device boundaries.
+@MainActor final class SaffireHardwareDevices: ObservableObject {
+    @Published var devices: [FWDeviceInfo] = []
+    @Published var selectedGUID: UInt64?
+    var hasChoice: Bool { devices.count > 1 }
+    func name(_ device: FWDeviceInfo) -> String {
+        (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName) + String(format: " · %016llX", device.guid)
+    }
+    private let connector: ASFWDriverConnector
+    private let queue = DispatchQueue(label: "be.kdbo.saffire.devices")
+    private var reading = false
+    init(connector: ASFWDriverConnector) { self.connector = connector }
+    func refresh() {
+        guard !reading else { return }
+        guard connector.isConnected else { devices = []; return }
+        reading = true
+        let connector = connector
+        queue.async { [weak self] in
+            let devices = (connector.getDiscoveredDevices(reportActivity: false) ?? []).filter {
+                $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
+            }.sorted { $0.guid < $1.guid }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.reading = false
+                if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
+                if !devices.contains(where: { $0.guid == self.selectedGUID }) {
+                    self.selectedGUID = devices.first?.guid
+                }
+            }
+        }
+    }
+}
+
+/// The mixer for one of several Saffires on the bus. The Control Panel app
+/// chooses through its Device menu; this view, for an app without one, shows
+/// the choice above the mixer when more than one interface is connected.
+struct SaffireSelectableMixerView: View {
+    let connector: ASFWDriverConnector
+    @StateObject private var selection: SaffireHardwareDevices
+    private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+    init(connector: ASFWDriverConnector) {
+        self.connector = connector
+        _selection = StateObject(wrappedValue: SaffireHardwareDevices(connector: connector))
+    }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if selection.hasChoice {
+                Picker("Device", selection: $selection.selectedGUID) {
+                    ForEach(selection.devices, id: \.guid) { device in
+                        Text(selection.name(device)).tag(Optional(device.guid))
+                    }
+                }.pickerStyle(.menu).fixedSize().padding([.horizontal, .top])
+            }
+            SaffireMixerView(connector: connector, deviceGUID: selection.selectedGUID).id(selection.selectedGUID)
+        }
+        .onAppear { selection.refresh() }
+        .onReceive(timer) { _ in selection.refresh() }
+    }
+}
+
 struct SaffireMixerView: View {
     @StateObject private var presentation:SaffireMixerPresentation
     private var viewModel:SaffireMixerViewModel {presentation.model}
@@ -459,7 +520,9 @@ struct SaffireMixerView: View {
             }.disabled(!state.canRoute)
             SaffireBalanceControl(value:Binding(get:{values.pan},set:{
                 viewModel.setStrip(mix:selectedMix,inputs:inputs,db:values.db,pan:$0)
-            }),stereo:inputs.count==2)
+            }),stereo:inputs.count==2,live:{
+                viewModel.setStrip(mix:selectedMix,inputs:inputs,db:values.db,pan:$0,editing:true)
+            })
                 .disabled(viewModel.layout.mix(selectedMix).count==1)
             HStack(spacing: 7) {
                 SaffireFader(value: Binding(get: { values.db }, set: {
@@ -972,9 +1035,15 @@ private extension View { func saffirePanel() -> some View { modifier(SaffirePane
 /// Pan (mono) or balance (stereo) pot: -1 left … 0 centre … 1 right.
 private struct SaffirePanKnob:View {
     @Binding var value:Double
+    // As SaffireFader: called for every pointer move, `value` is committed
+    // once when the drag ends, so turning the knob never waits for the
+    // whole console to redraw.
+    var live:((Double)->Void)?=nil
     @Environment(\.isEnabled) private var enabled
     @State private var dragStart:Double?
+    @State private var dragValue:Double?
     var body:some View {
+        let shown=dragValue ?? value
         Canvas { context,size in
             var c=context
             let s:CGFloat=14
@@ -991,14 +1060,24 @@ private struct SaffirePanKnob:View {
             let legend={(t:String) in Text(t).font(.system(size:7.5,weight:.semibold,design:.rounded)).foregroundColor(SaffireTheme.secondary)}
             c.draw(legend("L"),at:CGPoint(x:-s*0.98,y:s*0.98),anchor:.trailing)
             c.draw(legend("R"),at:CGPoint(x:s*0.98,y:s*0.98),anchor:.leading)
-            SaffireHardware.knob(c,radius:s*0.78,value:(max(-1,min(1,value))+1)/2,face:SaffireHardware.Tint.aluminium,
+            SaffireHardware.knob(c,radius:s*0.78,value:(max(-1,min(1,shown))+1)/2,face:SaffireHardware.Tint.aluminium,
                                  pointer:SaffireHardware.pointerRed,teeth:24)
         }.frame(width:46,height:35).contentShape(Rectangle()).opacity(enabled ? 1:0.45)
             .gesture(DragGesture(minimumDistance:0).onChanged { drag in
                 if dragStart==nil {dragStart=value}
-                let next=max(-1,min(1,(dragStart ?? value)-drag.translation.height/60))
-                value=abs(next)<0.02 ? 0:next   // light centre detent
-            }.onEnded {_ in dragStart=nil})
+                var next=max(-1,min(1,(dragStart ?? value)-drag.translation.height/60))
+                if abs(next)<0.02 {next=0}   // light centre detent
+                if let live {
+                    dragValue=next
+                    live(next)
+                } else {
+                    value=next
+                }
+            }.onEnded {_ in
+                if let final=dragValue {value=final}
+                dragValue=nil
+                dragStart=nil
+            })
             .simultaneousGesture(TapGesture(count:2).onEnded {value=0})
             .accessibilityElement().accessibilityAddTraits(.allowsDirectInteraction)
             .accessibilityAdjustableAction { direction in
@@ -1009,6 +1088,7 @@ private struct SaffirePanKnob:View {
 private struct SaffireBalanceControl:View {
     @Binding var value:Double
     let stereo:Bool
+    var live:((Double)->Void)?=nil
     @State private var hovering=false
     private var centered:Bool {abs(value)<0.01}
     private var readout:String {
@@ -1016,7 +1096,7 @@ private struct SaffireBalanceControl:View {
         return String(format:"%@ %.0f%%",value<0 ? "L":"R",abs(value)*100)
     }
     var body:some View {
-        SaffirePanKnob(value:$value).frame(maxWidth:.infinity)
+        SaffirePanKnob(value:$value,live:live).frame(maxWidth:.infinity)
         .overlay(alignment:.top) {
             if hovering {
                 Text(readout).font(.system(size:9,weight:.medium,design:.monospaced))
@@ -1380,7 +1460,7 @@ private struct SaffirePairingGate<Content:View>:View {
     }
     var body:some View {
         content.disabled(busy)
-            .onReceive(viewModel.$isLoading.combineLatest(viewModel.$pendingCount)
+            .onReceive(viewModel.isLoadingPublisher.combineLatest(viewModel.$pendingCount)
                 .map{ $0 || $1>0 }.removeDuplicates()) {next in
                     if busy != next {busy=next}
                 }

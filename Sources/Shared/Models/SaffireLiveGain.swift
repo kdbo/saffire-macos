@@ -9,6 +9,7 @@ nonisolated final class SaffireLiveGainTarget: @unchecked Sendable {
         let updatedAt: TimeInterval
         let acceptingUpdates: Bool
         let cancelled: Bool
+        let held: Bool
     }
     private let lock = NSLock()
     private var cells: [Int: SaffireGainChange]
@@ -16,6 +17,7 @@ nonisolated final class SaffireLiveGainTarget: @unchecked Sendable {
     private var updatedAt = ProcessInfo.processInfo.systemUptime
     private var acceptingUpdates = true
     private var cancelled = false
+    private var held = false
 
     init(_ initial: [SaffireGainChange]) throws {
         try SaffireGainChange.validate(initial)
@@ -34,7 +36,19 @@ nonisolated final class SaffireLiveGainTarget: @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         return Snapshot(cells: cells.values.sorted { $0.offset < $1.offset },
                         revision: revision, updatedAt: updatedAt,
-                        acceptingUpdates: acceptingUpdates, cancelled: cancelled)
+                        acceptingUpdates: acceptingUpdates, cancelled: cancelled, held: held)
+    }
+    // A fader drag pauses whenever the hand does. Closing the stream at every
+    // pause made each new pointer move start a fresh stream and republish the
+    // whole console, which blocked the UI, the meters and the audible gain
+    // until the drag ended. Hold keeps the stream open until release.
+    func hold() {
+        lock.lock(); defer { lock.unlock() }
+        held = true
+    }
+    func release() {
+        lock.lock(); defer { lock.unlock() }
+        held = false
     }
     // Stop accepting targets before routing/mute/another mix takes its turn.
     // The last accepted destination is still reached and verified.
@@ -138,7 +152,10 @@ nonisolated final class SaffireLiveGainWriter: @unchecked Sendable {
                 throw SaffireMixerError.unavailable("This mix is unavailable on the selected model at the active sample rate.")
             }
             if settledRevision == requested.revision {
-                if !requested.acceptingUpdates || ProcessInfo.processInfo.systemUptime - requested.updatedAt >= 0.05 {
+                // A held stream outlives drag pauses; a pointer that has not
+                // moved for a second (a lost release) still closes it.
+                let idle = ProcessInfo.processInfo.systemUptime - requested.updatedAt
+                if !requested.acceptingUpdates || idle >= (requested.held ? 1.0 : 0.05) {
                     if target.close(ifRevision: requested.revision) {
                         try verify(requested.cells)
                         finish(.success(result))

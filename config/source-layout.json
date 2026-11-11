@@ -443,7 +443,7 @@
     "ASFW/Models/SaffireLiveGain.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireLiveGain.swift",
-      "sha256": "f59079b4c6a2c269dd210de3026c1ddd8c274e26317438d024ff6c101f1d2ff0"
+      "sha256": "c766223a0f9b7b021f2c2d385a9b6163986a8b229d50ddf0efa29faf27fa687a"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
@@ -573,7 +573,7 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "8cc3b649843dce50a45fd1e0ca6e424e0fdf24c5f28134a821afd7a7d858736e"
+      "sha256": "ecec4e8eda9a9644f29784347e5b4f33494ac09d5cbed1a260c6b1b77a3796dc"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
@@ -678,7 +678,7 @@
     "ASFW/Views/ModernContentView.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/Views/ModernContentView.swift",
-      "sha256": "9e157e183f054d5fc80d95f96b0efdf2016fbe2ab6b7bae2b5b948f1d38f8bbc"
+      "sha256": "915ec5d65f97fdbe004412d64925c258d99e00290caeff113e7e7585efbe3a84"
     },
     "ASFW/Views/Modifiers/BoundedPlaceholder.swift": {
       "mode": "100644",
@@ -728,7 +728,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "617f3cce4b108abeaea85c0c76faa1fdd528d25662928eb25a839f2ed434c11c"
+      "sha256": "d21dd728894371da3784b2c625f9360cd151780c7ecf263d24fc46896a50db97"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",
@@ -1063,7 +1063,7 @@
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
       "mode": "100644",
       "path": "Apps/ControlPanel/SaffireControlPanelApp.swift",
-      "sha256": "3a3c4d1deecd9b7e20f108e409d2e4d74e2a211f67e17428f6da79fd7637ee6d"
+      "sha256": "a5aab6f440ec87b142abc3b1e17866d24118681cda0941112256a7c24c0355e4"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
       "mode": "100644",

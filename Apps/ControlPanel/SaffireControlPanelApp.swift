@@ -72,39 +72,7 @@ private struct SaffireDriverConnectionBanner:View {
     }
 }
 
-// A distinct view-model lifetime for each selected GUID prevents queued edits,
-// saved layouts and CoreAudio clock selections from crossing device boundaries.
-@MainActor private final class SaffireHardwareDevices: ObservableObject {
-    @Published var devices: [FWDeviceInfo] = []
-    @Published var selectedGUID: UInt64?
-    var hasChoice: Bool { devices.count > 1 }
-    func name(_ device: FWDeviceInfo) -> String {
-        (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName) + String(format: " · %016llX", device.guid)
-    }
-    private let connector: ASFWDriverConnector
-    private let queue = DispatchQueue(label: "be.kdbo.saffire.devices")
-    private var reading = false
-    init(connector: ASFWDriverConnector) { self.connector = connector }
-    func refresh() {
-        guard !reading else { return }
-        guard connector.isConnected else { devices = []; return }
-        reading = true
-        let connector = connector
-        queue.async { [weak self] in
-            let devices = (connector.getDiscoveredDevices(reportActivity: false) ?? []).filter {
-                $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
-            }.sorted { $0.guid < $1.guid }
-            DispatchQueue.main.async {
-                guard let self else { return }
-                self.reading = false
-                if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
-                if !devices.contains(where: { $0.guid == self.selectedGUID }) {
-                    self.selectedGUID = devices.first?.guid
-                }
-            }
-        }
-    }
-}
+// SaffireHardwareDevices is shared with the Diagnostics app (SaffireMixerView.swift).
 // The device choice lives in the menu bar and appears only when there is a
 // choice to make, so a single interface leaves the window to the mixer.
 private struct SaffireDeviceCommands: Commands {

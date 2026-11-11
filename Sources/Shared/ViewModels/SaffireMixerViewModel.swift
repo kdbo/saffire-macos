@@ -47,7 +47,16 @@ final class SaffireMeterState: ObservableObject {
     @Published var saveMessage: String?
     private(set) var publishingMonitorOnly=false
     @Published var snapshot: SaffireMixerSnapshot?
-    @Published var isLoading = false
+    // Published by hand: a held fader stream starts quietly, because any
+    // published change redraws the whole console (~450 ms on hardware).
+    // Observers see the stream end when the fader is released.
+    private var quietLoading = false
+    private let loadingSubject = CurrentValueSubject<Bool, Never>(false)
+    var isLoading = false {
+        willSet { if !quietLoading, newValue != isLoading { objectWillChange.send() } }
+        didSet { if !quietLoading, oldValue != isLoading { loadingSubject.send(isLoading) } }
+    }
+    var isLoadingPublisher: AnyPublisher<Bool, Never> { loadingSubject.eraseToAnyPublisher() }
     @Published var pendingCount = 0
     @Published var errorMessage: String?
     @Published var lastUpdateTime: Date?
@@ -95,6 +104,9 @@ final class SaffireMeterState: ObservableObject {
     private var active: SaffireEdit?
     private var activeLiveGain: SaffireLiveGainTarget?
     private var smoothPendingKeys: Set<String> = []
+    // Queued edits from a fader that is still being dragged: their stream is
+    // held open and starts without republishing the console.
+    private var heldPendingKeys: Set<String> = []
     private var stripPositions: [String: (db: Double, pan: Double)] = [:]
     private var epoch = 0
     private var routingRefreshRequested = false
@@ -169,6 +181,7 @@ final class SaffireMeterState: ObservableObject {
         activeLiveGain?.cancel()
         activeLiveGain = nil
         smoothPendingKeys.removeAll()
+        heldPendingKeys.removeAll()
         stripPositions.removeAll()
         active = nil
         confirmed = nil
@@ -263,6 +276,9 @@ final class SaffireMeterState: ObservableObject {
                 if let latest = try live.update(cells) {
                     traceControl("\(edit.key) live update cells=\(cells.count)")
                     active = .matrix(key, latest)
+                    // A dragged fader keeps its stream through pauses; the
+                    // release commit lets it settle and close.
+                    if publish { live.release() } else { live.hold() }
                     // Mute/solo/clear on this bus supersede the moving fader;
                     // never finish an obsolete gain increase before muting.
                     if !smoothGain { live.freeze() }
@@ -281,8 +297,10 @@ final class SaffireMeterState: ObservableObject {
         activeLiveGain?.freeze()
         if smoothGain { smoothPendingKeys.insert(edit.key) }
         else { smoothPendingKeys.remove(edit.key) }
+        if smoothGain && !publish { heldPendingKeys.insert(edit.key) }
+        else { heldPendingKeys.remove(edit.key) }
         pending.enqueue(edit)
-        publishPreview()
+        if publish { publishPreview() }
         startNext()
     }
     private func publishPreview() {
@@ -322,9 +340,14 @@ final class SaffireMeterState: ObservableObject {
             do { activeLiveGain = try SaffireLiveGainTarget(cells) }
             catch { invalidate(); errorMessage = error.localizedDescription; return }
         }
+        // A drag republishes the console once, when the fader is released.
+        let held = heldPendingKeys.remove(edit.key) != nil && activeLiveGain != nil
+        if held { activeLiveGain?.hold() }
+        quietLoading = held
         isLoading = true
-        errorMessage = nil
-        publishPreview()
+        quietLoading = false
+        if errorMessage != nil { errorMessage = nil }
+        if !held { publishPreview() }
         let ticket = epoch
         let connector = connector
         let pfl = pflSession
@@ -701,6 +724,7 @@ final class SaffireMeterState: ObservableObject {
         // Let an acknowledged in-flight edit settle, then re-read device state.
         pending.clear()
         smoothPendingKeys.removeAll()
+        heldPendingKeys.removeAll()
         activeLiveGain?.freeze()
         startNext()
     }
@@ -829,7 +853,7 @@ final class SaffireMeterState: ObservableObject {
         // Pointer position is not a hardware coefficient. In the bottom part
         // of the range several pointer positions map to the same 14-bit word.
         // Keep the requested position exact, even when no bus write is needed.
-        if !editing { objectWillChange.send() }
+        if !editing { objectWillChange.send(); releaseDraggedFader() }
         stripPositions[positionKey(mix: mix, inputs: inputs)] = (max(-60, min(12, db)), max(-1, min(1, pan)))
         var matrix = consoleMatrix ?? state.mixer
         for cell in SaffireConsole.cells(outputs: layout.mix(mix), inputs: inputs, level: db, pan: pan) {
@@ -859,10 +883,17 @@ final class SaffireMeterState: ObservableObject {
     func setMaster(_ mix: Int, db: Double, editing: Bool = false) {
         guard !isSaving else { traceControl("master \(mix) dropped: saving"); return }
         traceControl(String(format: "master %d db=%.2f", mix, db))
+        if !editing { releaseDraggedFader() }
         quietMasterUpdate = editing
         masterLevels[layout.mix(mix)[0]] = min(0, max(-60, db))
         quietMasterUpdate = false
         applyMix(mix, smoothGain: true, publish: !editing)
+    }
+    // A released fader may land on a gain the stream already holds, so no
+    // commit edit reaches change(); release the held stream here instead.
+    private func releaseDraggedFader() {
+        heldPendingKeys.removeAll()
+        activeLiveGain?.release()
     }
     // The published snapshot plus the in-flight and queued edits, without
     // publishing it. A quiet update must compare against what the stream is
@@ -874,7 +905,10 @@ final class SaffireMeterState: ObservableObject {
         return preview
     }
     private func applyMix(_ mix: Int, smoothGain: Bool = false, publish: Bool = true) {
-        guard !isSaving, let state = publish ? snapshot : currentPreview() else { return }
+        // Compare against where the device is heading, never the published
+        // snapshot: a held drag does not republish, so releasing at the
+        // starting value would otherwise look like no change.
+        guard !isSaving, let state = currentPreview() else { return }
         let outputs = layout.mix(mix)
         let base = outputs[0]
         let matrix = consoleMatrix ?? state.mixer

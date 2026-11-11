@@ -137,7 +137,7 @@ struct ModernContentView: View {
                 case .audio:
                     AudioDebugView()
                 case .saffire:
-                    SaffireMixerView(connector: debugVM.connector)
+                    SaffireSelectableMixerView(connector: debugVM.connector)
                 case .duet:
                     DuetControlView(connector: debugVM.connector)
                 case .diagnostics:

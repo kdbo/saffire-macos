@@ -319,6 +319,30 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         waitFor { !drag.isLoading && drag.pendingCount == 0 }
         precondition(drag.errorMessage == nil, drag.errorMessage ?? "")
         assert(drag.snapshot!.gain(output: 0, input: 0) == startGain, "Dragging back to the start ends at the starting gain")
+        // A hand pauses mid-drag for longer than the stream's 50 ms idle close.
+        // Reopening the stream after every pause republished the console each
+        // time, which froze meters and audible gain until release. The stream
+        // is held open instead, also when the balance knob takes over.
+        redraws = 0
+        let writesBefore = dragBus.writes.count
+        for step in 0...12 {
+            drag.setStrip(mix: 0, inputs: [0], db: -24 + Double(step), pan: start.pan, editing: true)
+            RunLoop.main.run(until: Date().addingTimeInterval(step % 4 == 3 ? 0.12 : 0.004))
+        }
+        assert(drag.isLoading, "The dragged fader's stream stays open across pauses")
+        for step in 1...5 {
+            drag.setStrip(mix: 0, inputs: [0], db: -12, pan: Double(step) * 0.1, editing: true)
+            RunLoop.main.run(until: Date().addingTimeInterval(step == 3 ? 0.12 : 0.004))
+        }
+        assert(redraws == 0, "A paused fader or balance drag must not republish the console, got \(redraws)")
+        assert(dragBus.writes.count > writesBefore + 1, "The paused drag keeps writing while the pointer moves")
+        drag.setStrip(mix: 0, inputs: [0], db: -12, pan: 0.5)
+        waitFor { !drag.isLoading && drag.pendingCount == 0 }
+        precondition(drag.errorMessage == nil, drag.errorMessage ?? "")
+        for cell in SaffireConsole.cells(outputs: drag.layout.mix(0), inputs: [0], level: -12, pan: 0.5) {
+            assert(drag.snapshot!.gain(output: cell.output, input: cell.input) == cell.value,
+                   "The released balance drag ends at the requested pan and level")
+        }
         redrawCount.cancel()
         print("Mixer UI queue tests passed: immediate preview, coalescing, failure cancellation and event-driven sample rate without register polling.")
     }
