@@ -1,5 +1,5 @@
 {
-  "driver_commit": "2b2d3f9e137db83317043841f5a73c8e8794405d",
+  "driver_commit": "5a4d7f9e4ee848278038495e79e5d3c3a01f4127",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1467,7 +1467,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.cpp": {
-      "blob": "46510357f444df42a17afe6ba87545d791a3453c",
+      "blob": "8e257289b5953ecc22c228fabbb54c8d35276d01",
       "mode": "100644",
       "type": "blob"
     },
@@ -5087,17 +5087,17 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/UserClientRuntimeState.hpp": {
-      "blob": "36df155232afaa2ffd3dfc69d9bdb2abc7548af6",
+      "blob": "662f64b43f4c30f3932c01a6106815e9e33917d1",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/AVCHandler.cpp": {
-      "blob": "ae0c9a8f94525e435643f917117f14d279188624",
+      "blob": "81ee231fa2c6dff2f0f65489c69cb18b3c7c9ab0",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/AVCHandler.hpp": {
-      "blob": "99f182caf02ca8e23becb53ffbc7228094938fa3",
+      "blob": "9266c76b9c4f9ee16574dc004db1e3523f686176",
       "mode": "100644",
       "type": "blob"
     },
@@ -5132,12 +5132,12 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/ControlsHandler.cpp": {
-      "blob": "b885e8e451a281bf4387d60caa7d45fc7cd9bbcb",
+      "blob": "84af3f8e3d33d28fbf9838ceb3a7b5a260806073",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/ControlsHandler.hpp": {
-      "blob": "9fc583ff300b0694c1d757c9a6ab913108ab691d",
+      "blob": "ebabee6746f201933fcf12f256334e75b4758167",
       "mode": "100644",
       "type": "blob"
     },
@@ -5152,12 +5152,12 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/DiagnosticsHandler.cpp": {
-      "blob": "aee9ca62172775042d67971fbcbe33a0a1bebca1",
+      "blob": "11af0a5528cbabc491160038dfaf54253fbf2d39",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/UserClient/Handlers/DiagnosticsHandler.hpp": {
-      "blob": "88b4e0b7e3c30bc9e09e0d3947340b9d139acdd5",
+      "blob": "617fabedf74f9047530a2dfea6ad5ec379ce8e2e",
       "mode": "100644",
       "type": "blob"
     },
