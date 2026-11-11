@@ -1,5 +1,5 @@
 {
-  "driver_commit": "48f122443bcd519295fbc6c49933477d72fa8b81",
+  "driver_commit": "eb2940a6ad1f6ebe37eb4b0db06d31453ec09655",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1412,7 +1412,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverControls.cpp": {
-      "blob": "57cc99b32992fef079efd52e9470beaa30d44e8f",
+      "blob": "c568d44735846f40680b861631babb71b9508171",
       "mode": "100644",
       "type": "blob"
     },
@@ -1457,7 +1457,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverTxProducer.cpp": {
-      "blob": "08e590de53248a1e74e0f4c28412d714876486c5",
+      "blob": "0d1cf8affeb62304e1eb7291cdf0b5e7d6c96430",
       "mode": "100644",
       "type": "blob"
     },
@@ -2277,7 +2277,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Core/DiceRateFormats.hpp": {
-      "blob": "8cda611246977624d8bf585b7c5fb84d77c8c7a8",
+      "blob": "65d1ff2fc73562af941c8148509985afb791a640",
       "mode": "100644",
       "type": "blob"
     },
@@ -6047,12 +6047,12 @@
       "type": "blob"
     },
     "tests/audio/AudioDriverTeardownTests.cpp": {
-      "blob": "a2d9575135fb831f121e877c05fb2dc44f062887",
+      "blob": "61df40edba343ab64558f46fc33a733036bdd54f",
       "mode": "100644",
       "type": "blob"
     },
     "tests/audio/AudioDriverTxProducerTests.cpp": {
-      "blob": "0ba926819166a3fcb40fe744b4f93b1a3d664806",
+      "blob": "a11addeb771d4b75ffd6e26c59ca0904375fedc7",
       "mode": "100644",
       "type": "blob"
     },
@@ -6157,7 +6157,7 @@
       "type": "blob"
     },
     "tests/audio/DiceMultirateValidationTests.cpp": {
-      "blob": "b3a4f70864d5afdd4a82041c8798bdc7dc1bc6b5",
+      "blob": "bf89996404d271719e68ee3f0c461dc2746d7515",
       "mode": "100644",
       "type": "blob"
     },
@@ -8582,7 +8582,7 @@
       "type": "blob"
     },
     "tests/mocks/net.asfw.driver/ASFWAudioDevice.h": {
-      "blob": "67748c1f58a7ddad3ad7c28db812805eac119372",
+      "blob": "59b43faed94fa4bd475a26af9fc1887b229ceae5",
       "mode": "100644",
       "type": "blob"
     },
