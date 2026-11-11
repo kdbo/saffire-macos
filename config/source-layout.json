@@ -503,7 +503,7 @@
     "ASFW/ViewModels/DiagnosticsStore.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/DiagnosticsStore.swift",
-      "sha256": "3f6cfdb1aa24575d08d55715b971d8727b401e5aef483a68a1c76e546076779f"
+      "sha256": "ca6fb850cde4ba1cf52d900f1a93cea6cc8f212fec5e1996a66592ec8e298664"
     },
     "ASFW/ViewModels/DiagnosticsTextFormatter+Bus.swift": {
       "mode": "100644",
