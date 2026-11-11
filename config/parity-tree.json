@@ -1,5 +1,5 @@
 {
-  "driver_commit": "5a4d7f9e4ee848278038495e79e5d3c3a01f4127",
+  "driver_commit": "5a770c1033348a6c0df655a60aa67e29b3d1b298",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -817,7 +817,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.cpp": {
-      "blob": "908ff86e5f0aa864d8c6bdc63751048c471eb073",
+      "blob": "cc591ad4f926ba95b113880874aacab24270b7e6",
       "mode": "100644",
       "type": "blob"
     },
@@ -1322,12 +1322,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "e4ae6e03ba7e2217350d126732424a1df3cd256f",
+      "blob": "7309fcfa08cde174cd47acaf30fbb864d336af23",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.hpp": {
-      "blob": "d4e7d03ce2fc10e8f8c90b60a7827f14d512bb2d",
+      "blob": "b91a6c7334e7a95ece2d6898179ca5a4a73b5f31",
       "mode": "100644",
       "type": "blob"
     },
@@ -1817,12 +1817,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Host/AudioDeviceHost.cpp": {
-      "blob": "707e81b32b653243da4eeedf4d42b70b86186084",
+      "blob": "8a4ffabffa074d57c134d1d0d855d2fc3e3f5f25",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Host/AudioDeviceHost.hpp": {
-      "blob": "89504a4d1717605d4da2e74389ad7ddfdab39f55",
+      "blob": "0cf26c93f5539a43f6e9c326d359fd165f46a816",
       "mode": "100644",
       "type": "blob"
     },
@@ -2117,12 +2117,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/IsochDuplexHostTransport.cpp": {
-      "blob": "b3de82141d69fa3469fdb9788f540984e984f848",
+      "blob": "a1d131332be33c9ce77f30c3d4129f81d6098770",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/IsochDuplexHostTransport.hpp": {
-      "blob": "bd92c475455852a385a9bb3801eed383e8b780f7",
+      "blob": "cba0f91ee32e78d6f080d7e77aa54f0f2ac51aa8",
       "mode": "100644",
       "type": "blob"
     },
@@ -2697,12 +2697,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Session/AudioSessions.cpp": {
-      "blob": "aa95b53dbacababa49bd6d7847be64628b430019",
+      "blob": "ca449a6790575d10ee563f1fa63e8d980d70b6f1",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Session/AudioSessions.hpp": {
-      "blob": "f79cac94639f3bbbc5ede20501712716ae40a320",
+      "blob": "dfecfa6cfda98d30e621676382892c9219d424a5",
       "mode": "100644",
       "type": "blob"
     },
@@ -3957,12 +3957,12 @@
       "type": "blob"
     },
     "ASFWDriver/Hardware/InterruptManager.cpp": {
-      "blob": "4b789cad8b72328e5dbb9246af3e837c13d2503c",
+      "blob": "31461c1f591a55d5014513f59703c26fbe5d4958",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Hardware/InterruptManager.hpp": {
-      "blob": "dc5be421ed1e84f2d816a4e70a20b08b0890e339",
+      "blob": "bb31c4c946e418f06f549c04e791db1b873dde31",
       "mode": "100644",
       "type": "blob"
     },
@@ -4027,12 +4027,12 @@
       "type": "blob"
     },
     "ASFWDriver/Isoch/IsochService.cpp": {
-      "blob": "27405342dd461c14109cdf09c1d0a71697932cb4",
+      "blob": "73f5e7ddae8c947c543363a7b95fa6a9c92a3303",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Isoch/IsochService.hpp": {
-      "blob": "0ba1e07edd510de3277c78e89d5cb9abc96ed6d6",
+      "blob": "3d27c65b96571fbfb4e4d10bf77fd853a51af7a8",
       "mode": "100644",
       "type": "blob"
     },
@@ -4917,12 +4917,12 @@
       "type": "blob"
     },
     "ASFWDriver/Service/DriverContext.cpp": {
-      "blob": "fe7f759cadba150be29b0058a9958118b7a29137",
+      "blob": "b269293d5c578d95c07edb2e9a42cb22a4f9b1b0",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Service/DriverContext.hpp": {
-      "blob": "e66baf7f00fef0e354dfd36dc1154a49cba69e0c",
+      "blob": "5813fe39754bd316fb4db5fee678e7c8899fca90",
       "mode": "100644",
       "type": "blob"
     },
@@ -4937,7 +4937,7 @@
       "type": "blob"
     },
     "ASFWDriver/Service/Lifecycle/WakeRecoveryPolicy.hpp": {
-      "blob": "397beb6a9d10e04d5ef72bbd91f38f3390c01ab5",
+      "blob": "a503b64250a3b5e532b00d63aec2d19d03ca86c7",
       "mode": "100644",
       "type": "blob"
     },
@@ -6197,7 +6197,7 @@
       "type": "blob"
     },
     "tests/audio/IsochServiceTxPreparationTests.cpp": {
-      "blob": "5d87b436932e8e6a93e5b80ce30a75ac55261c0a",
+      "blob": "0b07c79ac07b31ae8a55b0bae3cc470c529f57e9",
       "mode": "100644",
       "type": "blob"
     },
@@ -6492,7 +6492,7 @@
       "type": "blob"
     },
     "tests/common/WakeRecoveryPolicyTests.cpp": {
-      "blob": "7e2bf190a284c96058bc0fc905273c693ab7e74a",
+      "blob": "420f0bf1f747d5f9bc95c70835691a87f8aaab54",
       "mode": "100644",
       "type": "blob"
     },
@@ -6692,7 +6692,7 @@
       "type": "blob"
     },
     "tests/devices/AudioCoordinatorRoutingTests.cpp": {
-      "blob": "5bb4bd700d565984f78c5c5c7238c6495bfb58f3",
+      "blob": "2cc7a169230ae7df907df2ed1f84df8bc1fcbc3e",
       "mode": "100644",
       "type": "blob"
     },
