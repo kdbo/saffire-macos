@@ -1,5 +1,5 @@
 {
-  "driver_commit": "014aad32a590230bda70f71887cb8e6066272588",
+  "driver_commit": "0ee24ce716e80d76b40e11ef1acba6c7474c0b91",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1187,12 +1187,12 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Track/Tracking.hpp": {
-      "blob": "4cde77b05b317a2a957e7ae54b1ae1512151786f",
+      "blob": "b6e6c306b0ba51133f41054011ce65e6b84faeb6",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Async/Track/TransactionCompletionHandler.hpp": {
-      "blob": "006e0eaea373cb00f1afb37ebb1d5c67a53e6c40",
+      "blob": "7d782bc93314763fc3c0f9bf14ef384972a98131",
       "mode": "100644",
       "type": "blob"
     },
@@ -1372,7 +1372,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Diagnostics/DICE/DiceLockWatch.hpp": {
-      "blob": "f3d59478485fc18c243fad977da28a0f8119379c",
+      "blob": "84b80150da7deca9a1e66bacdc7d48b5e8142f23",
       "mode": "100644",
       "type": "blob"
     },
@@ -4212,12 +4212,12 @@
       "type": "blob"
     },
     "ASFWDriver/Midi/Core/MidiNubPublisher.cpp": {
-      "blob": "2df6fbda317c3aa57dbbf92df0b957ddf0b3545a",
+      "blob": "2e7f888b58d40f3bcc6d75852d54fc4a54dda9f6",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Midi/Core/MidiNubPublisher.hpp": {
-      "blob": "ffb808d1965c851dcf9a1186d189b8cf8ef0d78b",
+      "blob": "ffce148ea966c6dfb573b8792d259e59bcc6572d",
       "mode": "100644",
       "type": "blob"
     },
@@ -5942,7 +5942,7 @@
       "type": "blob"
     },
     "tests/async/AsyncBusContractTests.cpp": {
-      "blob": "2fed415a0b12703e0dfd431cd5300348a412ade8",
+      "blob": "80b37462ddb4a2d6ff03619a2c01e11359b36ec8",
       "mode": "100644",
       "type": "blob"
     },
@@ -6832,7 +6832,7 @@
       "type": "blob"
     },
     "tests/devices/DiceFamilyDriverTests.cpp": {
-      "blob": "4dce28d2503208e95c9886bf5fbd69a54f69aeb0",
+      "blob": "e8065ff01ccca818103adb5a5ba995aa05f08836",
       "mode": "100644",
       "type": "blob"
     },
@@ -8372,7 +8372,7 @@
       "type": "blob"
     },
     "tests/midi/MidiNubPublisherTests.cpp": {
-      "blob": "8ad0de6bc1cba856e9b9a74f0854bb469ba3848c",
+      "blob": "f09414a3b992063f86bd43ca73028352cd03df98",
       "mode": "100644",
       "type": "blob"
     },
