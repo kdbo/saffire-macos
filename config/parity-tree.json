@@ -1,5 +1,5 @@
 {
-  "driver_commit": "5e7567f7811d2362a4c817314435b991ad1fc6d8",
+  "driver_commit": "5a97d5bef85e234f61af6a1128ae9d1b20b5f02b",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1457,7 +1457,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverTxProducer.cpp": {
-      "blob": "86b5d5c539f3a2bc77a161856d3eaf1122b28b6b",
+      "blob": "98c51c315b6b18d20f7a1f3bd35a74143205b0d3",
       "mode": "100644",
       "type": "blob"
     },
@@ -1682,7 +1682,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/Runtime/AudioTransportControlBlock.hpp": {
-      "blob": "dee0b9e15805c9e3d52734b2e3ace27886f08913",
+      "blob": "8c7a6cc5b8105c02f5facb4080d6d968bd60751a",
       "mode": "100644",
       "type": "blob"
     },
@@ -1727,12 +1727,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Engine/Direct/Rx/DirectAudioReceiveConsumer.cpp": {
-      "blob": "1085062bbaf647ff157e183758b4efe2620b209a",
+      "blob": "c8568f0fcdac284b8c1848f8653d8cb34619c6f0",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Engine/Direct/Rx/DirectAudioReceiveConsumer.hpp": {
-      "blob": "4917a136f002e74a40b47d43985bc5efd02bce97",
+      "blob": "e193d5cea7e5a7e8ffd3df114246257380199ae3",
       "mode": "100644",
       "type": "blob"
     },
@@ -2102,7 +2102,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/DirectRxFormatDescriptor.hpp": {
-      "blob": "7ba237d4651b8afe0f28599b3412a5c99bc172a4",
+      "blob": "e0b200744f618cbd62f2378ea14811dd10930061",
       "mode": "100644",
       "type": "blob"
     },
@@ -2112,12 +2112,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/DuplexStreamProfile.hpp": {
-      "blob": "05542c39f7adc1b54b73fd4749350f465f70bd1a",
+      "blob": "c27f91ae681abb742b981ecd43b1a5edd01ee45d",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/Backends/IsochDuplexHostTransport.cpp": {
-      "blob": "a1d131332be33c9ce77f30c3d4129f81d6098770",
+      "blob": "b6d248baa4998b1e70453bda89381ca01a1a1507",
       "mode": "100644",
       "type": "blob"
     },
@@ -2722,7 +2722,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Session/RestartRoutine.cpp": {
-      "blob": "f93bc81dc0ab8d22bab78b0226c1d82cfbccbd23",
+      "blob": "7284769b330b24cd01c97e3ef11b780e2b5a6dcf",
       "mode": "100644",
       "type": "blob"
     },
@@ -2866,13 +2866,18 @@
       "mode": "100644",
       "type": "blob"
     },
+    "ASFWDriver/Audio/Wire/AMDTP/RxGapBridge.hpp": {
+      "blob": "c7e459d6f0b9672b30ac66fa819462dc67ebf0dd",
+      "mode": "100644",
+      "type": "blob"
+    },
     "ASFWDriver/Audio/Wire/AMDTP/RxSequenceReplay.hpp": {
       "blob": "f73de6e49c70824b8cb93ee842510e6cb2f27ca1",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Wire/AMDTP/RxSytCadence.hpp": {
-      "blob": "d4acdba588d09f1ed0f6362e674a867528a70661",
+      "blob": "59d611cabcc507e8449376bfca406449ccc85c01",
       "mode": "100644",
       "type": "blob"
     },
@@ -4027,7 +4032,7 @@
       "type": "blob"
     },
     "ASFWDriver/Isoch/Core/IsochTxQueue.hpp": {
-      "blob": "a58406ca635fb6928b134b252b0a68e35efd32cf",
+      "blob": "dcbf5562312ceaceac94d2458975b2ab536d8d81",
       "mode": "100644",
       "type": "blob"
     },
@@ -6121,6 +6126,11 @@
       "mode": "100644",
       "type": "blob"
     },
+    "tests/audio/AudioRuntime/RxGapBridgeTests.cpp": {
+      "blob": "10e1bb3c5c956272c11c598e57481d198685a481",
+      "mode": "100644",
+      "type": "blob"
+    },
     "tests/audio/AudioRuntime/StartRetryTests.cpp": {
       "blob": "279405c091cd22f0268cc8f37d47ced5337b8058",
       "mode": "100644",
@@ -6157,7 +6167,7 @@
       "type": "blob"
     },
     "tests/audio/CMakeLists.txt": {
-      "blob": "e2323d063ab5e8ef5f369e557409e378babd0987",
+      "blob": "f0cc62bd18ae4b06e6049c3ad93b88829d452ff4",
       "mode": "100644",
       "type": "blob"
     },
@@ -6237,7 +6247,7 @@
       "type": "blob"
     },
     "tests/audio/IsochTxDmaRingTests.cpp": {
-      "blob": "6b00b2011abf2da001acfb3d8dc75fb531744659",
+      "blob": "7aaae9134e33bb857ed2ba0445dc7bc9bbe4ac1c",
       "mode": "100644",
       "type": "blob"
     },
@@ -6407,7 +6417,7 @@
       "type": "blob"
     },
     "tests/audio/ZtsCharacterizationTests.cpp": {
-      "blob": "01840923cb7fdc91e01ea6ad3d293f7f327699b3",
+      "blob": "43467ee55e4612e311baec3cdbcf16be73387691",
       "mode": "100644",
       "type": "blob"
     },
