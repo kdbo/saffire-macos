@@ -1,5 +1,5 @@
 {
-  "driver_commit": "5cc2a402dc379aabe431a6f3de0ea675173e5b00",
+  "driver_commit": "0ee273b30f655bf11e74004934005e34104fe3bd",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1422,7 +1422,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverGraph.cpp": {
-      "blob": "f8eb2be0fca2160ba843c23b5688905f671cd567",
+      "blob": "21ce7d8f175b1449cd454a1b7b6241cf46643bb5",
       "mode": "100644",
       "type": "blob"
     },
@@ -1882,7 +1882,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Model/ASFWAudioDevice.hpp": {
-      "blob": "be3ab9b4b1b785b9635564fc4466b80567f257dc",
+      "blob": "8ea432e08a5844eade3a16be405ccffbd27e7a0a",
       "mode": "100644",
       "type": "blob"
     },
@@ -2003,6 +2003,11 @@
     },
     "ASFWDriver/Audio/Model/Topology/Validate.hpp": {
       "blob": "0a7f055878dd3f6dbc798970c17973a2fd23b52f",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/Model/UnitGroupRole.hpp": {
+      "blob": "c38c8bfc55a1fc60158e20982c30d87db995f244",
       "mode": "100644",
       "type": "blob"
     },
