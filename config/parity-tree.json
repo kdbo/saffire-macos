@@ -1,5 +1,5 @@
 {
-  "driver_commit": "8aac7f8c511f26b37a60919cbfad22663c4401ef",
+  "driver_commit": "a7e711b0fb57dfd32d224c5a8864e0167f25b6df",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1447,7 +1447,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverPrivate.hpp": {
-      "blob": "df83a43b420a4f1e38ea6f25e763d6aaf2956438",
+      "blob": "a31560bd77e1a8e437e71d1cc22c8d7e3fa0ec96",
       "mode": "100644",
       "type": "blob"
     },
@@ -1457,7 +1457,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverTxProducer.cpp": {
-      "blob": "f449f944fd03f9340958b0fd9ea44889fdb292a0",
+      "blob": "ab1cb682880781178b900c5cefc3ed28838a0a91",
       "mode": "100644",
       "type": "blob"
     },
@@ -2693,6 +2693,11 @@
     },
     "ASFWDriver/Audio/Runtime/SyncDriftMeter.hpp": {
       "blob": "b5d97f28541e57b7e004bb7224ed18de739a1aab",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFWDriver/Audio/Runtime/SyncFollowerGuards.hpp": {
+      "blob": "949baad3988b46a91bfea18858271510a862d607",
       "mode": "100644",
       "type": "blob"
     },
@@ -6146,6 +6151,11 @@
       "mode": "100644",
       "type": "blob"
     },
+    "tests/audio/AudioRuntime/SyncFollowerGuardsTests.cpp": {
+      "blob": "2e34b38b8dd405a59fef8e0cc5e7ecca451a5fe9",
+      "mode": "100644",
+      "type": "blob"
+    },
     "tests/audio/AudioRuntime/TxSytMonitorTests.cpp": {
       "blob": "0abbef0912d940d72873dca901a3a6e61d7c0aea",
       "mode": "100644",
@@ -6172,7 +6182,7 @@
       "type": "blob"
     },
     "tests/audio/CMakeLists.txt": {
-      "blob": "f0cc62bd18ae4b06e6049c3ad93b88829d452ff4",
+      "blob": "373e31f7f5ace580fbe75c9f07060bca9a9622dd",
       "mode": "100644",
       "type": "blob"
     },
