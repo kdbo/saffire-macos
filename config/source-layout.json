@@ -773,7 +773,7 @@
     "ASFWDriver/Info.plist": {
       "mode": "100644",
       "path": "build-support/ASFWDriver/Info.plist",
-      "sha256": "8163ec3b447da397f44ff2e446e2172faaed91cce5b7ca61f92c711686ab445f"
+      "sha256": "a7316a39e0e1e665b58a7021e67330ad9aeee561b677ac69a7bff405d66d4663"
     },
     "ASFWTests/ASFWCapabilitiesTests.swift": {
       "mode": "100644",

@@ -52,6 +52,8 @@
 			</dict>
 			<key>ASFWAutoStartAudioStreams</key>
 			<true/>
+			<key>ASFWSaffireCombinedDevice</key>
+			<true/>
 			<key>ASFWControllerVerbosity</key>
 			<integer>1</integer>
 			<key>ASFWDICEVerbosity</key>
