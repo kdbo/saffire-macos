@@ -1,5 +1,5 @@
 {
-  "driver_commit": "7fe2b653de15aebcf98a701af487dc1dbf54c2d5",
+  "driver_commit": "d9b3588a92014e8b5808f47fd13a7670d93876e4",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1457,7 +1457,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverTxProducer.cpp": {
-      "blob": "a31d67bba0bea9536e17d3e06f5f93dd094dd3e4",
+      "blob": "9b113b0a838950874aadaf16184d90ab281ab629",
       "mode": "100644",
       "type": "blob"
     },
