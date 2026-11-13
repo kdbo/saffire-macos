@@ -31,6 +31,7 @@ def main():
             ('live-io', [APP / 'DriverConnector+LegacyIO.swift',
                          ROOT / 'tests' / 'driver_connector_live_io.swift'], []),
             ('unit-group', [APP / 'DriverConnector+SaffireUnitGroup.swift',
+                            APP / 'Models' / 'SaffireAudioSettingsModels.swift',
                             ROOT / 'tests' / 'saffire_unit_group.swift'], []),
             ('discovery-io', [APP / 'Models' / 'DriverConnectorModels.swift',
                               APP / 'DriverConnectorTransport.swift', APP / 'DriverConnector+Discovery.swift',

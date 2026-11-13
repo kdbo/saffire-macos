@@ -16,7 +16,13 @@ nonisolated struct SaffireUnitGroupState: Equatable, Sendable {
     var sync: UInt32 = SaffireUnitGroupSync.fireWire
     /// The sync sources every member offers (bits of the driver's AudioClockSource).
     var syncMask: UInt32 = 0
+    /// Several units as one audio device; nil from a driver without selector 89.
+    var combined: Bool?
     var isGroup: Bool { members.count > 1 }
+    /// `guid` is a member whose audio settings its master's combined device carries.
+    func follows(_ guid: UInt64) -> Bool {
+        combined == true && isGroup && guid != master && members.contains(guid)
+    }
 }
 
 /// The driver's AudioClockSource values a follower can lock to.
@@ -42,23 +48,29 @@ nonisolated enum SaffireUnitGroupSync {
 nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
     static let masterKey = "saffire.unitGroup.master"
     static let syncKey = "saffire.unitGroup.sync"
+    static let combinedKey = "saffire.unitGroup.combined"
     var master: UInt64?
     var sync: UInt32?
+    var combined: Bool?
 
-    init(master: UInt64? = nil, sync: UInt32? = nil) {
+    init(master: UInt64? = nil, sync: UInt32? = nil, combined: Bool? = nil) {
         self.master = master
         self.sync = sync
+        self.combined = combined
     }
     init(defaults: UserDefaults) {
         master = defaults.string(forKey: Self.masterKey).flatMap { UInt64($0, radix: 16) }
         let sync = defaults.integer(forKey: Self.syncKey)
         self.sync = SaffireUnitGroupSync.name(UInt32(clamping: sync)) != nil ? UInt32(sync) : nil
+        combined = defaults.object(forKey: Self.combinedKey) as? Bool
     }
     func save(to defaults: UserDefaults) {
         if let master { defaults.set(String(master, radix: 16), forKey: Self.masterKey) }
         else { defaults.removeObject(forKey: Self.masterKey) }
         if let sync { defaults.set(Int(sync), forKey: Self.syncKey) }
         else { defaults.removeObject(forKey: Self.syncKey) }
+        if let combined { defaults.set(combined, forKey: Self.combinedKey) }
+        else { defaults.removeObject(forKey: Self.combinedKey) }
     }
 
     /// The saved master, while it is a member of a group of several that runs
@@ -66,6 +78,11 @@ nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
     func pendingMaster(_ state: SaffireUnitGroupState) -> UInt64? {
         guard let master, state.isGroup, state.members.contains(master), state.master != master else { return nil }
         return master
+    }
+    /// The saved switch, while the driver has it the other way.
+    func pendingCombined(_ state: SaffireUnitGroupState) -> Bool? {
+        guard let combined, let running = state.combined, running != combined else { return nil }
+        return combined
     }
     /// The saved sync source, while every member offers it and the driver runs another.
     func pendingSync(_ state: SaffireUnitGroupState) -> UInt32? {
@@ -78,6 +95,7 @@ nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
 extension ASFWDriverConnector {
     enum UnitGroupMethod: UInt32 {
         case setMaster = 84, getState = 85, setSync = 86, getSync = 87
+        case setCombined = 88, getCombined = 89
     }
 
     /// nil without a connection. A driver without selectors 86/87 reports no
@@ -100,6 +118,12 @@ extension ASFWDriverConnector {
             state.sync = UInt32(truncatingIfNeeded: sync[0])
             state.syncMask = UInt32(truncatingIfNeeded: sync[1])
         }
+        var combined: UInt64 = 0
+        var combinedCount: UInt32 = 1
+        if IOConnectCallScalarMethod(connection, UnitGroupMethod.getCombined.rawValue, nil, 0,
+                                     &combined, &combinedCount) == KERN_SUCCESS, combinedCount >= 1 {
+            state.combined = combined != 0
+        }
         return state
     }
 
@@ -107,6 +131,12 @@ extension ASFWDriverConnector {
         guard isConnected, connection != 0, guid != 0 else { return kIOReturnNotReady }
         var input = guid
         return IOConnectCallScalarMethod(connection, UnitGroupMethod.setMaster.rawValue, &input, 1, nil, nil)
+    }
+
+    func setSaffireCombinedDevice(_ enabled: Bool) -> kern_return_t {
+        guard isConnected, connection != 0 else { return kIOReturnNotReady }
+        var input: UInt64 = enabled ? 1 : 0
+        return IOConnectCallScalarMethod(connection, UnitGroupMethod.setCombined.rawValue, &input, 1, nil, nil)
     }
 
     func setSaffireUnitGroupSync(_ source: UInt32) -> kern_return_t {
@@ -141,6 +171,7 @@ extension ASFWDriverConnector {
 
     func reset() {
         if state != SaffireUnitGroupState() { state = SaffireUnitGroupState() }
+        SaffireAudioDeviceDirectory.shared.update(members: [], master: 0, combined: false)
     }
 
     /// Reads the group and gives the driver whatever of the saved choice it lacks.
@@ -154,6 +185,11 @@ extension ASFWDriverConnector {
             var failure: String?
             var state = connector.getSaffireUnitGroup()
             if var current = state {
+                if let combined = choice.pendingCombined(current) {
+                    let status = connector.setSaffireCombinedDevice(combined)
+                    if status == KERN_SUCCESS { current.combined = combined }
+                    else { failure = "Could not change how the units are published (\(connector.interpretIOReturn(status)))" }
+                }
                 if let master = choice.pendingMaster(current) {
                     let status = connector.setSaffireUnitGroupMaster(master)
                     if status == KERN_SUCCESS { current.master = master }
@@ -171,12 +207,22 @@ extension ASFWDriverConnector {
                 self.reading = false
                 if let state, self.state != state { self.state = state }
                 if self.error != failure { self.error = failure }
+                if let state {
+                    SaffireAudioDeviceDirectory.shared.update(members: state.members, master: state.master,
+                                                              combined: state.combined ?? false)
+                }
             }
         }
     }
 
     func chooseMaster(_ guid: UInt64) {
         choice.master = guid
+        choice.save(to: defaults)
+        if let connector { refresh(connector) }
+    }
+
+    func chooseCombined(_ combined: Bool) {
+        choice.combined = combined
         choice.save(to: defaults)
         if let connector { refresh(connector) }
     }

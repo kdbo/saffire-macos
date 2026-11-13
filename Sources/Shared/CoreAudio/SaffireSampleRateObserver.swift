@@ -26,6 +26,7 @@ final class SaffireSampleRateObserver: SaffireAudioSettingsManaging {
     private var device: AudioObjectID = kAudioObjectUnknown
     private var clockControl: AudioObjectID = kAudioObjectUnknown
     private var devicesListener: AudioObjectPropertyListenerBlock?
+    private var directoryObserver: NSObjectProtocol?
     private var listeners: [(AudioObjectID, AudioObjectPropertySelector, AudioObjectPropertyListenerBlock)] = []
     private var epoch = 0
     private var pendingToken = 0
@@ -85,6 +86,13 @@ final class SaffireSampleRateObserver: SaffireAudioSettingsManaging {
         }
         var property = Self.address(kAudioHardwarePropertyDevices)
         if AudioObjectAddPropertyListenerBlock(Self.system, &property, .main, listener) == noErr { devicesListener = listener }
+        // A unit joining or leaving a combined device moves its settings to
+        // another Core Audio device.
+        directoryObserver = NotificationCenter.default.addObserver(
+            forName: .saffireAudioDeviceDirectoryChanged, object: nil, queue: .main) { [weak self] _ in
+            guard let self, self.epoch == ticket else { return }
+            self.bindDevice()
+        }
         bindDevice()
     }
     func stop() {
@@ -97,13 +105,16 @@ final class SaffireSampleRateObserver: SaffireAudioSettingsManaging {
             _ = AudioObjectRemovePropertyListenerBlock(Self.system, &a, .main, listener)
         }
         devicesListener = nil
+        if let directoryObserver { NotificationCenter.default.removeObserver(directoryObserver) }
+        directoryObserver = nil
         guid = nil
         state = SaffireAudioSettingsState()
         onChange?(nil)
         onSettingsChange?(state)
     }
     private func resolveDevice(_ guid: UInt64) -> AudioObjectID {
-        let uid = String(format: "ASFW-%016llX", guid) as CFString
+        guard let name = SaffireAudioDeviceDirectory.shared.uid(for: guid) else { return kAudioObjectUnknown }
+        let uid = name as CFString
         var a = Self.address(kAudioHardwarePropertyTranslateUIDToDevice)
         var found = AudioObjectID(kAudioObjectUnknown)
         var size = UInt32(MemoryLayout<AudioObjectID>.size)

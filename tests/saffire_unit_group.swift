@@ -15,6 +15,7 @@ private enum Driver {
     static var sync: UInt64 = 7
     static var mask: UInt64 = (1 << 7) | (1 << 2) | (1 << 3)
     static var syncSupported = true
+    static var combined: UInt64 = 1
     static var calls: [(UInt32, UInt64)] = []
 }
 
@@ -41,6 +42,12 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         output![0] = Driver.sync
         output![1] = Driver.mask
         outputCount!.pointee = 2
+    case 88:
+        Driver.combined = value
+    case 89:
+        guard Driver.syncSupported else { return kIOReturnUnsupported }
+        output![0] = Driver.combined
+        outputCount!.pointee = 1
     default:
         return kIOReturnUnsupported
     }
@@ -69,10 +76,25 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         assert(Driver.master == jr)
         Driver.master = tcd
 
-        // An older driver has no sync selectors: no sources to offer.
+        assert(state.combined == true && state.follows(jr) && !state.follows(tcd))
+
+        // An older driver has no sync selectors: no sources to offer, no switch.
         Driver.syncSupported = false
-        assert(connector.getSaffireUnitGroup()!.syncMask == 0)
+        let older = connector.getSaffireUnitGroup()!
+        assert(older.syncMask == 0 && older.combined == nil && !older.follows(jr))
         Driver.syncSupported = true
+
+        // Which Core Audio device carries each unit's settings: the group's on
+        // the master's page, none on the follower's, each its own otherwise.
+        let directory = SaffireAudioDeviceDirectory()
+        assert(directory.uid(for: tcd) == "ASFW-00130E0404C05AF7")
+        directory.update(members: [jr, tcd], master: tcd, combined: true)
+        assert(directory.uid(for: tcd) == "ASFW-Saffire-00130E040140B4C7")
+        assert(directory.uid(for: jr) == nil && directory.role(for: jr) == .follower(master: tcd))
+        directory.update(members: [jr, tcd], master: tcd, combined: false)
+        assert(directory.uid(for: jr) == "ASFW-00130E040140B4C7")
+        directory.update(members: [tcd], master: tcd, combined: true)
+        assert(directory.uid(for: tcd) == "ASFW-00130E0404C05AF7", "A unit alone is its own device")
 
         // What of the saved choice the driver still lacks.
         var choice = SaffireUnitGroupChoice(master: jr, sync: 2)
@@ -87,11 +109,14 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         choice.sync = 4
         assert(choice.pendingSync(state) == nil, "A source a member lacks is never given")
 
+        let separate = SaffireUnitGroupChoice(combined: false)
+        assert(separate.pendingCombined(state) == false && separate.pendingCombined(older) == nil)
+
         // The choice survives in the defaults.
         let defaults = UserDefaults(suiteName: "saffire-unit-group-tests")!
         defaults.removePersistentDomain(forName: "saffire-unit-group-tests")
-        SaffireUnitGroupChoice(master: jr, sync: 2).save(to: defaults)
-        assert(SaffireUnitGroupChoice(defaults: defaults) == SaffireUnitGroupChoice(master: jr, sync: 2))
+        SaffireUnitGroupChoice(master: jr, sync: 2, combined: false).save(to: defaults)
+        assert(SaffireUnitGroupChoice(defaults: defaults) == SaffireUnitGroupChoice(master: jr, sync: 2, combined: false))
         defaults.set(1, forKey: SaffireUnitGroupChoice.syncKey)
         assert(SaffireUnitGroupChoice(defaults: defaults).sync == nil, "Internal follows nothing")
         defaults.removePersistentDomain(forName: "saffire-unit-group-tests")
@@ -117,6 +142,10 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         relaunched.refresh(connector)
         settle(relaunched)
         assert(Driver.master == jr && Driver.sync == 2 && relaunched.error == nil)
+        relaunched.chooseCombined(false)
+        settle(relaunched)
+        assert(Driver.combined == 0 && relaunched.state.combined == false)
+        assert(SaffireAudioDeviceDirectory.shared.uid(for: jr) == "ASFW-00130E040140B4C7")
 
         // Disconnected: nothing is read or written.
         connector.isConnected = false

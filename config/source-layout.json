@@ -48,7 +48,7 @@
     "ASFW/CoreAudio/SaffireSampleRateObserver.swift": {
       "mode": "100644",
       "path": "Sources/Shared/CoreAudio/SaffireSampleRateObserver.swift",
-      "sha256": "7e31644998be13cca28b266cc473c82c7a9c5eae25fde2f2edf3a29a6d5df863"
+      "sha256": "442966baf93442adabc22e2406e24fedec7f91d2ba7a15a934a8a697585e2ac2"
     },
     "ASFW/DVCaptureAtomics.c": {
       "mode": "100644",
@@ -158,7 +158,7 @@
     "ASFW/DriverConnector+SaffireUnitGroup.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireUnitGroup.swift",
-      "sha256": "3837dbc646eb566769ae0615c999527029e27e3b16f9486c03875757eb1a8110"
+      "sha256": "bf6ca8c1bcca8da8406bef9da06a0a6157bb3b928eb4d859219b86a62739caef"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
@@ -413,7 +413,7 @@
     "ASFW/Models/SaffireAudioSettingsModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireAudioSettingsModels.swift",
-      "sha256": "ca4a2a9e7a0b3a7b3e87ea85972d615263e1c0e0c4357e5e43080f6e03cb0698"
+      "sha256": "ed1d8bce0ecc2031e6fb05c37f55533b06d69e68202734c185e34e9ce06f31c6"
     },
     "ASFW/Models/SaffireDSPMath.swift": {
       "mode": "100644",
@@ -733,7 +733,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "7d3bde2fd758a560f392c5d3bd6f793e5d5783bde704652b15340450b20d9b29"
+      "sha256": "a21b3c23626b63c35b07409beec46b5f0c03dad92d198e196d6322c8ab4f464a"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",

@@ -306,7 +306,7 @@ extension EnvironmentValues {
 /// Redraws `content` when `object` changes.
 private struct SaffireObserved<Object: ObservableObject, Content: View>: View {
     @ObservedObject var object: Object
-    let content: (Object) -> Content
+    @ViewBuilder let content: (Object) -> Content
     var body: some View { content(object) }
 }
 
@@ -886,6 +886,15 @@ struct SaffireMixerView: View {
                     Text(String(format: "0x%016llX", state.device.guid))
                         .font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                 }
+                if let unitGroup {
+                    SaffireObserved(object: unitGroup) { group in
+                        if group.state.follows(state.device.guid) {
+                            Text("This unit's sample rate and sync come from the Sync Master, \(group.name(group.state.master)). Change them on its page.")
+                                .font(.caption).foregroundStyle(.secondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
                 settingsMenu("Sample rate", selection: viewModel.audioSettings.sampleRate,
                              options: viewModel.audioSettings.sampleRates.map { hz in
                     (hz, "\((hz / 1000).formatted(.number.precision(.fractionLength(0...3)))) kHz")
@@ -936,6 +945,12 @@ struct SaffireMixerView: View {
         if group.state.isGroup {
             Divider()
             Text("Unit group").font(.subheadline.weight(.semibold))
+            if let combined = group.state.combined {
+                Toggle("One audio device for all units", isOn: Binding(
+                    get: { combined }, set: { group.chooseCombined($0) }))
+                    .toggleStyle(.switch).controlSize(.small)
+                    .help("On: the units appear as one audio device. Off: each unit is its own audio device, still synced to the Sync Master.")
+            }
             settingsMenu("Sync Master", selection: group.state.master,
                          options: group.state.members.map { ($0, group.name($0)) },
                          commit: { group.chooseMaster($0) })
