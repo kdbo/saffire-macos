@@ -16,6 +16,7 @@ private enum Driver {
     static var mask: UInt64 = (1 << 7) | (1 << 2) | (1 << 3)
     static var syncSupported = true
     static var combined: UInt64 = 1
+    static var clocks: [UInt64: (UInt64, UInt64)] = [0x00130e0404c05af7: (1, 1), 0x00130e040140b4c7: (7, 2)]
     static var calls: [(UInt32, UInt64)] = []
 }
 
@@ -48,6 +49,11 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         guard Driver.syncSupported else { return kIOReturnUnsupported }
         output![0] = Driver.combined
         outputCount!.pointee = 1
+    case 90:
+        guard Driver.syncSupported, let clock = Driver.clocks[value] else { return kIOReturnUnsupported }
+        output![0] = clock.0
+        output![1] = clock.1
+        outputCount!.pointee = 2
     default:
         return kIOReturnUnsupported
     }
@@ -78,10 +84,17 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
 
         assert(state.combined == true && state.follows(jr) && !state.follows(tcd))
 
+        // Each unit's clock: the master on Internal and locked, the follower
+        // on FireWire Sync without lock (build 1153: no way to see that).
+        assert(state.clocks[tcd] == SaffireUnitClock(source: 1, lock: .locked))
+        assert(state.clocks[jr] == SaffireUnitClock(source: 7, lock: .unlocked))
+        assert(state.clocks[tcd]?.sourceName == "Internal" && state.clocks[jr]?.sourceName == "FireWire Sync")
+        assert(connector.getSaffireUnitClock(0x1234) == nil)
+
         // An older driver has no sync selectors: no sources to offer, no switch.
         Driver.syncSupported = false
         let older = connector.getSaffireUnitGroup()!
-        assert(older.syncMask == 0 && older.combined == nil && !older.follows(jr))
+        assert(older.syncMask == 0 && older.combined == nil && !older.follows(jr) && older.clocks.isEmpty)
         Driver.syncSupported = true
 
         // Which Core Audio device carries each unit's settings: the group's on

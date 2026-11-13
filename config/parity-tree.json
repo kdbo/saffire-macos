@@ -1,5 +1,5 @@
 {
-  "driver_commit": "8c905fe89024e4de72c555af1fb84c958f635104",
+  "driver_commit": "62fc5d3cb625275f271fd72d2d4bdf96bb7658f4",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -202,7 +202,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireUnitGroup.swift": {
-      "blob": "1542b03ac784dab088f6cfb099e77c80fc86e342",
+      "blob": "f10cc505e022852bce11974e95d0d437180a7dcc",
       "mode": "100644",
       "type": "blob"
     },
@@ -777,7 +777,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "948c27ce6202e3f5f944b1bb21dc76dd80830bae",
+      "blob": "812393dc47a227bebea5a30c96a48ddcd79c2fcd",
       "mode": "100644",
       "type": "blob"
     },
@@ -822,7 +822,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.cpp": {
-      "blob": "b7c53b29c953bf65253877792db55f783d557422",
+      "blob": "eb29678a105174a5c3a6320fad4a28ceb6e1c66e",
       "mode": "100644",
       "type": "blob"
     },
@@ -832,7 +832,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.iig": {
-      "blob": "4d7f7c6115a7c084e223979267bed1810399c369",
+      "blob": "b90960524eea3a63e06d66c9002731d2e76d33c4",
       "mode": "100644",
       "type": "blob"
     },
@@ -867,7 +867,7 @@
       "type": "blob"
     },
     "ASFWDriver/Async/AsyncSubsystemLifecycle.cpp": {
-      "blob": "67fa11f50699a12ad797f60aabf99a2db5a40ed0",
+      "blob": "63c497e983136844dc8e9eaf89b67f1491e198cc",
       "mode": "100644",
       "type": "blob"
     },
@@ -1192,12 +1192,12 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Track/Tracking.hpp": {
-      "blob": "b6e6c306b0ba51133f41054011ce65e6b84faeb6",
+      "blob": "1d0c95167f857e6cf14bfaaa8678313d1876c030",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Async/Track/TransactionCompletionHandler.hpp": {
-      "blob": "7d782bc93314763fc3c0f9bf14ef384972a98131",
+      "blob": "3ceddb67b5a8db46ce1f555bbf6af51d2fe872cf",
       "mode": "100644",
       "type": "blob"
     },
@@ -1327,12 +1327,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "3f540bf7e8efddffcd69bcf32df93d69d3a8c419",
+      "blob": "c26da64709294d28d3b8ce451b2b7e25c685a444",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.hpp": {
-      "blob": "f7829c9992e19d90552dc8ae894e23dbf17eeab5",
+      "blob": "303277efc96dd510717bbe39290d30e18ff9a600",
       "mode": "100644",
       "type": "blob"
     },
@@ -2302,7 +2302,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Focusrite/SPro24DspProtocol.hpp": {
-      "blob": "c1ff116f087fd4191d4dc30e63e76a37703ecdfa",
+      "blob": "a906617c70a0a7328bc24551ce0714bc5be1567e",
       "mode": "100644",
       "type": "blob"
     },
@@ -2337,7 +2337,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Focusrite/SaffireUnitGroup.hpp": {
-      "blob": "9c9e6e9e5b5ce568b7a4d99239db970dda017597",
+      "blob": "27037eb0c4394934acd3691896b3f046ea3bc66b",
       "mode": "100644",
       "type": "blob"
     },
@@ -2352,17 +2352,17 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.cpp": {
-      "blob": "5a487e266f0ba657ddec0e344e1e921fd1c71961",
+      "blob": "6c8ede2f2ca2ed8569047589a43bdca5451c0ccb",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/DICETcatProtocol.hpp": {
-      "blob": "e8f88bb0ecd65d950fb05280bb5615cab00dc483",
+      "blob": "48ac8c381470c05cf52c64bf7b20cf0f7ccf2e7a",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/TCAT/SaffireIdleEnable.hpp": {
-      "blob": "18e3359439f200883911a35e9768c0292ba51a73",
+      "blob": "61f8ec6171acb95c5bb678ecf6429869fe0f974a",
       "mode": "100644",
       "type": "blob"
     },
@@ -2447,7 +2447,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/IDeviceProtocol.hpp": {
-      "blob": "96d7424bd508e848e5e095d1e876858e65ecabcf",
+      "blob": "c2c1b627ed6a7cc772b8f05a6bea6de96f708a4e",
       "mode": "100644",
       "type": "blob"
     },
@@ -5137,7 +5137,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/ASFWDriverUserClient.cpp": {
-      "blob": "4abcc01a398b1f7cc795bc63a4e3017fe3616afa",
+      "blob": "c5d8bb0812c57759066a44dd20c111c9610cbc37",
       "mode": "100644",
       "type": "blob"
     },
@@ -6792,7 +6792,7 @@
       "type": "blob"
     },
     "tests/devices/AudioCoordinatorRoutingTests.cpp": {
-      "blob": "5d6aae0d0a096960d634042ff8cecd3320f40148",
+      "blob": "695b7876873c4f66146acd8a5d1ccf26c4a507f5",
       "mode": "100644",
       "type": "blob"
     },
@@ -6857,7 +6857,7 @@
       "type": "blob"
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
-      "blob": "0a340c3c947507933a47eb371ae2c27b927b2c0f",
+      "blob": "2f95f335f476c59798ec01bf7deadce4a7b9f2be",
       "mode": "100644",
       "type": "blob"
     },
@@ -7037,7 +7037,7 @@
       "type": "blob"
     },
     "tests/devices/SaffireUnitGroupTests.cpp": {
-      "blob": "52234ee2190bd7bdb24b8049c722738de3390aab",
+      "blob": "e2d0a701e26931da739bbd97c9a1d433be7deb1a",
       "mode": "100644",
       "type": "blob"
     },

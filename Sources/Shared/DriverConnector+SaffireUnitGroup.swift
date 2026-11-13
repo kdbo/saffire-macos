@@ -1,6 +1,7 @@
 // The Saffire unit group (Dual Unit / FireWire Sync): which unit is the Sync
 // Master, and what the other units lock to. Selectors 84/85 choose and read
-// the master and the members; 86/87 the followers' sync source. The driver
+// the master and the members; 86/87 the followers' sync source; 88/89 the
+// combined device; 90 each unit's clock and lock. The driver
 // forgets both when it restarts, so the app keeps the choice and gives it back
 // whenever it sees the group without it.
 import Foundation
@@ -18,10 +19,22 @@ nonisolated struct SaffireUnitGroupState: Equatable, Sendable {
     var syncMask: UInt32 = 0
     /// Several units as one audio device; nil from a driver without selector 89.
     var combined: Bool?
+    /// Each member's clock, from a driver with selector 90.
+    var clocks: [UInt64: SaffireUnitClock] = [:]
     var isGroup: Bool { members.count > 1 }
     /// `guid` is a member whose audio settings its master's combined device carries.
     func follows(_ guid: UInt64) -> Bool {
         combined == true && isGroup && guid != master && members.contains(guid)
+    }
+}
+
+/// What a unit runs on, and whether it is locked to it as last read.
+nonisolated struct SaffireUnitClock: Equatable, Sendable {
+    enum Lock: UInt32, Sendable { case unknown = 0, locked = 1, unlocked = 2 }
+    var source: UInt32
+    var lock: Lock
+    var sourceName: String {
+        source == 1 ? "Internal" : SaffireUnitGroupSync.name(source) ?? "Source \(source)"
     }
 }
 
@@ -95,7 +108,7 @@ nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
 extension ASFWDriverConnector {
     enum UnitGroupMethod: UInt32 {
         case setMaster = 84, getState = 85, setSync = 86, getSync = 87
-        case setCombined = 88, getCombined = 89
+        case setCombined = 88, getCombined = 89, getUnitClock = 90
     }
 
     /// nil without a connection. A driver without selectors 86/87 reports no
@@ -124,7 +137,22 @@ extension ASFWDriverConnector {
                                      &combined, &combinedCount) == KERN_SUCCESS, combinedCount >= 1 {
             state.combined = combined != 0
         }
+        for guid in state.members {
+            if let clock = getSaffireUnitClock(guid) { state.clocks[guid] = clock }
+        }
         return state
+    }
+
+    /// nil from a driver without selector 90, or for a unit it has no clock for.
+    func getSaffireUnitClock(_ guid: UInt64) -> SaffireUnitClock? {
+        guard isConnected, connection != 0, guid != 0 else { return nil }
+        var input = guid
+        var output = [UInt64](repeating: 0, count: 2)
+        var count = UInt32(output.count)
+        guard IOConnectCallScalarMethod(connection, UnitGroupMethod.getUnitClock.rawValue, &input, 1,
+                                        &output, &count) == KERN_SUCCESS, count >= 2 else { return nil }
+        return SaffireUnitClock(source: UInt32(truncatingIfNeeded: output[0]),
+                                lock: SaffireUnitClock.Lock(rawValue: UInt32(truncatingIfNeeded: output[1])) ?? .unknown)
     }
 
     func setSaffireUnitGroupMaster(_ guid: UInt64) -> kern_return_t {

@@ -949,21 +949,32 @@ struct SaffireMixerView: View {
                 Toggle("One audio device for all units", isOn: Binding(
                     get: { combined }, set: { group.chooseCombined($0) }))
                     .toggleStyle(.switch).controlSize(.small)
-                    .help("On: the units appear as one audio device. Off: each unit is its own audio device, still synced to the Sync Master.")
+                    .help("On: the units appear as one audio device, the others synced to the Sync Master. Off: each unit is its own audio device with the sync source chosen on its own page.")
             }
             settingsMenu("Sync Master", selection: group.state.master,
                          options: group.state.members.map { ($0, group.name($0)) },
                          commit: { group.chooseMaster($0) })
-            let syncOptions = SaffireUnitGroupSync.options(mask: group.state.syncMask)
-            if !syncOptions.isEmpty {
-                settingsMenu("Other units sync to", selection: group.state.sync,
-                             options: syncOptions.map { ($0, SaffireUnitGroupSync.name($0) ?? "\($0)") },
-                             commit: { group.chooseSync($0) })
+            if group.state.combined == false {
+                Text("Each unit runs on the sync source chosen on its own page. A unit set to FireWire Sync follows the Sync Master.")
+                    .font(.caption).foregroundStyle(.secondary)
+            } else {
+                let syncOptions = SaffireUnitGroupSync.options(mask: group.state.syncMask)
+                if !syncOptions.isEmpty {
+                    settingsMenu("Other units sync to", selection: group.state.sync,
+                                 options: syncOptions.map { ($0, SaffireUnitGroupSync.name($0) ?? "\($0)") },
+                                 commit: { group.chooseSync($0) })
+                }
+                Text(group.state.sync == SaffireUnitGroupSync.fireWire
+                     ? "The other units follow the Sync Master over FireWire. Changing either restarts the group's audio."
+                     : "Cable the Sync Master's \(SaffireUnitGroupSync.name(group.state.sync) ?? "digital") output to the other units' input. Changing either restarts the group's audio.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
-            Text(group.state.sync == SaffireUnitGroupSync.fireWire
-                 ? "The other units follow the Sync Master over FireWire. Changing either restarts the group's audio."
-                 : "Cable the Sync Master's \(SaffireUnitGroupSync.name(group.state.sync) ?? "digital") output to the other units' input. Changing either restarts the group's audio.")
-                .font(.caption).foregroundStyle(.secondary)
+            ForEach(group.state.members.filter { group.state.clocks[$0] != nil }, id: \.self) { guid in
+                if let clock = group.state.clocks[guid] {
+                    SaffireUnitClockRow(name: group.name(guid), clock: clock,
+                                        master: guid == group.state.master)
+                }
+            }
             if let error = group.error { Text(error).font(.caption).foregroundStyle(.red) }
         }
     }
@@ -1434,6 +1445,37 @@ private struct SaffireWhiteLEDFace: View {
     }
 }
 /// Headphone output `number` plays the output pair it sits next to.
+/// One unit's clock in the group: what it runs on and whether it is locked.
+private struct SaffireUnitClockRow: View {
+    let name: String
+    let clock: SaffireUnitClock
+    let master: Bool
+    var body: some View {
+        LabeledContent(master ? "\(name) (Sync Master)" : name) {
+            HStack(spacing: 6) {
+                Circle().fill(color).frame(width: 7, height: 7)
+                Text("\(clock.sourceName) · \(status)")
+            }
+            .font(.caption)
+        }
+        .accessibilityElement(children: .combine)
+    }
+    private var status: String {
+        switch clock.lock {
+        case .locked: return "Locked"
+        case .unlocked: return "Not locked"
+        case .unknown: return "Lock unknown"
+        }
+    }
+    private var color: Color {
+        switch clock.lock {
+        case .locked: return .green
+        case .unlocked: return .red
+        case .unknown: return .secondary
+        }
+    }
+}
+
 private struct SaffireHeadphoneBadge: View {
     let number: Int
     var body: some View {
