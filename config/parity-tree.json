@@ -1,5 +1,5 @@
 {
-  "driver_commit": "f8ff9d6f5e6c14b8cc262cc2b03ec9ac9e8d3aea",
+  "driver_commit": "dcb465eabb74b39aea5f7725cfaf8496e80b68f9",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1322,12 +1322,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "c4bb5b6e849632b0dc3f1b726d0a7991aa2d9bfe",
+      "blob": "cb6189f5ab22bece62d4f925429a355e8e3aea1c",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.hpp": {
-      "blob": "58c2d36df2b44de2f145c05cf5fd1c7e3c4b312a",
+      "blob": "bdcda62369210100bc54f3ebbe59ebba97e88acf",
       "mode": "100644",
       "type": "blob"
     },
@@ -1817,12 +1817,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Host/AudioDeviceHost.cpp": {
-      "blob": "3a28904455be533101f7ea6d6f063a08f85a4868",
+      "blob": "1dcbb5e1bf9b922c77fa9c20bee4245b5ef401df",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Host/AudioDeviceHost.hpp": {
-      "blob": "278905a5099094191b57f832ec7ac683cb49b878",
+      "blob": "7f86f76e3ea8be567a89c43a25281a56a926b595",
       "mode": "100644",
       "type": "blob"
     },
@@ -6787,7 +6787,7 @@
       "type": "blob"
     },
     "tests/devices/AudioCoordinatorRoutingTests.cpp": {
-      "blob": "c87041a193c1bbd450b7879b3eec066d7b39a6f2",
+      "blob": "84c909fb16eacbae83e750f2063872a96a2329be",
       "mode": "100644",
       "type": "blob"
     },
