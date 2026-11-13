@@ -1,5 +1,5 @@
 {
-  "driver_commit": "33897bce7bb06d8197c6fd1f68be89a795dea800",
+  "driver_commit": "aa0a76e7518140eda50769b5cc6decfaa5e2c4cd",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1732,12 +1732,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Engine/Direct/Rx/DirectAudioReceiveConsumer.cpp": {
-      "blob": "0e4f91ef285944c194941fffdbaff5189b961840",
+      "blob": "e785510249f1f078d17d790413ccd834e4e2ac8b",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Engine/Direct/Rx/DirectAudioReceiveConsumer.hpp": {
-      "blob": "4ad870f1f7b697fb7079e19f8d1e7bccaa18d2f8",
+      "blob": "60b1e6ccafd4d5fdab61ba4d1e27653408e1796b",
       "mode": "100644",
       "type": "blob"
     },
@@ -2322,7 +2322,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Focusrite/SaffireClockSources.hpp": {
-      "blob": "1022bc931356c9702687778764703818550ffe2a",
+      "blob": "847e406504296a41d525806e32f71c8365c94da6",
       "mode": "100644",
       "type": "blob"
     },
@@ -4232,7 +4232,7 @@
       "type": "blob"
     },
     "ASFWDriver/Midi/Core/MidiEndpointPublication.cpp": {
-      "blob": "f1c6231d00681f685dfda4ad501db3c3fe3c4f2e",
+      "blob": "d7a2ede30c1252f4325bf045703b2c9b97db3f03",
       "mode": "100644",
       "type": "blob"
     },
@@ -6857,7 +6857,7 @@
       "type": "blob"
     },
     "tests/devices/DICETcatProtocolTests.cpp": {
-      "blob": "d79da7b230e3697c43e594563a4e1cc1bf004782",
+      "blob": "0a340c3c947507933a47eb371ae2c27b927b2c0f",
       "mode": "100644",
       "type": "blob"
     },
