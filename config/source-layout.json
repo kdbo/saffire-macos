@@ -155,6 +155,11 @@
       "path": "Sources/Shared/DriverConnector+SaffireDcp.swift",
       "sha256": "2e3425e0ce8f04f6eedba27b668921fc9e3a283db941677436276d65d6a8a333"
     },
+    "ASFW/DriverConnector+SaffireUnitGroup.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+SaffireUnitGroup.swift",
+      "sha256": "3837dbc646eb566769ae0615c999527029e27e3b16f9486c03875757eb1a8110"
+    },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/DriverConnector+Status.swift",
@@ -448,7 +453,7 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "d7d67ed35ff5430b15226846593a59abf8d0539559abcf068e65b725eb9ed132"
+      "sha256": "87e42c833abb2cf1e62882884a5f6cbbe87bd60346f2cfaedde5470e54e0f497"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
@@ -728,7 +733,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "d21dd728894371da3784b2c625f9360cd151780c7ecf263d24fc46896a50db97"
+      "sha256": "f29c16018944a1cce362416f67f435b5bca278b26422804421383050aa2c818a"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",
@@ -1063,7 +1068,7 @@
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
       "mode": "100644",
       "path": "Apps/ControlPanel/SaffireControlPanelApp.swift",
-      "sha256": "a5aab6f440ec87b142abc3b1e17866d24118681cda0941112256a7c24c0355e4"
+      "sha256": "b4439fd10d4007c6b4e81acd9273572ffa35e462d83e03704cb6e51c8e60f849"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
       "mode": "100644",
@@ -1143,7 +1148,7 @@
     "project.yml": {
       "mode": "100644",
       "path": "build-support/project.yml",
-      "sha256": "51d11d6f84c054a0fe04ba90ed9dc5fe5dec49372b4fe778236d922f6b155601"
+      "sha256": "f1d590be99ed480e42d9277131836f5aa2cc828db008d73605408d7951e5bcda"
     }
   },
   "replace_roots": [

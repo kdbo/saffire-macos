@@ -30,6 +30,8 @@ def main():
                                   ROOT / 'tests' / 'driver_connector_error_state.swift'], []),
             ('live-io', [APP / 'DriverConnector+LegacyIO.swift',
                          ROOT / 'tests' / 'driver_connector_live_io.swift'], []),
+            ('unit-group', [APP / 'DriverConnector+SaffireUnitGroup.swift',
+                            ROOT / 'tests' / 'saffire_unit_group.swift'], []),
             ('discovery-io', [APP / 'Models' / 'DriverConnectorModels.swift',
                               APP / 'DriverConnectorTransport.swift', APP / 'DriverConnector+Discovery.swift',
                               ROOT / 'tests' / 'driver_connector_discovery_io.swift'], []),

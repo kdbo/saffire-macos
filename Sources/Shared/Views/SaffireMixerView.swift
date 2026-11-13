@@ -231,11 +231,14 @@ private struct SaffireMonitorHost<Content:View>:View {
     func name(_ device: FWDeviceInfo) -> String {
         (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName) + String(format: " · %016llX", device.guid)
     }
+    /// The unit group these devices form; refreshed with them.
+    let unitGroup = SaffireUnitGroupSettings()
     private let connector: ASFWDriverConnector
     private let queue = DispatchQueue(label: "be.kdbo.saffire.devices")
     private var reading = false
     init(connector: ASFWDriverConnector) { self.connector = connector }
     func refresh() {
+        unitGroup.refresh(connector)
         guard !reading else { return }
         guard connector.isConnected else { devices = []; return }
         reading = true
@@ -248,6 +251,11 @@ private struct SaffireMonitorHost<Content:View>:View {
                 guard let self else { return }
                 self.reading = false
                 if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
+                let names = Dictionary(devices.map { device in
+                    (device.guid, (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName)
+                        + String(format: " · %06llX", device.guid & 0xffffff))
+                }, uniquingKeysWith: { first, _ in first })
+                if self.unitGroup.names != names { self.unitGroup.names = names }
                 if !devices.contains(where: { $0.guid == self.selectedGUID }) {
                     self.selectedGUID = devices.first?.guid
                 }
@@ -277,13 +285,33 @@ struct SaffireSelectableMixerView: View {
                 }.pickerStyle(.menu).fixedSize().padding([.horizontal, .top])
             }
             SaffireMixerView(connector: connector, deviceGUID: selection.selectedGUID).id(selection.selectedGUID)
+                .environment(\.saffireUnitGroup, selection.unitGroup)
         }
         .onAppear { selection.refresh() }
         .onReceive(timer) { _ in selection.refresh() }
     }
 }
 
+private struct SaffireUnitGroupKey: EnvironmentKey {
+    static let defaultValue: SaffireUnitGroupSettings? = nil
+}
+extension EnvironmentValues {
+    /// The unit group of the devices the mixer chooses from, when the app has one.
+    var saffireUnitGroup: SaffireUnitGroupSettings? {
+        get { self[SaffireUnitGroupKey.self] }
+        set { self[SaffireUnitGroupKey.self] = newValue }
+    }
+}
+
+/// Redraws `content` when `object` changes.
+private struct SaffireObserved<Object: ObservableObject, Content: View>: View {
+    @ObservedObject var object: Object
+    let content: (Object) -> Content
+    var body: some View { content(object) }
+}
+
 struct SaffireMixerView: View {
+    @Environment(\.saffireUnitGroup) private var unitGroup
     @StateObject private var presentation:SaffireMixerPresentation
     private var viewModel:SaffireMixerViewModel {presentation.model}
     @State private var selectedMix = 0
@@ -687,8 +715,11 @@ struct SaffireMixerView: View {
                     Text("DESTINATION"); Text("LEFT"); Text("RIGHT")
                 }.font(.system(size: 8, weight: .bold)).foregroundStyle(SaffireTheme.secondary)
                 if let configuration = state.panelConfiguration {
+                    let analog = configuration.routingRows.filter(\.analog).map(\.name)
                     ForEach(configuration.routingRows, id: \.name) { row in
-                        routeRow(row.name, destinations: row.destinations, state: state)
+                        let pair = row.analog ? analog.firstIndex(of: row.name) : nil
+                        routeRow(row.name, destinations: row.destinations, state: state,
+                                 headphone: pair.flatMap { SaffireMonitorPreset.headphone(model: state.device.modelId, channel: $0 * 2) })
                     }
                 } else {
                     routeRow("Monitor 1 / 2", destinations: [0x40, 0x41], state: state)
@@ -702,10 +733,15 @@ struct SaffireMixerView: View {
             }
         }.disabled(!state.canRoute)
     }
-    private func routeRow(_ title: String, destinations: [UInt8], state: SaffireMixerSnapshot) -> some View {
-        GridRow {
-            Text(title).font(.system(size: 11, weight: .medium)).lineLimit(1)
-                .frame(maxWidth: 132, alignment: .leading).help(title)
+    private func routeRow(_ title: String, destinations: [UInt8], state: SaffireMixerSnapshot,
+                          headphone: Int? = nil) -> some View {
+        // The badge says it; the catalog's " · Headphones" would repeat it.
+        let name = headphone == nil ? title : title.replacingOccurrences(of: " · Headphones", with: "")
+        return GridRow {
+            HStack(spacing: 5) {
+                Text(name).font(.system(size: 11, weight: .medium)).lineLimit(1)
+                if let headphone { SaffireHeadphoneBadge(number: headphone) }
+            }.frame(maxWidth: 132, alignment: .leading).help(name)
             ForEach(destinations, id: \.self) { destination in
                 let source = state.source(destination: destination)
                 sourcePicker(source: source, stereo: false, title: routeSourceName(source)) {
@@ -738,6 +774,9 @@ struct SaffireMixerView: View {
                                     viewModel.cycleMonitorOutput(channel, independent: fullLevel)
                                 }
                             }
+                        }
+                        if let headphone = SaffireMonitorPreset.headphone(model: state.device.modelId, channel: pair * 2) {
+                            SaffireHeadphoneBadge(number: headphone)
                         }
                     }
                 }
@@ -880,12 +919,37 @@ struct SaffireMixerView: View {
                 HStack { ProgressView().controlSize(.small); Text(pending) }.font(.caption)
             }
             if let error = viewModel.settingsError { Text(error).font(.caption).foregroundStyle(.red) }
+            if let unitGroup {
+                SaffireObserved(object: unitGroup) { group in unitGroupSettings(group) }
+            }
             Divider()
             Button("Open Audio MIDI Setup") {
                 NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Audio MIDI Setup.app"))
             }
             Text("Stereo links and channel names are remembered on this Mac. Save to Hardware stores the device’s audio settings.")
                 .font(.caption).foregroundStyle(.secondary)
+        }
+    }
+    /// Several units run as one group: which is the Sync Master, and what the
+    /// others lock to. Both are remembered and given back to the driver.
+    @ViewBuilder private func unitGroupSettings(_ group: SaffireUnitGroupSettings) -> some View {
+        if group.state.isGroup {
+            Divider()
+            Text("Unit group").font(.subheadline.weight(.semibold))
+            settingsMenu("Sync Master", selection: group.state.master,
+                         options: group.state.members.map { ($0, group.name($0)) },
+                         commit: { group.chooseMaster($0) })
+            let syncOptions = SaffireUnitGroupSync.options(mask: group.state.syncMask)
+            if !syncOptions.isEmpty {
+                settingsMenu("Other units sync to", selection: group.state.sync,
+                             options: syncOptions.map { ($0, SaffireUnitGroupSync.name($0) ?? "\($0)") },
+                             commit: { group.chooseSync($0) })
+            }
+            Text(group.state.sync == SaffireUnitGroupSync.fireWire
+                 ? "The other units follow the Sync Master over FireWire. Changing either restarts the group's audio."
+                 : "Cable the Sync Master's \(SaffireUnitGroupSync.name(group.state.sync) ?? "digital") output to the other units' input. Changing either restarts the group's audio.")
+                .font(.caption).foregroundStyle(.secondary)
+            if let error = group.error { Text(error).font(.caption).foregroundStyle(.red) }
         }
     }
     private func settingsMenu<Value: Hashable>(_ label: String, selection: Value?,
@@ -1352,6 +1416,19 @@ private struct SaffireWhiteLEDFace: View {
             Circle().fill(lit ? led : Color(red:0.21,green:0.29,blue:0.36)).frame(width:4,height:4)
                 .shadow(color:lit ? led.opacity(0.8) : .clear,radius:2)
         }.frame(width:18,height:14).shadow(color:.black.opacity(0.4),radius:1,y:1)
+    }
+}
+/// Headphone output `number` plays the output pair it sits next to.
+private struct SaffireHeadphoneBadge: View {
+    let number: Int
+    var body: some View {
+        HStack(spacing: 1) {
+            Image(systemName: "headphones").font(.system(size: 9, weight: .semibold))
+            Text(String(number)).font(.system(size: 9, weight: .bold, design: .monospaced))
+        }
+        .foregroundStyle(SaffireTheme.accent)
+        .help("Headphone output \(number) plays this output pair")
+        .accessibilityElement(children: .ignore).accessibilityLabel("Headphones \(number)")
     }
 }
 private struct SaffireMonitorOutputButton: View {

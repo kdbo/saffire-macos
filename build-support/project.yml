@@ -277,6 +277,7 @@ targets:
       - path: ASFW/DriverConnector+SaffireDSP.swift
       - path: ASFW/DriverConnector+SaffireDcp.swift
       - path: ASFW/DriverConnector+Dcp.swift
+      - path: ASFW/DriverConnector+SaffireUnitGroup.swift
       - path: ASFW/Models/DriverConnectorModels.swift
       - path: ASFW/Models/BoundedDeque.swift
       - path: ASFW/Models/SaffireMixerModels.swift

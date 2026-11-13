@@ -1,0 +1,189 @@
+// The Saffire unit group (Dual Unit / FireWire Sync): which unit is the Sync
+// Master, and what the other units lock to. Selectors 84/85 choose and read
+// the master and the members; 86/87 the followers' sync source. The driver
+// forgets both when it restarts, so the app keeps the choice and gives it back
+// whenever it sees the group without it.
+import Foundation
+import Combine
+import IOKit
+
+nonisolated struct SaffireUnitGroupState: Equatable, Sendable {
+    var master: UInt64 = 0
+    /// nil until a master was ever chosen or resolved.
+    var preferred: UInt64?
+    /// In channel order.
+    var members: [UInt64] = []
+    var sync: UInt32 = SaffireUnitGroupSync.fireWire
+    /// The sync sources every member offers (bits of the driver's AudioClockSource).
+    var syncMask: UInt32 = 0
+    var isGroup: Bool { members.count > 1 }
+}
+
+/// The driver's AudioClockSource values a follower can lock to.
+nonisolated enum SaffireUnitGroupSync {
+    static let fireWire: UInt32 = 7
+    static func name(_ source: UInt32) -> String? {
+        switch source {
+        case 7: return "FireWire Sync"
+        case 2: return "S/PDIF"
+        case 5: return "Optical S/PDIF"
+        case 3: return "ADAT"
+        case 6: return "ADAT 2"
+        case 4: return "Word Clock"
+        default: return nil
+        }
+    }
+    static func options(mask: UInt32) -> [UInt32] {
+        [7, 2, 5, 3, 6, 4].filter { mask & (1 << $0) != 0 }
+    }
+}
+
+/// The saved choice, and what of it the driver does not run yet.
+nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
+    static let masterKey = "saffire.unitGroup.master"
+    static let syncKey = "saffire.unitGroup.sync"
+    var master: UInt64?
+    var sync: UInt32?
+
+    init(master: UInt64? = nil, sync: UInt32? = nil) {
+        self.master = master
+        self.sync = sync
+    }
+    init(defaults: UserDefaults) {
+        master = defaults.string(forKey: Self.masterKey).flatMap { UInt64($0, radix: 16) }
+        let sync = defaults.integer(forKey: Self.syncKey)
+        self.sync = SaffireUnitGroupSync.name(UInt32(clamping: sync)) != nil ? UInt32(sync) : nil
+    }
+    func save(to defaults: UserDefaults) {
+        if let master { defaults.set(String(master, radix: 16), forKey: Self.masterKey) }
+        else { defaults.removeObject(forKey: Self.masterKey) }
+        if let sync { defaults.set(Int(sync), forKey: Self.syncKey) }
+        else { defaults.removeObject(forKey: Self.syncKey) }
+    }
+
+    /// The saved master, while it is a member of a group of several that runs
+    /// another master.
+    func pendingMaster(_ state: SaffireUnitGroupState) -> UInt64? {
+        guard let master, state.isGroup, state.members.contains(master), state.master != master else { return nil }
+        return master
+    }
+    /// The saved sync source, while every member offers it and the driver runs another.
+    func pendingSync(_ state: SaffireUnitGroupState) -> UInt32? {
+        guard let sync, !state.members.isEmpty, sync < 32, state.syncMask & (1 << sync) != 0,
+              state.sync != sync else { return nil }
+        return sync
+    }
+}
+
+extension ASFWDriverConnector {
+    enum UnitGroupMethod: UInt32 {
+        case setMaster = 84, getState = 85, setSync = 86, getSync = 87
+    }
+
+    /// nil without a connection. A driver without selectors 86/87 reports no
+    /// sync sources.
+    func getSaffireUnitGroup() -> SaffireUnitGroupState? {
+        guard isConnected, connection != 0 else { return nil }
+        var output = [UInt64](repeating: 0, count: 8)
+        var count = UInt32(output.count)
+        guard IOConnectCallScalarMethod(connection, UnitGroupMethod.getState.rawValue, nil, 0,
+                                        &output, &count) == KERN_SUCCESS, count >= 3 else { return nil }
+        var state = SaffireUnitGroupState()
+        state.master = output[0]
+        state.preferred = output[1] == UInt64.max ? nil : output[1]
+        let members = Int(min(output[2], UInt64(count - 3)))
+        state.members = Array(output[3..<(3 + members)])
+        var sync = [UInt64](repeating: 0, count: 2)
+        var syncCount = UInt32(sync.count)
+        if IOConnectCallScalarMethod(connection, UnitGroupMethod.getSync.rawValue, nil, 0,
+                                     &sync, &syncCount) == KERN_SUCCESS, syncCount >= 2 {
+            state.sync = UInt32(truncatingIfNeeded: sync[0])
+            state.syncMask = UInt32(truncatingIfNeeded: sync[1])
+        }
+        return state
+    }
+
+    func setSaffireUnitGroupMaster(_ guid: UInt64) -> kern_return_t {
+        guard isConnected, connection != 0, guid != 0 else { return kIOReturnNotReady }
+        var input = guid
+        return IOConnectCallScalarMethod(connection, UnitGroupMethod.setMaster.rawValue, &input, 1, nil, nil)
+    }
+
+    func setSaffireUnitGroupSync(_ source: UInt32) -> kern_return_t {
+        guard isConnected, connection != 0 else { return kIOReturnNotReady }
+        var input = UInt64(source)
+        return IOConnectCallScalarMethod(connection, UnitGroupMethod.setSync.rawValue, &input, 1, nil, nil)
+    }
+}
+
+/// The group as the driver runs it, and the saved choice it is given back.
+/// Refreshed with the device list; a change of master or sync source restarts
+/// the group's audio.
+@MainActor final class SaffireUnitGroupSettings: ObservableObject {
+    @Published private(set) var state = SaffireUnitGroupState()
+    @Published private(set) var choice: SaffireUnitGroupChoice
+    @Published private(set) var error: String?
+    /// Unit names by GUID, from the device list.
+    @Published var names: [UInt64: String] = [:]
+    private let defaults: UserDefaults
+    private let queue = DispatchQueue(label: "be.kdbo.saffire.unitgroup")
+    private var reading = false
+    private weak var connector: ASFWDriverConnector?
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        choice = SaffireUnitGroupChoice(defaults: defaults)
+    }
+
+    func name(_ guid: UInt64) -> String {
+        names[guid] ?? String(format: "%016llX", guid)
+    }
+
+    func reset() {
+        if state != SaffireUnitGroupState() { state = SaffireUnitGroupState() }
+    }
+
+    /// Reads the group and gives the driver whatever of the saved choice it lacks.
+    func refresh(_ connector: ASFWDriverConnector) {
+        self.connector = connector
+        guard !reading else { return }
+        guard connector.isConnected else { reset(); return }
+        reading = true
+        let choice = choice
+        queue.async { [weak self] in
+            var failure: String?
+            var state = connector.getSaffireUnitGroup()
+            if var current = state {
+                if let master = choice.pendingMaster(current) {
+                    let status = connector.setSaffireUnitGroupMaster(master)
+                    if status == KERN_SUCCESS { current.master = master }
+                    else { failure = "Could not make \(String(format: "%016llX", master)) the Sync Master (\(connector.interpretIOReturn(status)))" }
+                }
+                if let sync = choice.pendingSync(current) {
+                    let status = connector.setSaffireUnitGroupSync(sync)
+                    if status == KERN_SUCCESS { current.sync = sync }
+                    else { failure = "Could not change the sync source (\(connector.interpretIOReturn(status)))" }
+                }
+                state = current
+            }
+            DispatchQueue.main.async {
+                guard let self else { return }
+                self.reading = false
+                if let state, self.state != state { self.state = state }
+                if self.error != failure { self.error = failure }
+            }
+        }
+    }
+
+    func chooseMaster(_ guid: UInt64) {
+        choice.master = guid
+        choice.save(to: defaults)
+        if let connector { refresh(connector) }
+    }
+
+    func chooseSync(_ source: UInt32) {
+        choice.sync = source
+        choice.save(to: defaults)
+        if let connector { refresh(connector) }
+    }
+}

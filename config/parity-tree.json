@@ -1,5 +1,5 @@
 {
-  "driver_commit": "688a5cadabe347ab067d2d3ad09df3a628a512c6",
+  "driver_commit": "33897bce7bb06d8197c6fd1f68be89a795dea800",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -198,6 +198,11 @@
     },
     "ASFW/DriverConnector+SaffireDcp.swift": {
       "blob": "8f64d4e095449a3844262ac3851b95e14c8c8de7",
+      "mode": "100644",
+      "type": "blob"
+    },
+    "ASFW/DriverConnector+SaffireUnitGroup.swift": {
+      "blob": "c4a26e2f65f1380129cdb097b8b31c2cf6107481",
       "mode": "100644",
       "type": "blob"
     },
@@ -492,7 +497,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
-      "blob": "faae0c7725a215d30dd2a23685fa20b8300089f8",
+      "blob": "704ca73c81eed9162d38370788e277b480d2ed2e",
       "mode": "100644",
       "type": "blob"
     },
@@ -772,7 +777,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "998053ccb150a15e1ec73e88d6f0f31733999491",
+      "blob": "e16c949878042412c329ce0e69755d2375384ecb",
       "mode": "100644",
       "type": "blob"
     },
@@ -817,7 +822,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.cpp": {
-      "blob": "cdffba183287b871fd735ba3847157092f91175b",
+      "blob": "c5abad85f1634136f850eca4a957ebce5cc1d7a4",
       "mode": "100644",
       "type": "blob"
     },
@@ -827,7 +832,7 @@
       "type": "blob"
     },
     "ASFWDriver/ASFWDriver.iig": {
-      "blob": "964bb0b34baee7f703885b11a6d39c0a44e46b4f",
+      "blob": "3a48b536fc08df96136904fc1013e9aeb311ae5a",
       "mode": "100644",
       "type": "blob"
     },
@@ -1322,12 +1327,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "b14d27ac8c9e96740f1ec5543dd1ca7de8d2bc81",
+      "blob": "7372312b63c3d36ebb795a7634dab461e0551a3c",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.hpp": {
-      "blob": "766618fb5082bbf84b7a8800986870c4124e2309",
+      "blob": "5008df7c323b18fbc6b3d9a0009dbffb9ae31bd5",
       "mode": "100644",
       "type": "blob"
     },
@@ -1337,12 +1342,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioNubPublisher.cpp": {
-      "blob": "4cdbc5726025738f270fe7910ded21c2b462eb35",
+      "blob": "e7e7db564e9cd1697527fe8e2c261f2bae161763",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioNubPublisher.hpp": {
-      "blob": "49f1c3c98dbe763c4eaa319c862d40ba190de190",
+      "blob": "48f19a05d9ccc167ba647e26f9a536a71483d8aa",
       "mode": "100644",
       "type": "blob"
     },
@@ -2332,7 +2337,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Protocols/DICE/Focusrite/SaffireUnitGroup.hpp": {
-      "blob": "8ea3f72cf24767033de67c4ecc74f2afeed765cd",
+      "blob": "9c9e6e9e5b5ce568b7a4d99239db970dda017597",
       "mode": "100644",
       "type": "blob"
     },
@@ -5132,7 +5137,7 @@
       "type": "blob"
     },
     "ASFWDriver/UserClient/Core/ASFWDriverUserClient.cpp": {
-      "blob": "4b8fffcd871fcf7dbaed328d6dd0bd7a644489cc",
+      "blob": "9d68997909a707d35382d4cc32a05da213d241cd",
       "mode": "100644",
       "type": "blob"
     },
@@ -5662,7 +5667,7 @@
       "type": "blob"
     },
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
-      "blob": "af3ca50b3b089a96cfdd6d8594bcd087f1d7591b",
+      "blob": "ac111d76320ab97af2d14f02e49d3ec31812b5e7",
       "mode": "100644",
       "type": "blob"
     },
@@ -5922,7 +5927,7 @@
       "type": "blob"
     },
     "project.yml": {
-      "blob": "aa6ebe046e35fc86d74af539bcbdb0132b1bca53",
+      "blob": "68e2a3b3ee55535c0f464260457d18d3631d2dc3",
       "mode": "100644",
       "type": "blob"
     },
@@ -6787,7 +6792,7 @@
       "type": "blob"
     },
     "tests/devices/AudioCoordinatorRoutingTests.cpp": {
-      "blob": "3d9955103bded700f8e46e4fa26068e9b4fe8d0d",
+      "blob": "afc9e8b62911c5fba0c8f1e12085ffdfcdda312e",
       "mode": "100644",
       "type": "blob"
     },
@@ -7032,7 +7037,7 @@
       "type": "blob"
     },
     "tests/devices/SaffireUnitGroupTests.cpp": {
-      "blob": "15b60ca179a7277c9010b4ef50a527065fc16365",
+      "blob": "52234ee2190bd7bdb24b8049c722738de3390aab",
       "mode": "100644",
       "type": "blob"
     },

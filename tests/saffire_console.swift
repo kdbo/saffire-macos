@@ -215,6 +215,13 @@ import Foundation
         check(surround71.connections.first{$0.position == .sideLeft}?.channel==4 && surround71.connections.first{$0.position == .rearRight}?.channel==7,"7.1 sides use 5/6; rears use 7/8")
         check(!SaffireMonitorPreset.presets(model:7).contains{$0.name=="7.1 Surround"},"Guide choices must exclude unsupported layouts")
         check(SaffireMonitorPreset.presets(model:7).first{$0.name=="Mini"}!.headphoneNumber==nil,"Pro24 Mini must not invent a second headphone output")
+        for model:UInt32 in [5,6,222] {
+            check(SaffireMonitorPreset.headphone(model:model,channel:6)==1 && SaffireMonitorPreset.headphone(model:model,channel:7)==1,"Pro 40 headphone 1 plays outputs 7/8")
+            check(SaffireMonitorPreset.headphone(model:model,channel:8)==2 && SaffireMonitorPreset.headphone(model:model,channel:0)==nil,"Pro 40 headphone 2 plays outputs 9/10, monitor 1/2 none")
+        }
+        check(SaffireMonitorPreset.headphone(model:8,channel:2)==1 && SaffireMonitorPreset.headphone(model:8,channel:4)==2,"Pro 24 DSP headphones follow 3/4 and 5/6")
+        check(SaffireMonitorPreset.headphone(model:7,channel:4)==nil,"Pro24 has no second headphone badge")
+        check(SaffireMonitorPreset.headphone(model:9,channel:2)==1,"Pro 14 headphones follow 3/4")
         check(SaffireMonitorPreset.presets(model:8).first{$0.name=="Mini+Phones 2"}!.headphoneNumber==2,"Pro24 DSP Mini shares headphone output 2")
 
         var routes = SaffireWire.bytes(2)

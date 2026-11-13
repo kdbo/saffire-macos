@@ -1027,6 +1027,11 @@ extension SaffireMonitorPreset {
     var headphoneNumber: Int? {
         name.contains("Phones 1") ? 1 : (name.contains("Phones 2") ? 2 : nil)
     }
+    /// The headphone output that plays analogue output `channel` (0-based), as
+    /// the model's "+Phones" monitor presets pair them.
+    static func headphone(model: UInt32, channel: Int) -> Int? {
+        presets(model: model).first { $0.headphoneNumber != nil && $0.channels.contains(channel) }?.headphoneNumber
+    }
     var connectionNote: String {
         switch name {
         case "Off": return "Off mutes all analogue outputs. No speakers are selected for monitor control."

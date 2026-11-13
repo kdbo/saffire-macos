@@ -104,6 +104,7 @@ private struct SaffireHardwareDevicesView: View {
         Group {
             if let guid = selection.selectedGUID {
                 SaffireMixerView(connector: connector, deviceGUID: guid).id(guid)
+                    .environment(\.saffireUnitGroup, selection.unitGroup)
             } else {
                 ContentUnavailableView("Connect a Saffire interface", systemImage: "cable.connector",
                     description: Text("The Control Panel opens the mixer as soon as the interface is detected."))
