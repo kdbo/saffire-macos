@@ -1423,8 +1423,8 @@ private struct SaffireHeadphoneBadge: View {
     let number: Int
     var body: some View {
         HStack(spacing: 1) {
-            Image(systemName: "headphones").font(.system(size: 9, weight: .semibold))
-            Text(String(number)).font(.system(size: 9, weight: .bold, design: .monospaced))
+            Image(systemName: "headphones").font(.system(size: 12, weight: .semibold))
+            Text(String(number)).font(.system(size: 11, weight: .bold, design: .monospaced))
         }
         .foregroundStyle(SaffireTheme.accent)
         .help("Headphone output \(number) plays this output pair")
