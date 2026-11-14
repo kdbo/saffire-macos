@@ -458,7 +458,7 @@
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireModelCatalog.swift",
-      "sha256": "e2ac2b16c81f9204cc37fd937dfdc78e69d66e9382b40a99aae0a6bfb0df93b0"
+      "sha256": "eb74fd66c5b24c7a390fa4b05e4bd1dcc16b4ccc1f58948b09742d3950a3dbe2"
     },
     "ASFW/Models/SaffirePFLSession.swift": {
       "mode": "100644",
@@ -733,7 +733,7 @@
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "15e923b8aec9500e7d4d2b67021983e5b4a4f4a53ccda803a79844f02cc93592"
+      "sha256": "cce09782687cf1bb0a97d4dd1ca1a3f702b5cba49153011d3df6dc36e53126c3"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",

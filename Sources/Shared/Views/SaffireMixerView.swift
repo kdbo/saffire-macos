@@ -416,7 +416,8 @@ struct SaffireMixerView: View {
                         let source = viewModel.clockSource ?? state.global.clockSourceIndex
                         let sourceName = viewModel.audioSettings.clockSources.first {
                             $0.id == viewModel.audioSettings.clockSource
-                        }?.name ?? (source == 12 ? "Internal" : DiceClockSource.name(source))
+                        }?.name ?? SaffireHardwareModel.find(state.device.modelId)?.clockSourceName(wire: source)
+                            ?? (source == 12 ? "Internal" : DiceClockSource.name(source))
                         Text("\(viewModel.sampleRateText) kHz · \(sourceName) ·")
                             .foregroundStyle(SaffireTheme.secondary)
                         syncStatus

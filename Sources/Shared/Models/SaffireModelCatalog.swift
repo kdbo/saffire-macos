@@ -23,6 +23,33 @@ struct SaffireHardwareModel {
         .init(id: 6, name: "Liquid Saffire 56", analogOutputs: 10, selectableMixes: 16, outputBase: 0x0c, inputBase: nil, noticeOffset: 0x2c8)
     ]
     static func find(_ id: UInt32) -> Self? { all.first { $0.id == id } }
+    /// The sync source a CLOCK_SELECT wire index selects on this model, named as
+    /// the driver's clock selector names it. Same table as the driver's
+    /// SaffireClockSources.hpp, from each model's firmware sync-name table: the
+    /// DICE wire names (AES1, AES4, ARX1...) mean a different input per model.
+    /// Nil for a wire this model does not use.
+    func clockSourceName(wire: UInt32) -> String? {
+        let spdif: UInt32, optical: UInt32?
+        switch id {
+        case 9: spdif = 3; optical = nil
+        case 7, 8: spdif = 3; optical = 2
+        case 18: spdif = 2; optical = 3
+        case 5: spdif = 0; optical = 2
+        case 222: spdif = 0; optical = nil
+        case 6: spdif = 0; optical = 3
+        default: return nil
+        }
+        switch wire {
+        case 12: return "Internal"
+        case 8: return "FireWire Sync"
+        case spdif: return "S/PDIF"
+        case optical: return "Optical S/PDIF"
+        case 5 where id != 9: return "ADAT"
+        case 6 where id == 6: return "ADAT 2"
+        case 7 where id == 6: return "Word Clock"
+        default: return nil
+        }
+    }
     /// DICE III (TCD3070) has no EAP space; its mixer is reached through DCP commands.
     var usesDCP: Bool { id == 222 }
     func supports(_ bank: SaffireRateBank) -> Bool { bank != .high || id == 6 }

@@ -209,6 +209,21 @@ import Foundation
                 }
             }
         }
+        // Sync-source names follow each model's firmware wire table, as the driver's do.
+        let clockNames:[UInt32:[UInt32:String]]=[
+            9:[12:"Internal",3:"S/PDIF",8:"FireWire Sync"],
+            7:[12:"Internal",3:"S/PDIF",5:"ADAT",2:"Optical S/PDIF",8:"FireWire Sync"],
+            8:[12:"Internal",3:"S/PDIF",5:"ADAT",2:"Optical S/PDIF",8:"FireWire Sync"],
+            18:[12:"Internal",2:"S/PDIF",5:"ADAT",3:"Optical S/PDIF",8:"FireWire Sync"],
+            5:[12:"Internal",0:"S/PDIF",5:"ADAT",2:"Optical S/PDIF",8:"FireWire Sync"],
+            222:[12:"Internal",0:"S/PDIF",5:"ADAT",8:"FireWire Sync"],
+            6:[12:"Internal",0:"S/PDIF",5:"ADAT",7:"Word Clock",3:"Optical S/PDIF",6:"ADAT 2",8:"FireWire Sync"]]
+        for (id,names) in clockNames {
+            let model=SaffireHardwareModel.find(id)!
+            for wire:UInt32 in 0...12 {
+                check(model.clockSourceName(wire:wire)==names[wire],"Model \(id) wire \(wire) must be named \(names[wire] ?? "nothing")")
+            }
+        }
         let quad14=SaffireMonitorPreset.presets(model:9).first{$0.name=="Quad"}!
         check(quad14.connections.first{$0.position == .rearLeft}?.channel==2,"Pro14 Quad uses output 3 for rear left")
         let surround71=SaffireMonitorPreset.presets(model:6).first{$0.name=="7.1 Surround"}!
