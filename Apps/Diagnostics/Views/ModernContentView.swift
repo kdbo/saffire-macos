@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Foundation
+import Combine
 
 // Owns one window's view models. SwiftUI builds a @StateObject once per window, so the
 // driver connector is opened once; a view's init runs on every parent re-render.
