@@ -1,5 +1,5 @@
 {
-  "driver_commit": "3dc99d192bfc5aa20141b5537fb80a0153488b04",
+  "driver_commit": "2124e5490e8d3bfe0a2bdcf1fc53bdee6c47a11a",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -882,7 +882,7 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Commands/AsyncCommandImpl.hpp": {
-      "blob": "5b8bf3863a153016eec29f9cc36273b0c11bb5e5",
+      "blob": "01c0a8545ff437a6bf3dffc047b661e4e059816f",
       "mode": "100644",
       "type": "blob"
     },
@@ -1037,7 +1037,7 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Engine/ATManager.hpp": {
-      "blob": "e3dbbdcbcc39d44b9a0a962a1f6071983f5899e8",
+      "blob": "a1873b42ce20569b7efffb7b85232d9b65a7847a",
       "mode": "100644",
       "type": "blob"
     },
@@ -1237,7 +1237,7 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Tx/ResponseSender.cpp": {
-      "blob": "538581adbd8bb35076fd7a9d215bd7cd30f45966",
+      "blob": "cf5255a9b7d92b25aa9e76d9728301a268119b9d",
       "mode": "100644",
       "type": "blob"
     },
@@ -1247,12 +1247,12 @@
       "type": "blob"
     },
     "ASFWDriver/Async/Tx/Submitter.cpp": {
-      "blob": "2ed19886b379a6039bfbf5ea3d3b029d2e4829da",
+      "blob": "a6c3dd840174866abf4e2ecf98bb44c4f9ee9f3f",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Async/Tx/Submitter.hpp": {
-      "blob": "42196b82fdc5338142deedacb7e3d3a57e04b50f",
+      "blob": "18871eb931e1fb1af9f5f00d3918e6467b093cf7",
       "mode": "100644",
       "type": "blob"
     },
@@ -1327,12 +1327,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "c26da64709294d28d3b8ce451b2b7e25c685a444",
+      "blob": "b02b95205eb8cb2deb6c9e97f7664a3d042e2587",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.hpp": {
-      "blob": "303277efc96dd510717bbe39290d30e18ff9a600",
+      "blob": "1d21f60bfcb59c47ce75877e1de2e99078368602",
       "mode": "100644",
       "type": "blob"
     },
@@ -1472,7 +1472,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.cpp": {
-      "blob": "fd85ae1d3d3b694adcebc3a9d22c26f209a36898",
+      "blob": "e161540dbe63335194bcada5c0157f874eb67951",
       "mode": "100644",
       "type": "blob"
     },
@@ -5962,7 +5962,7 @@
       "type": "blob"
     },
     "tests/async/ATCompletionScanTests.cpp": {
-      "blob": "8d70930a91b45d9491e912630e13ff305b14083d",
+      "blob": "52a8fa43cb81e2e9bceb27b04a7fbbb7d124d582",
       "mode": "100644",
       "type": "blob"
     },
@@ -6587,7 +6587,7 @@
       "type": "blob"
     },
     "tests/common/UserClientTransactionLifetimeTests.cpp": {
-      "blob": "9719628c15187c9ec4608762fcc8ebc75b42747c",
+      "blob": "38c4b1ccdfd52402f49f8b9eba09733ffccd1196",
       "mode": "100644",
       "type": "blob"
     },
@@ -6927,7 +6927,7 @@
       "type": "blob"
     },
     "tests/devices/DiceWireCharacterizationTests.cpp": {
-      "blob": "d4c60fdbf049e98e84fe2e7ed60facc54d848d68",
+      "blob": "ef14cd59f5a017ddad50d06b0099c21c54a27be4",
       "mode": "100644",
       "type": "blob"
     },
@@ -7342,7 +7342,7 @@
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__already-at-target.trace": {
-      "blob": "8d111f839ceb5b7d74ad7a26288b7c50a461e5ad",
+      "blob": "b889e1a9c2eb0c6fe77563b233c53c144649b5d9",
       "mode": "100644",
       "type": "blob"
     },
@@ -7352,12 +7352,12 @@
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__clock-never-accepted.trace": {
-      "blob": "9a013a0d7c0bcd3db81f0a1472af1c96ea80476e",
+      "blob": "7f50b60a5bc396051b565f3d17bc7a3c2386d60e",
       "mode": "100644",
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__clock-never-locks.trace": {
-      "blob": "67883a9b6ff665ee6b1986d6315c6d6e7cc15be4",
+      "blob": "cab4186868a15ae448949d45339ffbc509f3d33f",
       "mode": "100644",
       "type": "blob"
     },
@@ -7367,7 +7367,7 @@
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__health-after-lock-notification.trace": {
-      "blob": "97ab73fd9d561362e47d1a246f853ec1c2b307cf",
+      "blob": "f7dcecf93256b9eb4c4e341c21d4e42d509e44cf",
       "mode": "100644",
       "type": "blob"
     },
@@ -7377,27 +7377,27 @@
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__idle-clock-change-settles-late.trace": {
-      "blob": "23e7ca88f988886f6f2a422de28c9332329fd2db",
+      "blob": "452e25764424a9377fbb4aa4c7fc3795c58e038f",
       "mode": "100644",
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__rate-88k-refused.trace": {
-      "blob": "56af0d197b959709e56c23706c2337d009c7c26f",
+      "blob": "e706add2b7a4cd74c348c0ac68d23cb8cc71df9b",
       "mode": "100644",
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__requested-not-achieved.trace": {
-      "blob": "5c9b1d35d444a4b61117ea846cf8c4962f27d22d",
+      "blob": "8e51aac67dfcfc2e9c2ba5721e8a59c16939ebfb",
       "mode": "100644",
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__start-from-44k.trace": {
-      "blob": "5c9b1d35d444a4b61117ea846cf8c4962f27d22d",
+      "blob": "8e51aac67dfcfc2e9c2ba5721e8a59c16939ebfb",
       "mode": "100644",
       "type": "blob"
     },
     "tests/golden/dice/saffire-pro24-dsp__start-stop-48k.trace": {
-      "blob": "8d111f839ceb5b7d74ad7a26288b7c50a461e5ad",
+      "blob": "b889e1a9c2eb0c6fe77563b233c53c144649b5d9",
       "mode": "100644",
       "type": "blob"
     },
