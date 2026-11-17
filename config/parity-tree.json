@@ -57,7 +57,7 @@
       "type": "blob"
     },
     "ASFW/ASFWApp.swift": {
-      "blob": "cce0af5e7ee02aa72d855e48a22eba569cc84781",
+      "blob": "93189b947e554528fd5c6eab0713a0c9b94b3e9c",
       "mode": "100644",
       "type": "blob"
     },
@@ -662,7 +662,7 @@
       "type": "blob"
     },
     "ASFW/Views/CommandsView.swift": {
-      "blob": "45d2163521ebb5a7c370c0dcf1b805f47d49c23a",
+      "blob": "19c9cf37c23921fb74368f575b8a9c91fc24106d",
       "mode": "100644",
       "type": "blob"
     },
@@ -727,7 +727,7 @@
       "type": "blob"
     },
     "ASFW/Views/ModernContentView.swift": {
-      "blob": "d312b04a15851496a00e30d24e7c4f4d95b20f01",
+      "blob": "b19c49e56dba0e1665b97f2573035ff1b79e8472",
       "mode": "100644",
       "type": "blob"
     },

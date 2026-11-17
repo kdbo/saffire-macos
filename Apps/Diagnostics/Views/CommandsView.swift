@@ -9,7 +9,7 @@ import SwiftUI
 
 struct CommandsView: View {
     @ObservedObject var viewModel: DebugViewModel
-    @StateObject private var connector = ASFWDriverConnector()
+    private var connector: ASFWDriverConnector { viewModel.connector }
 
     var body: some View {
         TabView {

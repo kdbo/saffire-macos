@@ -13,7 +13,7 @@
     "ASFW/ASFWApp.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ASFWApp.swift",
-      "sha256": "092199e04f99b92aaccad3027febe6361cb8b8f4a56117a515ef6343b326c973"
+      "sha256": "565bed4b2d4f2a617f68046de1115d7a1eb95ce996d971d9e0714663fa0fb00b"
     },
     "ASFW/ASFWDriverConnector.swift": {
       "mode": "100644",
@@ -618,7 +618,7 @@
     "ASFW/Views/CommandsView.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/Views/CommandsView.swift",
-      "sha256": "7833c6096bcb87973eb1e8e0533dfe1401775e482327857551f08180bdb94e4f"
+      "sha256": "9a37e28ecd4bcd99cbbf10cd2adb5f5865a6ff7eecd74d4cfb9c2f8c88115434"
     },
     "ASFW/Views/CompareSwapView.swift": {
       "mode": "100644",
@@ -683,7 +683,7 @@
     "ASFW/Views/ModernContentView.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/Views/ModernContentView.swift",
-      "sha256": "915ec5d65f97fdbe004412d64925c258d99e00290caeff113e7e7585efbe3a84"
+      "sha256": "4420a5a6b132b3b7c175f06e01b6d9f7e8dde879503f2da0140fc01fe69369b7"
     },
     "ASFW/Views/Modifiers/BoundedPlaceholder.swift": {
       "mode": "100644",

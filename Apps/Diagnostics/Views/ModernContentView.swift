@@ -8,33 +8,56 @@
 import SwiftUI
 import Foundation
 
+// Owns one window's view models. SwiftUI builds a @StateObject once per window, so the
+// driver connector is opened once; a view's init runs on every parent re-render.
+@MainActor final class DiagnosticsSession: ObservableObject {
+    let driverVM = DriverViewModel()
+    let debugVM = DebugViewModel()
+    let topologyVM: TopologyViewModel
+    let romExplorerVM: RomExplorerViewModel
+    let diagnosticsStore: DiagnosticsStore
+    let diceReportStore: DiceReportStore
+    let mcpVM: ASFWMCPControlViewModel
+
+    init() {
+        let connector = debugVM.connector
+        topologyVM = TopologyViewModel(connector: connector)
+        romExplorerVM = RomExplorerViewModel(connector: connector, topologyViewModel: topologyVM)
+        diagnosticsStore = DiagnosticsStore(connector: connector)
+        diceReportStore = DiceReportStore(connector: connector)
+        mcpVM = ASFWMCPControlViewModel(connector: connector)
+    }
+}
+
+struct DiagnosticsWindow: View {
+    @StateObject private var session = DiagnosticsSession()
+
+    var body: some View {
+        ModernContentView(session: session)
+    }
+}
+
 struct ModernContentView: View {
-    @StateObject private var driverVM = DriverViewModel()
-    @StateObject private var debugVM = DebugViewModel()
-    @StateObject private var topologyVM: TopologyViewModel
-    @StateObject private var romExplorerVM: RomExplorerViewModel
-    @StateObject private var diagnosticsStore: DiagnosticsStore
-    @StateObject private var diceReportStore: DiceReportStore
-    @StateObject private var mcpVM: ASFWMCPControlViewModel
+    @ObservedObject private var driverVM: DriverViewModel
+    @ObservedObject private var debugVM: DebugViewModel
+    @ObservedObject private var topologyVM: TopologyViewModel
+    @ObservedObject private var romExplorerVM: RomExplorerViewModel
+    @ObservedObject private var diagnosticsStore: DiagnosticsStore
+    @ObservedObject private var diceReportStore: DiceReportStore
+    @ObservedObject private var mcpVM: ASFWMCPControlViewModel
     @State private var selectedSection: SidebarSection? = .overview
     @State private var loggingPreset: LoggingPreset = .standard
     @AppStorage(DriverInstallSettings.requireNewerBuildKey)
     private var requireNewerBuild = DriverInstallSettings.defaultRequireNewerBuild
 
-    init() {
-        let driverViewModel = DriverViewModel()
-        let debugViewModel = DebugViewModel()
-        let topologyViewModel = TopologyViewModel(connector: debugViewModel.connector)
-        _driverVM = StateObject(wrappedValue: driverViewModel)
-        _debugVM = StateObject(wrappedValue: debugViewModel)
-        _topologyVM = StateObject(wrappedValue: topologyViewModel)
-        _romExplorerVM = StateObject(wrappedValue: RomExplorerViewModel(
-            connector: debugViewModel.connector,
-            topologyViewModel: topologyViewModel
-        ))
-        _diagnosticsStore = StateObject(wrappedValue: DiagnosticsStore(connector: debugViewModel.connector))
-        _diceReportStore = StateObject(wrappedValue: DiceReportStore(connector: debugViewModel.connector))
-        _mcpVM = StateObject(wrappedValue: ASFWMCPControlViewModel(connector: debugViewModel.connector))
+    init(session: DiagnosticsSession) {
+        driverVM = session.driverVM
+        debugVM = session.debugVM
+        topologyVM = session.topologyVM
+        romExplorerVM = session.romExplorerVM
+        diagnosticsStore = session.diagnosticsStore
+        diceReportStore = session.diceReportStore
+        mcpVM = session.mcpVM
     }
 
     enum SidebarSection: String, CaseIterable, Identifiable {
