@@ -1,5 +1,5 @@
 {
-  "driver_commit": "049ea4d92a8e781da15692a707cc9ee722015b68",
+  "driver_commit": "79d896087bd1908cca7a3d6204abda682a4e0cf3",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1327,12 +1327,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.cpp": {
-      "blob": "2737462b784f6a60b10257e1ddb4f7721e9e8a9d",
+      "blob": "3f0afb140e6c0b8d5d160fe2659f2a4da0cef72c",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/Core/AudioCoordinator.hpp": {
-      "blob": "22b27911db7d00d6ec5743153e2037b93e2eb37e",
+      "blob": "0e915a574b4c5d42a2cf69e39f8361a2f1cee36b",
       "mode": "100644",
       "type": "blob"
     },
@@ -1397,7 +1397,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDevice.cpp": {
-      "blob": "ae0614fd5c85813ee122060e51729c0a18e77c4f",
+      "blob": "9ad974f72388e402614dbce7addd053e3777913d",
       "mode": "100644",
       "type": "blob"
     },
@@ -1472,12 +1472,12 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.cpp": {
-      "blob": "46eb4faa22722eee1153a1767ccae515651af21e",
+      "blob": "9e657ca64b4ee037cec617f18e5d687ddac298a3",
       "mode": "100644",
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioNub.iig": {
-      "blob": "3b9437f0d2af6dd065fcc74e4915fae1e6f0d633",
+      "blob": "745f2af5a016a9a661ea9199fc5c8daf338058dd",
       "mode": "100644",
       "type": "blob"
     },
@@ -2697,7 +2697,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/Runtime/ResolvedAudioConfiguration.hpp": {
-      "blob": "c7b167b99af5f0b4408fea64ee5ee6005c0aa5a1",
+      "blob": "f31fe75767797571ac08bbd9277c1945d5c56750",
       "mode": "100644",
       "type": "blob"
     },
@@ -6792,7 +6792,7 @@
       "type": "blob"
     },
     "tests/devices/AudioCoordinatorRoutingTests.cpp": {
-      "blob": "695b7876873c4f66146acd8a5d1ccf26c4a507f5",
+      "blob": "82ad6ed09a3cb0d8a9e4ede5acd0e9d64b7342dd",
       "mode": "100644",
       "type": "blob"
     },
@@ -8692,7 +8692,7 @@
       "type": "blob"
     },
     "tests/mocks/net.asfw.driver/ASFWAudioNub.h": {
-      "blob": "6c82fd23d275bae58c56e2756b04b2c7d25905d4",
+      "blob": "34b4f7027b1c58e280f85f7f99ecf3743108d9f7",
       "mode": "100644",
       "type": "blob"
     },
