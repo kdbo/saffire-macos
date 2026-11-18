@@ -57,6 +57,22 @@ final class SaffireMeterState: ObservableObject {
         didSet { if !quietLoading, oldValue != isLoading { loadingSubject.send(isLoading) } }
     }
     var isLoadingPublisher: AnyPublisher<Bool, Never> { loadingSubject.eraseToAnyPublisher() }
+    /// Busy as the console shows it: reading, writing or saving, once that has
+    /// lasted 0.4 s, and idle at once. A turning knob makes a stream of short
+    /// writes; shown directly they dimmed the link and header buttons on and
+    /// off. Those actions still refuse while busy (pendingCount, isLoading).
+    var shownBusyPublisher: AnyPublisher<Bool, Never> {
+        loadingSubject.combineLatest($pendingCount, $isSaving)
+            .map { $0 || $1 > 0 || $2 }
+            .removeDuplicates()
+            .map { busy -> AnyPublisher<Bool, Never> in
+                busy ? Just(true).delay(for: .milliseconds(400), scheduler: DispatchQueue.main).eraseToAnyPublisher()
+                     : Just(false).eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .removeDuplicates()
+            .eraseToAnyPublisher()
+    }
     @Published var pendingCount = 0
     @Published var errorMessage: String?
     @Published var lastUpdateTime: Date?

@@ -153,6 +153,32 @@ nonisolated enum SaffireNickname {
     }
 }
 
+/// The names given to units, kept on this Mac by GUID. A Saffire holds its
+/// nickname only until it is switched off (hardware, build 1171: renamed, saved
+/// to hardware, back with its factory name after a power cycle), so the name is
+/// given back whenever the unit runs another, as Saffire.kext's daemon did with
+/// its nickname table (Saffire.startup).
+nonisolated enum SaffireUnitNames {
+    static let key = "saffire.unitNames"
+    static func load(_ defaults: UserDefaults = .standard) -> [UInt64: String] {
+        let stored = defaults.dictionary(forKey: key) as? [String: String] ?? [:]
+        return Dictionary(stored.compactMap { guid, name in
+            UInt64(guid, radix: 16).map { ($0, name) }
+        }, uniquingKeysWith: { first, _ in first })
+    }
+    /// A factory name forgets the unit's given one.
+    static func save(_ guid: UInt64, name: String, _ defaults: UserDefaults = .standard) {
+        var stored = defaults.dictionary(forKey: key) as? [String: String] ?? [:]
+        stored[String(guid, radix: 16)] = SaffireNickname.given(name)
+        defaults.set(stored, forKey: key)
+    }
+    /// The saved name, while the unit (read) runs another.
+    static func pending(saved: String?, running: String?) -> String? {
+        guard let saved, let running, running != saved else { return nil }
+        return saved
+    }
+}
+
 extension ASFWDriverConnector {
     enum UnitGroupMethod: UInt32 {
         case setMaster = 84, getState = 85, setSync = 86, getSync = 87

@@ -49,7 +49,6 @@ enum SaffireHardware {
             }
         }
     }
-    static let pointerRed = rgb(0xc2302a)
     private static let light = -Double.pi * 0.75
 
     static func circle(_ r: CGFloat) -> Path { Path(ellipseIn: CGRect(x: -r, y: -r, width: r * 2, height: r * 2)) }
@@ -285,9 +284,9 @@ private struct SaffireNameField: View {
     }
 }
 
-/// The interface's name as the driver holds it (its DICE nickname), when a
-/// user gave it one. Renaming goes through the driver, which publishes the
-/// interface's audio device again under the new name.
+/// The name a user gave the interface: as this Mac keeps it (SaffireUnitNames),
+/// else its DICE nickname as the driver holds it. Renaming goes through the
+/// driver, which publishes the interface's audio device again under the name.
 @MainActor private final class SaffireDeviceName: ObservableObject {
     @Published private(set) var given: String?
     @Published private(set) var error: String?
@@ -304,7 +303,9 @@ private struct SaffireNameField: View {
             let nickname = connector.getSaffireNickname(guid)
             DispatchQueue.main.async {
                 guard let self, nickname != nil else { return }
-                let given = SaffireNickname.given(nickname)
+                // The saved name, which the device list gives back to a unit
+                // that was switched off.
+                let given = SaffireUnitNames.load()[guid] ?? SaffireNickname.given(nickname)
                 if self.given != given { self.given = given }
             }
         }
@@ -315,6 +316,7 @@ private struct SaffireNameField: View {
         if name.isEmpty || name == modelName { name = SaffireNickname.factory(modelId: modelId, guid: guid) }
         guard name != given else { return }
         given = SaffireNickname.given(name)
+        SaffireUnitNames.save(guid, name: name)
         error = nil
         let connector = connector, guid = guid
         queue.async { [weak self] in
@@ -391,19 +393,22 @@ private struct SaffireMonitorHost<Content:View>:View {
 @MainActor final class SaffireHardwareDevices: ObservableObject {
     @Published var devices: [FWDeviceInfo] = []
     @Published var selectedGUID: UInt64?
-    /// The names users gave the units (their DICE nicknames), by GUID.
+    /// The names users gave the units (as this Mac keeps them, else their DICE
+    /// nicknames), by GUID.
     @Published private(set) var givenNames: [UInt64: String] = [:]
     var hasChoice: Bool { devices.count > 1 }
+    /// "<given name or model> · <GUID>", in the Device menu and the device picker.
     func name(_ device: FWDeviceInfo) -> String {
         let model = SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName
-        if let given = givenNames[device.guid] { return "\(given) · \(model)" }
-        return model + String(format: " · %016llX", device.guid)
+        return (givenNames[device.guid] ?? model) + String(format: " · %016llX", device.guid)
     }
     /// The unit group these devices form; refreshed with them.
     let unitGroup = SaffireUnitGroupSettings()
     private let connector: ASFWDriverConnector
     private let queue = DispatchQueue(label: "be.kdbo.saffire.devices")
     private var reading = false
+    /// When a unit was last given its saved name back; once per 10 s at most.
+    private var renamedAt: [UInt64: TimeInterval] = [:]
     init(connector: ASFWDriverConnector) { self.connector = connector }
     func refresh() {
         unitGroup.refresh(connector)
@@ -411,16 +416,28 @@ private struct SaffireMonitorHost<Content:View>:View {
         guard connector.isConnected else { devices = []; return }
         reading = true
         let connector = connector
+        let now = ProcessInfo.processInfo.systemUptime
+        let waiting = Set(renamedAt.filter { now - $0.value < 10 }.keys)
         queue.async { [weak self] in
             let devices = (connector.getDiscoveredDevices(reportActivity: false) ?? []).filter {
                 $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
             }.sorted { $0.guid < $1.guid }
-            let givenNames = Dictionary(devices.compactMap { device in
-                SaffireNickname.given(connector.getSaffireNickname(device.guid)).map { (device.guid, $0) }
+            // A unit switched off forgets its name: give it the saved one back.
+            let saved = SaffireUnitNames.load()
+            var renamed: [UInt64] = []
+            let givenNames = Dictionary(devices.compactMap { device -> (UInt64, String)? in
+                let running = connector.getSaffireNickname(device.guid)
+                if !waiting.contains(device.guid),
+                   let name = SaffireUnitNames.pending(saved: saved[device.guid], running: running) {
+                    _ = connector.setSaffireNickname(device.guid, name: name)
+                    renamed.append(device.guid)
+                }
+                return (saved[device.guid] ?? SaffireNickname.given(running)).map { (device.guid, $0) }
             }, uniquingKeysWith: { first, _ in first })
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.reading = false
+                for guid in renamed { self.renamedAt[guid] = now }
                 if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
                 if self.givenNames != givenNames { self.givenNames = givenNames }
                 let names = Dictionary(devices.map { device in
@@ -602,11 +619,13 @@ struct SaffireMixerView: View {
                         .help("Unique FireWire device identifier")
                 }
             }
-            ZStack {
-                if viewModel.isLoading { ProgressView().controlSize(.small) }
-            }.frame(width:18,height:18)
-            Button { viewModel.refresh() } label: { Image(systemName: "arrow.clockwise") }
-                .help("Read the current device settings").disabled(viewModel.isLoading || viewModel.isSaving)
+            SaffireBusyGate(viewModel: viewModel) { busy in
+                ZStack {
+                    if busy { ProgressView().controlSize(.small) }
+                }.frame(width:18,height:18)
+                Button { viewModel.refresh() } label: { Image(systemName: "arrow.clockwise") }
+                    .help("Read the current device settings").disabled(busy)
+            }
             Button { showSettings.toggle() } label: { Image(systemName: "gearshape") }
                 .popover(isPresented: $showSettings) {
                     settings.padding(20).frame(width: 480)
@@ -615,12 +634,13 @@ struct SaffireMixerView: View {
                         .preferredColorScheme(.dark)
                 }
                 .help("Device information")
-            Button { viewModel.saveToDevice() } label: {
-                Label(viewModel.isSaving ? "Saving…" : "Save to Hardware", systemImage: "internaldrive")
-                    .font(.system(size: 12, weight: .semibold))
-            }.buttonStyle(.borderedProminent).foregroundStyle(SaffireTheme.background)
-                .disabled(viewModel.isLoading || viewModel.isSaving || viewModel.pendingCount > 0 ||
-                          viewModel.snapshot?.caps.storageAvailable != true)
+            SaffireBusyGate(viewModel: viewModel) { busy in
+                Button { viewModel.saveToDevice() } label: {
+                    Label(viewModel.isSaving ? "Saving…" : "Save to Hardware", systemImage: "internaldrive")
+                        .font(.system(size: 12, weight: .semibold))
+                }.buttonStyle(.borderedProminent).foregroundStyle(SaffireTheme.background)
+                    .disabled(busy || viewModel.snapshot?.caps.storageAvailable != true)
+            }
         }
     }
     private var hasReverbSend:Bool {
@@ -1189,8 +1209,11 @@ struct SaffireMixerView: View {
     }
     private var footer: some View {
         HStack(spacing: 8) {
-            Circle().fill(viewModel.pendingCount > 0 ? Color.orange : SaffireTheme.accent).frame(width: 5, height: 5)
-            Text(viewModel.pendingCount > 0 ? "Applying \(viewModel.pendingCount) changes…" : "Live controls · Save to Hardware to keep device settings")
+            SaffireBusyGate(viewModel: viewModel) { busy in
+                let applying = busy && viewModel.pendingCount > 0
+                Circle().fill(applying ? Color.orange : SaffireTheme.accent).frame(width: 5, height: 5)
+                Text(applying ? "Applying changes…" : "Live controls · Save to Hardware to keep device settings")
+            }
             Spacer()
             SaffireMeterStatus(state: viewModel.meterState)
             if let date = viewModel.lastUpdateTime {
@@ -1256,7 +1279,7 @@ struct SaffireMixerView: View {
         }
     }
     private func linkButton(linked: Bool, title: String, action: @escaping () -> Void) -> some View {
-        SaffirePairingGate(viewModel:viewModel) {
+        SaffireBusyGate(viewModel:viewModel) { busy in
             Button(action: action) {
                 Image(systemName: linked ? "link" : "link.badge.plus")
                     .font(.system(size: 10, weight: .semibold)).frame(minWidth: 20, minHeight: 21)
@@ -1264,6 +1287,7 @@ struct SaffireMixerView: View {
                     .background(linked ? SaffireTheme.accent.opacity(0.12) : SaffireTheme.background,
                                 in: RoundedRectangle(cornerRadius: 4))
             }.buttonStyle(.plain).help(title).accessibilityLabel(title).accessibilityValue(linked ? "Stereo" : "Mono")
+                .disabled(busy)
         }
     }
     private func stripButton(_ title: String, active: Bool, color: Color, action: @escaping () -> Void) -> some View {
@@ -1547,9 +1571,17 @@ private struct SaffireMonitorKnob: View {
             } else {
                 SaffireHardware.scale(c, count: 11, majorEvery: 5, inner: s * 0.87, outer: s * 0.98, width: 1.3)
             }
-            SaffireHardware.knob(c, radius: large ? s * 0.72 : s * 0.8, value: fraction,
-                                 face: SaffireHardware.Tint.aluminium, pointer: SaffireHardware.pointerRed,
+            let r = large ? s * 0.72 : s * 0.8
+            SaffireHardware.knob(c, radius: r, value: fraction,
+                                 face: SaffireHardware.Tint.aluminium, pointer: SaffireHardware.rgb(0xf4f7fa),
                                  teeth: large ? 84 : 30)
+            // A full-length white pointer over the knob's own short one, as on the balance.
+            let a = (-135 + fraction * 270) * .pi / 180
+            var pointer = Path()
+            pointer.move(to: CGPoint(x: sin(a) * r * 0.2, y: -cos(a) * r * 0.2))
+            pointer.addLine(to: CGPoint(x: sin(a) * r * 0.9, y: -cos(a) * r * 0.9))
+            c.stroke(pointer, with: .color(.black.opacity(0.75)), style: StrokeStyle(lineWidth: large ? 5.5 : 3.6, lineCap: .round))
+            c.stroke(pointer, with: .color(.white), style: StrokeStyle(lineWidth: large ? 3.2 : 2, lineCap: .round))
         }.frame(width: diameter, height: diameter).contentShape(Circle())
             .help("\(Int(fraction * 100))%")
             .gesture(DragGesture(minimumDistance: 0).onChanged { gesture in
@@ -1781,22 +1813,22 @@ private struct SaffireCachedView<Key:Equatable,Content:View>:View,Equatable {
     static func ==(lhs:Self,rhs:Self)->Bool {lhs.key==rhs.key}
 }
 
-// Busy-state changes still protect stereo pairing while writes are in flight,
-// without invalidating every other control in a cached channel strip.
-private struct SaffirePairingGate<Content:View>:View {
+// The console's busy state as it is shown (shownBusyPublisher): only reads and
+// writes that last show, so a turning knob does not dim these controls on and
+// off. Each gate redraws only its own content, not a cached channel strip.
+private struct SaffireBusyGate<Content:View>:View {
     let viewModel:SaffireMixerViewModel
-    let content:Content
+    let content:(Bool)->Content
     @State private var busy:Bool
-    init(viewModel:SaffireMixerViewModel,@ViewBuilder content:()->Content) {
-        self.viewModel=viewModel;self.content=content()
-        _busy=State(initialValue:viewModel.isLoading || viewModel.pendingCount>0)
+    init(viewModel:SaffireMixerViewModel,@ViewBuilder content:@escaping(Bool)->Content) {
+        self.viewModel=viewModel;self.content=content
+        _busy=State(initialValue:viewModel.isSaving)
     }
     var body:some View {
-        content.disabled(busy)
-            .onReceive(viewModel.isLoadingPublisher.combineLatest(viewModel.$pendingCount)
-                .map{ $0 || $1>0 }.removeDuplicates()) {next in
-                    if busy != next {busy=next}
-                }
+        content(busy)
+            .onReceive(viewModel.shownBusyPublisher) {next in
+                if busy != next {busy=next}
+            }
     }
 }
 

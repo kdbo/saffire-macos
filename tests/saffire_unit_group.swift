@@ -204,6 +204,21 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         assert(Driver.nicknames[jr] == "Studio B" && connector.getSaffireNickname(jr) == "Studio B")
         assert(connector.setSaffireNickname(jr, name: String(repeating: "x", count: 64)) == kIOReturnBadArgument)
 
+        // Given names are kept on this Mac and given back to a unit that came
+        // back with another; a factory name forgets the given one.
+        let names = UserDefaults(suiteName: "saffire-unit-names-tests")!
+        names.removePersistentDomain(forName: "saffire-unit-names-tests")
+        SaffireUnitNames.save(jr, name: "Studio B", names)
+        SaffireUnitNames.save(tcd, name: "Pro40", names)
+        assert(SaffireUnitNames.load(names) == [jr: "Studio B"])
+        assert(SaffireUnitNames.pending(saved: "Studio B", running: "Pro40-00b4c7") == "Studio B")
+        assert(SaffireUnitNames.pending(saved: "Studio B", running: "Studio B") == nil)
+        assert(SaffireUnitNames.pending(saved: "Studio B", running: nil) == nil)
+        assert(SaffireUnitNames.pending(saved: nil, running: "Pro40-00b4c7") == nil)
+        SaffireUnitNames.save(jr, name: SaffireNickname.factory(modelId: 5, guid: jr), names)
+        assert(SaffireUnitNames.load(names).isEmpty)
+        names.removePersistentDomain(forName: "saffire-unit-names-tests")
+
         // Disconnected: nothing is read or written.
         connector.isConnected = false
         relaunched.refresh(connector)

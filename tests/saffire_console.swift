@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor @main struct ConsoleTests {
@@ -299,6 +300,27 @@ import Foundation
             } catch {
                 check(pflBus.writes.count == writesBeforeRateChange, "Changed clock must reject PFL before any write")
             }
+        }
+
+        // A write shorter than 0.4 s does not show as busy (the link and
+        // header buttons stopped blinking while a knob turns); a longer one does,
+        // and idle shows at once.
+        do {
+            let busyModel = SaffireMixerViewModel(connector: ASFWDriverConnector())
+            var shown: [Bool] = []
+            let watch = busyModel.shownBusyPublisher.sink { shown.append($0) }
+            busyModel.pendingCount = 1
+            RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+            busyModel.pendingCount = 0
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            check(shown == [false], "A short write must not show as busy: \(shown)")
+            busyModel.isSaving = true
+            RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+            check(shown == [false], "Busy must wait 0.4 s before it shows")
+            wait { shown == [false, true] }
+            busyModel.isSaving = false
+            check(shown == [false, true, false], "Idle must show at once: \(shown)")
+            watch.cancel()
         }
 
         print("Console: \(assertions) assertions passed (stereo separation, pan, persistence, grouped writes, route preservation, mute/solo and meters).")

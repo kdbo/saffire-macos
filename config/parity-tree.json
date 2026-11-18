@@ -202,7 +202,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireUnitGroup.swift": {
-      "blob": "cc7491e4f58037c9a2a1cd5220f57dc83d792312",
+      "blob": "347bf84cd68ce54648cecf9fd5fe5345d56b3944",
       "mode": "100644",
       "type": "blob"
     },
@@ -622,7 +622,7 @@
       "type": "blob"
     },
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
-      "blob": "5371401277e9fd170a28abe007593fdd90ae9ba9",
+      "blob": "b4e0bd6a5d632f9d325374a804054eb13c370da5",
       "mode": "100644",
       "type": "blob"
     },
@@ -777,7 +777,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "8857caeafb666d2e818582494f9d32d1852335e5",
+      "blob": "c42a8f83f1c1d6fc478d22206453e0fc60b5f008",
       "mode": "100644",
       "type": "blob"
     },
