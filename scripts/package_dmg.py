@@ -225,16 +225,24 @@ def main():
         preview = ('UI PREVIEW ONLY: the driver cannot be installed and mixer hardware access is not authorized.\n\n'
                    if args.ui_preview else ('Developer ID-signed distribution build.\n\n' if args.developer_id
                    else 'Development-signed test build. Not a notarized public release.\n\n'))
-        (stage / 'READ-ME.txt').write_text(f'Saffire {release["version"]} (internal driver build {args.build})\n\n' + preview +
-            '1. Quit older ASFW and Saffire apps. Drag BOTH apps to Applications.\n'
+        (stage / 'READ-ME.txt').write_text(f'Saffire {release["version"]} (build {args.build})\n\n' + preview +
+            'INSTALLATION\n\n'
+            '1. Quit Saffire MixControl and any older Saffire apps. Drag BOTH apps to Applications.\n'
             '2. Open Saffire Driver Installer from Applications and click Install / Update Driver.\n'
-            '3. Complete any macOS approval or restart requested by the installer.\n'
-            '4. Open Saffire Control Panel. The installer can be closed after installation completes.\n\n'
-            'Keep Saffire Driver Installer installed for driver management. It uses the older ASFW host bundle ID for the upgrade;\n'
-            'it does not delete an existing ASFW.app. Use this installer to manage the driver after upgrading.\n'
-            'The DMG contains no ASFW diagnostics app.\n'
-            'The mixer is a separate app with its own window and Dock icon.\n'
-            'This DMG is an installation source, not a live driver status report. No driver is installed automatically.\n')
+            '3. Allow the driver in System Settings > General > Login Items & Extensions > Driver Extensions,\n'
+            '   and restart if the installer asks for it.\n'
+            '4. Connect and switch on your Saffire, then open Saffire Control Panel.\n\n'
+            'Keep Saffire Driver Installer in Applications: use it to update or remove the driver later.\n'
+            'No driver is installed until you click Install / Update Driver.\n\n'
+            'MACOS 15 SEQUOIA AND EARLIER\n\n'
+            'These macOS versions still contain Apple\'s own FireWire driver. If the Thunderbolt to FireWire\n'
+            'adapter is connected while the Mac starts up, Apple\'s driver claims the adapter first and the\n'
+            'Saffire driver cannot reach your interface. Saffire Control Panel then keeps showing\n'
+            '"Waiting for the Saffire driver", and System Information lists your Saffire under FireWire.\n\n'
+            'After every startup: unplug the adapter\'s Thunderbolt cable from the Mac, wait a few seconds\n'
+            'and plug it back in. The Saffire driver then takes over the adapter until the next restart.\n'
+            'Connecting the adapter after the Mac has started works straight away.\n\n'
+            'macOS 26 Tahoe and later no longer contain Apple\'s FireWire driver, so this step is not needed there.\n')
         temporary_image = Path(temp) / destination.name
         create_image(stage, temporary_image, args.build, release,
                      config['signing_identity'] if args.developer_id else None)

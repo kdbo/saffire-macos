@@ -116,9 +116,12 @@ def main():
                     if args.developer_id else 'Development-signed standalone Saffire Control Panel. Not a notarized public release.\n\n')
         (package/'READ-ME.txt').write_text(f'Saffire Control Panel {release["version"]} (build {args.build})\n\n'+note+
             'Install separately: drag Saffire Control Panel.app to Applications (or ~/Applications), then open it.\n'
-            'The Saffire driver must already be installed and enabled. ASFW does not need to be running.\n'
-            'Keep the existing driver installation app installed; this package does not replace or reinstall the driver.\n'
-            'The mixer uses its own window and Dock icon. No MCP server or ASFW diagnostics window is started.\n')
+            'The Saffire driver must already be installed and enabled with Saffire Driver Installer.\n'
+            'Keep Saffire Driver Installer installed; this package does not replace or reinstall the driver.\n'
+            'The mixer uses its own window and Dock icon.\n\n'
+            'On macOS 15 Sequoia and earlier, Apple\'s own FireWire driver claims the Thunderbolt to FireWire adapter\n'
+            'when it is connected while the Mac starts up. If the Control Panel keeps showing "Waiting for the Saffire\n'
+            'driver", unplug the adapter\'s Thunderbolt cable from the Mac and plug it back in.\n')
         temporary_archive = Path(temp)/(name+'.zip')
         subprocess.run(['ditto','-c','-k','--keepParent',str(package),str(temporary_archive)],check=True)
         shutil.move(str(package),destination)

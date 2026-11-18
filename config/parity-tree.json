@@ -1,5 +1,5 @@
 {
-  "driver_commit": "6b8f076bd7caa9cce230f0486f3e7a94b37eefd4",
+  "driver_commit": "27bf78f9168474b4e20e2ae0b0a114ba2b438a75",
   "files": {
     ".clang-format": {
       "blob": "869393fa477426fcfcaa7b2fbdf6718e971866f9",
@@ -1427,7 +1427,7 @@
       "type": "blob"
     },
     "ASFWDriver/Audio/DriverKit/ASFWAudioDriverGraph.cpp": {
-      "blob": "dd27f297885b279f2b7506318eeac9d86b0ce602",
+      "blob": "ff4a641e53cc55c2f8c8ed54074d67bd32c971f2",
       "mode": "100644",
       "type": "blob"
     },
@@ -4257,7 +4257,7 @@
       "type": "blob"
     },
     "ASFWDriver/Midi/DriverKit/ASFWMIDIDriver.cpp": {
-      "blob": "8cd698d051a0871b1fac12d028afc1f33db4bf67",
+      "blob": "76b0a5ab1cb7658aac46ca834daaf42acdc8c2c6",
       "mode": "100644",
       "type": "blob"
     },
