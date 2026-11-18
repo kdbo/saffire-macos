@@ -106,8 +106,6 @@ final class SaffireMeterState: ObservableObject {
     private var meterEpoch = 0
     private var visible = false
     private let connector: ASFWDriverConnector
-    /// For views with their own driver calls (the interface's name).
-    var driverConnector: ASFWDriverConnector { connector }
     private let selectedDeviceGUID: UInt64?
     private let sampleRateObserver: SaffireSampleRateObserving
     private let queue = DispatchQueue(label: "be.kdbo.saffire.mixer")

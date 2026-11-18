@@ -1,7 +1,7 @@
 // The Saffire unit group (Dual Unit / FireWire Sync): which unit is the Sync
 // Master, and what the other units lock to. Selectors 84/85 choose and read
 // the master and the members; 86/87 the followers' sync source; 88/89 the
-// combined device; 90 each unit's clock and lock; 91/92 a unit's name. The driver
+// combined device; 90 each unit's clock and lock. The driver
 // forgets both when it restarts, so the app keeps the choice and gives it back
 // whenever it sees the group without it.
 import Foundation
@@ -105,77 +105,57 @@ nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
     }
 }
 
-/// A Saffire's name: its DICE nickname, which the driver gives CoreAudio
-/// unless it is the one the unit left the factory with ("Pro40-00b4c7", or the
-/// model alone). The rules follow the driver's SaffireNicknameIsDefault.
-nonisolated enum SaffireNickname {
-    static let maxBytes = 63
-    private static let factoryNames = ["Pro40", "Liquid56", "Pro24", "Pro24DSP", "Pro14", "Pro26",
-                                       "Pro26Tracker", "Saffire"]
-    static func isFactory(_ nickname: String) -> Bool {
-        if nickname.isEmpty { return true }
-        return factoryNames.contains { name in
-            guard nickname.hasPrefix(name) else { return false }
-            let rest = nickname.dropFirst(name.count)
-            return rest.isEmpty || (rest.count == 7 && rest.first == "-" && rest.dropFirst().allSatisfy(\.isHexDigit))
-        }
-    }
-    /// The name a user gave the unit; nil while it has its factory name.
-    static func given(_ nickname: String?) -> String? {
-        guard let nickname, !isFactory(nickname) else { return nil }
-        return nickname
-    }
-    /// What the unit is called again when its name is cleared: its model and
-    /// serial number (GUID bits 0-21), as the factory names it.
-    static func factory(modelId: UInt32, guid: UInt64) -> String {
-        let model: String
-        switch modelId {
-        case 9: model = "Pro14"
-        case 7: model = "Pro24"
-        case 8: model = "Pro24DSP"
-        case 0x12: model = "Pro26"
-        case 5, 0xde: model = "Pro40"
-        case 6: model = "Liquid56"
-        default: model = "Saffire"
-        }
-        return model + String(format: "-%06llx", guid & 0x3fffff)
-    }
-    /// A typed name as the unit can hold it: trimmed, without control
-    /// characters, at most 63 UTF-8 bytes, never cut inside a character.
-    static func sanitized(_ name: String) -> String {
-        var out = ""
-        for character in name.trimmingCharacters(in: .whitespacesAndNewlines)
-            where !character.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }) {
-            guard out.utf8.count + String(character).utf8.count <= maxBytes else { break }
-            out.append(character)
-        }
-        return out.trimmingCharacters(in: .whitespaces)
-    }
-}
-
-/// The names given to units, kept on this Mac by GUID. A Saffire holds its
-/// nickname only until it is switched off (hardware, build 1171: renamed, saved
-/// to hardware, back with its factory name after a power cycle), so the name is
-/// given back whenever the unit runs another, as Saffire.kext's daemon did with
-/// its nickname table (Saffire.startup).
+/// The names users give their units, kept on this Mac by GUID. They live in
+/// the Control Panel only: CoreAudio shows a unit's model, or "Saffire
+/// Multi-Unit" for the combined device (Koen, 2026-11-18), as Saffire.kext kept
+/// its nickname table for MixControl and called its audio device "Saffire".
 nonisolated enum SaffireUnitNames {
     static let key = "saffire.unitNames"
+    static let maxLength = 32
     static func load(_ defaults: UserDefaults = .standard) -> [UInt64: String] {
         let stored = defaults.dictionary(forKey: key) as? [String: String] ?? [:]
         return Dictionary(stored.compactMap { guid, name in
             UInt64(guid, radix: 16).map { ($0, name) }
         }, uniquingKeysWith: { first, _ in first })
     }
-    /// A factory name forgets the unit's given one.
+    /// An empty name forgets the unit's.
     static func save(_ guid: UInt64, name: String, _ defaults: UserDefaults = .standard) {
         var stored = defaults.dictionary(forKey: key) as? [String: String] ?? [:]
-        stored[String(guid, radix: 16)] = SaffireNickname.given(name)
+        stored[String(guid, radix: 16)] = name.isEmpty ? nil : name
         defaults.set(stored, forKey: key)
     }
-    /// The saved name, while the unit (read) runs another.
-    static func pending(saved: String?, running: String?) -> String? {
-        guard let saved, let running, running != saved else { return nil }
-        return saved
+    /// A typed name as it is kept: trimmed, without control characters, at
+    /// most 32 characters.
+    static func sanitized(_ name: String) -> String {
+        let kept = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            .filter { !$0.unicodeScalars.contains { $0.properties.generalCategory == .control } }
+        return String(kept.prefix(maxLength)).trimmingCharacters(in: .whitespaces)
+    }
+}
+
+/// What a unit's channels start with in the combined device, as the driver
+/// names them (SaffireChannelPrefixes): its short model, numbered when the
+/// group holds that model more than once ("Pro 40 #1"). The TCD3070 Pro 40 is
+/// a Pro 40.
+nonisolated enum SaffireChannelPrefix {
+    static func shortModel(_ modelId: UInt32) -> String {
+        switch modelId {
+        case 0x09: return "Pro 14"
+        case 0x07: return "Pro 24"
+        case 0x08: return "Pro 24 DSP"
+        case 0x12: return "Pro 26"
+        case 0x05, 0xde: return "Pro 40"
+        case 0x06: return "Liquid 56"
+        default: return "Saffire"
+        }
+    }
+    /// `members` in channel order; nil for a unit not among them.
+    static func of(_ guid: UInt64, members: [UInt64], models: [UInt64: UInt32]) -> String? {
+        guard let index = members.firstIndex(of: guid) else { return nil }
+        let names = members.map { shortModel(models[$0] ?? 0) }
+        let name = names[index]
+        guard names.filter({ $0 == name }).count > 1 else { return name }
+        return "\(name) #\(names[...index].filter { $0 == name }.count)"
     }
 }
 
@@ -183,35 +163,6 @@ extension ASFWDriverConnector {
     enum UnitGroupMethod: UInt32 {
         case setMaster = 84, getState = 85, setSync = 86, getSync = 87
         case setCombined = 88, getCombined = 89, getUnitClock = 90
-        case setNickname = 91, getNickname = 92
-    }
-
-    /// The unit's DICE nickname as the driver holds it; nil from a driver
-    /// without selector 92, or before the unit has been read.
-    func getSaffireNickname(_ guid: UInt64) -> String? {
-        guard isConnected, connection != 0, guid != 0 else { return nil }
-        var input = guid
-        var bytes = [UInt8](repeating: 0, count: 64)
-        var size = bytes.count
-        let status = bytes.withUnsafeMutableBytes { buffer in
-            IOConnectCallMethod(connection, UnitGroupMethod.getNickname.rawValue, &input, 1, nil, 0,
-                                nil, nil, buffer.baseAddress, &size)
-        }
-        guard status == KERN_SUCCESS else { return nil }
-        return String(decoding: bytes.prefix(min(size, bytes.count)), as: UTF8.self)
-    }
-
-    /// Renames the unit. The driver writes the name and then publishes the
-    /// unit's audio device again under it, so its audio stops briefly.
-    func setSaffireNickname(_ guid: UInt64, name: String) -> kern_return_t {
-        guard isConnected, connection != 0, guid != 0 else { return kIOReturnNotReady }
-        let bytes = Array(name.utf8)
-        guard bytes.count <= SaffireNickname.maxBytes else { return kIOReturnBadArgument }
-        var input = guid
-        return bytes.withUnsafeBytes { buffer in
-            IOConnectCallMethod(connection, UnitGroupMethod.setNickname.rawValue, &input, 1,
-                                buffer.baseAddress, bytes.count, nil, nil, nil, nil)
-        }
     }
 
     /// nil without a connection. A driver without selectors 86/87 reports no
@@ -286,6 +237,14 @@ extension ASFWDriverConnector {
     @Published private(set) var error: String?
     /// Unit names by GUID, from the device list.
     @Published var names: [UInt64: String] = [:]
+    /// Unit model ids by GUID, from the device list (for SaffireChannelPrefix).
+    @Published var models: [UInt64: UInt32] = [:]
+    /// What `guid`'s channels start with in the combined device; nil while the
+    /// units are published one by one, or for a unit outside the group.
+    func channelPrefix(_ guid: UInt64) -> String? {
+        guard state.combined == true, state.isGroup else { return nil }
+        return SaffireChannelPrefix.of(guid, members: state.members, models: models)
+    }
     private let defaults: UserDefaults
     private let queue = DispatchQueue(label: "be.kdbo.saffire.unitgroup")
     private var reading = false

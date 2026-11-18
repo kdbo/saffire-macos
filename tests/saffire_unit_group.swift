@@ -18,32 +18,6 @@ private enum Driver {
     static var combined: UInt64 = 1
     static var clocks: [UInt64: (UInt64, UInt64)] = [0x00130e0404c05af7: (1, 1), 0x00130e040140b4c7: (7, 2)]
     static var calls: [(UInt32, UInt64)] = []
-    static var nicknames: [UInt64: String] = [:]
-}
-
-// Selectors 91/92 carry a unit's name as the structure.
-func IOConnectCallMethod(_ connection: mach_port_t, _ selector: UInt32,
-                         _ input: UnsafePointer<UInt64>?, _ inputCount: UInt32,
-                         _ inputStruct: UnsafeRawPointer?, _ inputStructCount: Int,
-                         _ output: UnsafeMutablePointer<UInt64>?, _ outputCount: UnsafeMutablePointer<UInt32>?,
-                         _ outputStruct: UnsafeMutableRawPointer?, _ outputStructCount: UnsafeMutablePointer<Int>?) -> kern_return_t {
-    let guid = inputCount > 0 ? input!.pointee : 0
-    Driver.calls.append((selector, guid))
-    switch selector {
-    case 91:
-        guard inputStructCount <= 63 else { return kIOReturnBadArgument }
-        let bytes = inputStruct.map { Array(UnsafeRawBufferPointer(start: $0, count: inputStructCount)) } ?? []
-        Driver.nicknames[guid] = String(decoding: bytes, as: UTF8.self)
-    case 92:
-        guard let name = Driver.nicknames[guid] else { return kIOReturnNotFound }
-        let bytes = Array(name.utf8)
-        guard bytes.count <= outputStructCount!.pointee else { return kIOReturnNoSpace }
-        bytes.withUnsafeBytes { outputStruct!.copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
-        outputStructCount!.pointee = bytes.count
-    default:
-        return kIOReturnUnsupported
-    }
-    return KERN_SUCCESS
 }
 
 // Local definition shadows the imported C call. No live connection is opened.
@@ -186,38 +160,26 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         assert(Driver.combined == 0 && relaunched.state.combined == false)
         assert(SaffireAudioDeviceDirectory.shared.uid(for: jr) == "ASFW-00130E040140B4C7")
 
-        // A unit's name: a factory name is no given name, and clearing a
-        // name gives the factory's back.
-        assert(SaffireNickname.given("Pro40-00b4c7") == nil && SaffireNickname.given("Pro40") == nil)
-        assert(SaffireNickname.given("") == nil && SaffireNickname.given(nil) == nil)
-        assert(SaffireNickname.given("Studio A") == "Studio A" && SaffireNickname.given("Pro40 rack") == "Pro40 rack")
-        assert(SaffireNickname.factory(modelId: 5, guid: jr) == "Pro40-00b4c7")
-        assert(SaffireNickname.factory(modelId: 8, guid: 0x00130e0402003eeb) == "Pro24DSP-003eeb")
-        assert(SaffireNickname.isFactory(SaffireNickname.factory(modelId: 6, guid: tcd)))
-        assert(SaffireNickname.sanitized("  Studio\u{7} A  ") == "Studio A")
-        // 31 two-byte characters fit in 63 bytes; the 32nd is not cut in half.
-        assert(SaffireNickname.sanitized(String(repeating: "é", count: 40)).utf8.count == 62)
-        Driver.nicknames[jr] = "Pro40-00b4c7"
-        assert(connector.getSaffireNickname(jr) == "Pro40-00b4c7")
-        assert(connector.getSaffireNickname(tcd) == nil)
-        assert(connector.setSaffireNickname(jr, name: "Studio B") == KERN_SUCCESS)
-        assert(Driver.nicknames[jr] == "Studio B" && connector.getSaffireNickname(jr) == "Studio B")
-        assert(connector.setSaffireNickname(jr, name: String(repeating: "x", count: 64)) == kIOReturnBadArgument)
-
-        // Given names are kept on this Mac and given back to a unit that came
-        // back with another; a factory name forgets the given one.
+        // Given names stay on this Mac; an empty name forgets the unit's.
         let names = UserDefaults(suiteName: "saffire-unit-names-tests")!
         names.removePersistentDomain(forName: "saffire-unit-names-tests")
         SaffireUnitNames.save(jr, name: "Studio B", names)
-        SaffireUnitNames.save(tcd, name: "Pro40", names)
         assert(SaffireUnitNames.load(names) == [jr: "Studio B"])
-        assert(SaffireUnitNames.pending(saved: "Studio B", running: "Pro40-00b4c7") == "Studio B")
-        assert(SaffireUnitNames.pending(saved: "Studio B", running: "Studio B") == nil)
-        assert(SaffireUnitNames.pending(saved: "Studio B", running: nil) == nil)
-        assert(SaffireUnitNames.pending(saved: nil, running: "Pro40-00b4c7") == nil)
-        SaffireUnitNames.save(jr, name: SaffireNickname.factory(modelId: 5, guid: jr), names)
+        SaffireUnitNames.save(jr, name: "", names)
         assert(SaffireUnitNames.load(names).isEmpty)
         names.removePersistentDomain(forName: "saffire-unit-names-tests")
+        assert(SaffireUnitNames.sanitized("  Studio\u{7} A  ") == "Studio A")
+        assert(SaffireUnitNames.sanitized(String(repeating: "é", count: 40)).count == 32)
+
+        // The channel prefix the driver gives each unit in the combined
+        // device: short model, numbered only for a repeated model.
+        let dsp: UInt64 = 0x00130e0402003eeb
+        let models: [UInt64: UInt32] = [jr: 5, dsp: 8, tcd: 0xde]
+        assert(SaffireChannelPrefix.of(jr, members: [jr, dsp, tcd], models: models) == "Pro 40 #1")
+        assert(SaffireChannelPrefix.of(dsp, members: [jr, dsp, tcd], models: models) == "Pro 24 DSP")
+        assert(SaffireChannelPrefix.of(tcd, members: [jr, dsp, tcd], models: models) == "Pro 40 #2")
+        assert(SaffireChannelPrefix.of(tcd, members: [dsp, tcd], models: models) == "Pro 40")
+        assert(SaffireChannelPrefix.of(0x42, members: [dsp, tcd], models: models) == nil)
 
         // Disconnected: nothing is read or written.
         connector.isConnected = false

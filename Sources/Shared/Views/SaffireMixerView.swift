@@ -284,77 +284,39 @@ private struct SaffireNameField: View {
     }
 }
 
-/// The name a user gave the interface: as this Mac keeps it (SaffireUnitNames),
-/// else its DICE nickname as the driver holds it. Renaming goes through the
-/// driver, which publishes the interface's audio device again under the name.
+/// The name a user gave the interface, kept on this Mac (SaffireUnitNames). It
+/// is the Control Panel's only: Audio MIDI Setup and DAWs show the model.
 @MainActor private final class SaffireDeviceName: ObservableObject {
     @Published private(set) var given: String?
-    @Published private(set) var error: String?
-    private let connector: ASFWDriverConnector
     private let guid: UInt64
-    private let queue = DispatchQueue(label: "be.kdbo.saffire.devicename")
-    init(connector: ASFWDriverConnector, guid: UInt64) {
-        self.connector = connector
+    init(guid: UInt64) {
         self.guid = guid
+        given = SaffireUnitNames.load()[guid]
     }
-    func read() {
-        let connector = connector, guid = guid
-        queue.async { [weak self] in
-            let nickname = connector.getSaffireNickname(guid)
-            DispatchQueue.main.async {
-                guard let self, nickname != nil else { return }
-                // The saved name, which the device list gives back to a unit
-                // that was switched off.
-                let given = SaffireUnitNames.load()[guid] ?? SaffireNickname.given(nickname)
-                if self.given != given { self.given = given }
-            }
-        }
-    }
-    /// An empty name, or the model's, gives the unit its factory name back.
-    func rename(_ typed: String, modelId: UInt32, modelName: String) {
-        var name = SaffireNickname.sanitized(typed)
-        if name.isEmpty || name == modelName { name = SaffireNickname.factory(modelId: modelId, guid: guid) }
-        guard name != given else { return }
-        given = SaffireNickname.given(name)
+    /// An empty name, or the model's, forgets the given one.
+    func rename(_ typed: String, modelName: String) {
+        var name = SaffireUnitNames.sanitized(typed)
+        if name == modelName { name = "" }
+        guard name != (given ?? "") else { return }
         SaffireUnitNames.save(guid, name: name)
-        error = nil
-        let connector = connector, guid = guid
-        queue.async { [weak self] in
-            let status = connector.setSaffireNickname(guid, name: name)
-            DispatchQueue.main.async {
-                guard let self else { return }
-                if status != KERN_SUCCESS {
-                    self.error = "Could not rename the interface (\(connector.interpretIOReturn(status)))"
-                }
-                // The unit takes the name after the call returns: show what it holds.
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.read() }
-            }
-        }
+        given = name.isEmpty ? nil : name
     }
 }
 
 private struct SaffireDeviceNameField: View {
     @StateObject private var name: SaffireDeviceName
-    let modelId: UInt32
     let modelName: String
-    init(connector: ASFWDriverConnector, guid: UInt64, modelId: UInt32, modelName: String) {
-        _name = StateObject(wrappedValue: SaffireDeviceName(connector: connector, guid: guid))
-        self.modelId = modelId
+    init(guid: UInt64, modelName: String) {
+        _name = StateObject(wrappedValue: SaffireDeviceName(guid: guid))
         self.modelName = modelName
     }
     var body: some View {
-        VStack(alignment: .trailing, spacing: 2) {
-            SaffireNameField(placeholder: modelName, name: name.given ?? modelName, size: 12, weight: .medium,
-                             alignment: .trailing) {
-                name.rename($0, modelId: modelId, modelName: modelName)
-            }
-            .frame(width: 230)
-            .help("Interface name, as Audio MIDI Setup and your DAW show it. Renaming restarts the interface's audio briefly; clear the name to go back to the model's.")
-            if let error = name.error {
-                Text(error).font(.caption2).foregroundStyle(.red)
-            }
+        SaffireNameField(placeholder: modelName, name: name.given ?? modelName, size: 12, weight: .medium,
+                         alignment: .trailing) {
+            name.rename($0, modelName: modelName)
         }
-        .onAppear { name.read() }
+        .frame(width: 230)
+        .help("A name for this interface in the Control Panel. Audio MIDI Setup and your DAW keep the model's name; clear it to show the model here too.")
     }
 }
 
@@ -393,8 +355,7 @@ private struct SaffireMonitorHost<Content:View>:View {
 @MainActor final class SaffireHardwareDevices: ObservableObject {
     @Published var devices: [FWDeviceInfo] = []
     @Published var selectedGUID: UInt64?
-    /// The names users gave the units (as this Mac keeps them, else their DICE
-    /// nicknames), by GUID.
+    /// The names users gave the units (SaffireUnitNames), by GUID.
     @Published private(set) var givenNames: [UInt64: String] = [:]
     var hasChoice: Bool { devices.count > 1 }
     /// "<given name or model> · <GUID>", in the Device menu and the device picker.
@@ -407,8 +368,6 @@ private struct SaffireMonitorHost<Content:View>:View {
     private let connector: ASFWDriverConnector
     private let queue = DispatchQueue(label: "be.kdbo.saffire.devices")
     private var reading = false
-    /// When a unit was last given its saved name back; once per 10 s at most.
-    private var renamedAt: [UInt64: TimeInterval] = [:]
     init(connector: ASFWDriverConnector) { self.connector = connector }
     func refresh() {
         unitGroup.refresh(connector)
@@ -416,34 +375,23 @@ private struct SaffireMonitorHost<Content:View>:View {
         guard connector.isConnected else { devices = []; return }
         reading = true
         let connector = connector
-        let now = ProcessInfo.processInfo.systemUptime
-        let waiting = Set(renamedAt.filter { now - $0.value < 10 }.keys)
         queue.async { [weak self] in
             let devices = (connector.getDiscoveredDevices(reportActivity: false) ?? []).filter {
                 $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
             }.sorted { $0.guid < $1.guid }
-            // A unit switched off forgets its name: give it the saved one back.
-            let saved = SaffireUnitNames.load()
-            var renamed: [UInt64] = []
-            let givenNames = Dictionary(devices.compactMap { device -> (UInt64, String)? in
-                let running = connector.getSaffireNickname(device.guid)
-                if !waiting.contains(device.guid),
-                   let name = SaffireUnitNames.pending(saved: saved[device.guid], running: running) {
-                    _ = connector.setSaffireNickname(device.guid, name: name)
-                    renamed.append(device.guid)
-                }
-                return (saved[device.guid] ?? SaffireNickname.given(running)).map { (device.guid, $0) }
-            }, uniquingKeysWith: { first, _ in first })
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.reading = false
-                for guid in renamed { self.renamedAt[guid] = now }
                 if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
+                let saved = SaffireUnitNames.load()
+                let givenNames = saved.filter { guid, _ in devices.contains { $0.guid == guid } }
                 if self.givenNames != givenNames { self.givenNames = givenNames }
                 let names = Dictionary(devices.map { device in
                     (device.guid, givenNames[device.guid] ?? (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName)
                         + String(format: " · %06llX", device.guid & 0xffffff))
                 }, uniquingKeysWith: { first, _ in first })
+                let models = Dictionary(devices.map { ($0.guid, $0.modelId) }, uniquingKeysWith: { first, _ in first })
+                if self.unitGroup.models != models { self.unitGroup.models = models }
                 if self.unitGroup.names != names { self.unitGroup.names = names }
                 if !devices.contains(where: { $0.guid == self.selectedGUID }) {
                     self.selectedGUID = devices.first?.guid
@@ -599,8 +547,7 @@ struct SaffireMixerView: View {
                 VStack(alignment: .trailing, spacing: 7) {
                     HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Circle().fill(SaffireTheme.accent).frame(width: 6, height: 6)
-                        SaffireDeviceNameField(connector: viewModel.driverConnector, guid: state.device.guid,
-                                               modelId: state.device.modelId, modelName: interfaceName)
+                        SaffireDeviceNameField(guid: state.device.guid, modelName: interfaceName)
                             .id(state.device.guid)
                     }
                     HStack(spacing: 5) {
@@ -1061,6 +1008,11 @@ struct SaffireMixerView: View {
             .padding(6).frame(maxWidth: .infinity, alignment: .leading)
             .background(SaffireTheme.raised.opacity(0.35), in: RoundedRectangle(cornerRadius: 8))
     }
+    /// The unit's DICE chip: from its EAP capabilities, except the TCD3070
+    /// (DICE III), which has no EAP space.
+    private func chipset(_ state: SaffireMixerSnapshot) -> String {
+        state.device.modelId == 222 ? "TCD3070 (DICE III)" : state.caps.asicLabel
+    }
     private var appVersionDescription: String {
         let release = Bundle.main.object(forInfoDictionaryKey: "SaffireReleaseVersion") as? String
             ?? Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "Development"
@@ -1077,8 +1029,14 @@ struct SaffireMixerView: View {
                     Text(String(format: "0x%016llX", state.device.guid))
                         .font(.system(.caption, design: .monospaced)).textSelection(.enabled)
                 }
+                LabeledContent("Chipset", value: chipset(state))
                 if let unitGroup {
                     SaffireObserved(object: unitGroup) { group in
+                        if let prefix = group.channelPrefix(state.device.guid) {
+                            LabeledContent("In your DAW") {
+                                Text("Saffire Multi-Unit · \(prefix)").textSelection(.enabled)
+                            }.help("The combined device's name, and what this unit's channels start with (\"\(prefix) Analogue 1\")")
+                        }
                         if group.state.follows(state.device.guid) {
                             Text("This unit's sample rate and sync come from the Sync Master, \(group.name(group.state.master)). Change them on its page.")
                                 .font(.caption).foregroundStyle(.secondary)
