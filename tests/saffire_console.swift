@@ -27,6 +27,13 @@ import Foundation
         check(SaffireConsole.cells(outputs: [3], inputs: [2, 3], level: 0, pan: 0).map(\.value) == [16384, 16384], "A mono bus must accept both stereo channels")
         check(SaffireConsole.coefficient(.infinity) == 0, "Nonfinite levels must not trap")
         check(SaffireConsole.coefficient(10) == 65535, "Device gain must saturate safely")
+        check(SaffireConsole.typedLevel("-6", range: -60...12) == -6, "A typed level must be read")
+        check(SaffireConsole.typedLevel(" +3.5 dB", range: -60...12) == 3.5, "A typed level may carry a sign and dB")
+        check(SaffireConsole.typedLevel("−6,5", range: -60...12) == -6.5, "A typed level may use a typographic minus and a comma")
+        check(SaffireConsole.typedLevel("-inf", range: -60...12) == -60, "-inf must mean the fader's bottom")
+        check(SaffireConsole.typedLevel("20", range: -60...12) == 12, "A typed level must be held to the fader")
+        check(SaffireConsole.typedLevel("3", range: -60...0) == 0, "The master must not pass 0 dB")
+        check(SaffireConsole.typedLevel("loud", range: -60...12) == nil, "Text that is no level must be refused")
         try SaffireGainChange.validate(stereo)
         rejects { try SaffireGainChange.validate(stereo + [stereo[0]]) }
         rejects { try SaffireGainChange.validate([.init(output: 16, input: 0, value: 1)]) }

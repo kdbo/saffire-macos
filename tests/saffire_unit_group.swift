@@ -18,6 +18,32 @@ private enum Driver {
     static var combined: UInt64 = 1
     static var clocks: [UInt64: (UInt64, UInt64)] = [0x00130e0404c05af7: (1, 1), 0x00130e040140b4c7: (7, 2)]
     static var calls: [(UInt32, UInt64)] = []
+    static var nicknames: [UInt64: String] = [:]
+}
+
+// Selectors 91/92 carry a unit's name as the structure.
+func IOConnectCallMethod(_ connection: mach_port_t, _ selector: UInt32,
+                         _ input: UnsafePointer<UInt64>?, _ inputCount: UInt32,
+                         _ inputStruct: UnsafeRawPointer?, _ inputStructCount: Int,
+                         _ output: UnsafeMutablePointer<UInt64>?, _ outputCount: UnsafeMutablePointer<UInt32>?,
+                         _ outputStruct: UnsafeMutableRawPointer?, _ outputStructCount: UnsafeMutablePointer<Int>?) -> kern_return_t {
+    let guid = inputCount > 0 ? input!.pointee : 0
+    Driver.calls.append((selector, guid))
+    switch selector {
+    case 91:
+        guard inputStructCount <= 63 else { return kIOReturnBadArgument }
+        let bytes = inputStruct.map { Array(UnsafeRawBufferPointer(start: $0, count: inputStructCount)) } ?? []
+        Driver.nicknames[guid] = String(decoding: bytes, as: UTF8.self)
+    case 92:
+        guard let name = Driver.nicknames[guid] else { return kIOReturnNotFound }
+        let bytes = Array(name.utf8)
+        guard bytes.count <= outputStructCount!.pointee else { return kIOReturnNoSpace }
+        bytes.withUnsafeBytes { outputStruct!.copyMemory(from: $0.baseAddress!, byteCount: bytes.count) }
+        outputStructCount!.pointee = bytes.count
+    default:
+        return kIOReturnUnsupported
+    }
+    return KERN_SUCCESS
 }
 
 // Local definition shadows the imported C call. No live connection is opened.
@@ -159,6 +185,24 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         settle(relaunched)
         assert(Driver.combined == 0 && relaunched.state.combined == false)
         assert(SaffireAudioDeviceDirectory.shared.uid(for: jr) == "ASFW-00130E040140B4C7")
+
+        // A unit's name: a factory name is no given name, and clearing a
+        // name gives the factory's back.
+        assert(SaffireNickname.given("Pro40-00b4c7") == nil && SaffireNickname.given("Pro40") == nil)
+        assert(SaffireNickname.given("") == nil && SaffireNickname.given(nil) == nil)
+        assert(SaffireNickname.given("Studio A") == "Studio A" && SaffireNickname.given("Pro40 rack") == "Pro40 rack")
+        assert(SaffireNickname.factory(modelId: 5, guid: jr) == "Pro40-00b4c7")
+        assert(SaffireNickname.factory(modelId: 8, guid: 0x00130e0402003eeb) == "Pro24DSP-003eeb")
+        assert(SaffireNickname.isFactory(SaffireNickname.factory(modelId: 6, guid: tcd)))
+        assert(SaffireNickname.sanitized("  Studio\u{7} A  ") == "Studio A")
+        // 31 two-byte characters fit in 63 bytes; the 32nd is not cut in half.
+        assert(SaffireNickname.sanitized(String(repeating: "é", count: 40)).utf8.count == 62)
+        Driver.nicknames[jr] = "Pro40-00b4c7"
+        assert(connector.getSaffireNickname(jr) == "Pro40-00b4c7")
+        assert(connector.getSaffireNickname(tcd) == nil)
+        assert(connector.setSaffireNickname(jr, name: "Studio B") == KERN_SUCCESS)
+        assert(Driver.nicknames[jr] == "Studio B" && connector.getSaffireNickname(jr) == "Studio B")
+        assert(connector.setSaffireNickname(jr, name: String(repeating: "x", count: 64)) == kIOReturnBadArgument)
 
         // Disconnected: nothing is read or written.
         connector.isConnected = false

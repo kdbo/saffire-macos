@@ -47,7 +47,7 @@ struct SaffireLiveFXKnob:View {
         }.frame(width:compact ? 76 : nil,height:compact ? 54 : nil,alignment:.topLeading)
          .frame(minWidth:compact ? nil : 75,maxWidth:compact ? nil : .infinity)
          .padding(.vertical,compact ? 2 : 0)
-         .help("Drag up/down; double-click to reset")
+         .help("Drag up/down; ⌥-click to reset")
     }
 
     private var dial:some View {
@@ -64,7 +64,7 @@ struct SaffireLiveFXKnob:View {
                     if dragStart==nil {dragStart=normalized}
                     assign((dragStart ?? normalized)-point.translation.height/150)
                 }.onEnded{_ in dragStart=nil})
-                .simultaneousGesture(TapGesture(count:2).onEnded {resetToDefault()})
+                .simultaneousGesture(TapGesture().modifiers(.option).onEnded {resetToDefault()})
                 .accessibilityAction(named:Text("Reset to default")) {resetToDefault()}
                 .accessibilityElement().accessibilityLabel(title)
                 .accessibilityValue(valueText)

@@ -200,6 +200,170 @@ struct SaffireLevelReadout: View {
     }
 }
 
+/// A fader's level readout that also takes a typed level: click it, type
+/// "-6", "+3 dB" or "-inf" and press Return. Escape leaves the level alone.
+private struct SaffireLevelField: View {
+    let db: Double
+    let range: ClosedRange<Double>
+    /// Channel readouts are compact and signed; the master's reads "dB".
+    let signed: Bool
+    let commit: (Double) -> Void
+    @State private var draft: String?
+    @FocusState private var focused: Bool
+    @Environment(\.isEnabled) private var enabled
+    private var text: String {
+        if db <= range.lowerBound { return signed ? "−∞" : "−∞ dB" }
+        return String(format: signed ? "%+.1f" : "%.1f dB", db)
+    }
+    var body: some View {
+        if let typed = draft {
+            TextField("dB", text: Binding(get: { typed }, set: { draft = $0 }))
+                .textFieldStyle(.plain).focused($focused)
+                .font(.system(size: signed ? 10 : 13, weight: .semibold, design: .monospaced))
+                .multilineTextAlignment(.center).foregroundStyle(Color.black)
+                .padding(.horizontal, signed ? 5 : 8).padding(.vertical, signed ? 2 : 3)
+                .frame(width: signed ? 52 : 86)
+                .background(RoundedRectangle(cornerRadius: 4).fill(Color.white))
+                .overlay(RoundedRectangle(cornerRadius: 4).strokeBorder(SaffireTheme.accent, lineWidth: 2))
+                .onSubmit {
+                    guard let level = SaffireConsole.typedLevel(typed, range: range) else { NSSound.beep(); return }
+                    draft = nil
+                    commit(level)
+                }
+                .onExitCommand { draft = nil }
+                .onChange(of: focused) { _, now in if !now { draft = nil } }
+                .onAppear { DispatchQueue.main.async { focused = true } }
+        } else {
+            SaffireLevelReadout(text: text, compact: signed)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard enabled else { return }
+                    if NSEvent.modifierFlags.contains(.option) {
+                        commit(min(range.upperBound, max(range.lowerBound, 0)))
+                        return
+                    }
+                    draft = db <= range.lowerBound ? "-inf" : String(format: "%.1f", db)
+                }
+                .help("Click to type a level in dB; ⌥-click for 0 dB")
+        }
+    }
+}
+
+/// A name that reads as editable: a recessed well, outlined under the pointer,
+/// white with black text while typing. Return or clicking elsewhere keeps the
+/// new name; Escape puts the old one back.
+private struct SaffireNameField: View {
+    let placeholder: String
+    let name: String
+    var size: CGFloat = 10
+    var weight: Font.Weight = .medium
+    var alignment: TextAlignment = .center
+    let commit: (String) -> Void
+    @State private var draft: String?
+    @State private var hovering = false
+    @FocusState private var focused: Bool
+    private var textColor: Color { focused ? .black : Color.white.opacity(0.92) }
+    private var fill: Color { focused ? .white : Color.black.opacity(hovering ? 0.45 : 0.28) }
+    private var outline: Color { focused ? SaffireTheme.accent : Color.white.opacity(hovering ? 0.35 : 0.14) }
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 4)
+        TextField(placeholder, text: Binding(get: { draft ?? name }, set: { draft = $0 }))
+            .textFieldStyle(.plain).font(.system(size: size, weight: weight))
+            .multilineTextAlignment(alignment).lineLimit(1).focused($focused)
+            .foregroundStyle(textColor)
+            .padding(.horizontal, alignment == .center ? 4 : 7).padding(.vertical, 3)
+            .background(shape.fill(fill))
+            .overlay(shape.strokeBorder(outline, lineWidth: focused ? 2 : 0.6))
+            .onHover { hovering = $0 }
+            .onSubmit { finish(); focused = false }
+            .onExitCommand { draft = nil; focused = false }
+            .onChange(of: focused) { _, now in if !now { finish() } }
+    }
+    private func finish() {
+        if let typed = draft, typed != name { commit(typed) }
+        draft = nil
+    }
+}
+
+/// The interface's name as the driver holds it (its DICE nickname), when a
+/// user gave it one. Renaming goes through the driver, which publishes the
+/// interface's audio device again under the new name.
+@MainActor private final class SaffireDeviceName: ObservableObject {
+    @Published private(set) var given: String?
+    @Published private(set) var error: String?
+    private let connector: ASFWDriverConnector
+    private let guid: UInt64
+    private let queue = DispatchQueue(label: "be.kdbo.saffire.devicename")
+    init(connector: ASFWDriverConnector, guid: UInt64) {
+        self.connector = connector
+        self.guid = guid
+    }
+    func read() {
+        let connector = connector, guid = guid
+        queue.async { [weak self] in
+            let nickname = connector.getSaffireNickname(guid)
+            DispatchQueue.main.async {
+                guard let self, nickname != nil else { return }
+                let given = SaffireNickname.given(nickname)
+                if self.given != given { self.given = given }
+            }
+        }
+    }
+    /// An empty name, or the model's, gives the unit its factory name back.
+    func rename(_ typed: String, modelId: UInt32, modelName: String) {
+        var name = SaffireNickname.sanitized(typed)
+        if name.isEmpty || name == modelName { name = SaffireNickname.factory(modelId: modelId, guid: guid) }
+        guard name != given else { return }
+        given = SaffireNickname.given(name)
+        error = nil
+        let connector = connector, guid = guid
+        queue.async { [weak self] in
+            let status = connector.setSaffireNickname(guid, name: name)
+            DispatchQueue.main.async {
+                guard let self else { return }
+                if status != KERN_SUCCESS {
+                    self.error = "Could not rename the interface (\(connector.interpretIOReturn(status)))"
+                }
+                // The unit takes the name after the call returns: show what it holds.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.read() }
+            }
+        }
+    }
+}
+
+private struct SaffireDeviceNameField: View {
+    @StateObject private var name: SaffireDeviceName
+    let modelId: UInt32
+    let modelName: String
+    init(connector: ASFWDriverConnector, guid: UInt64, modelId: UInt32, modelName: String) {
+        _name = StateObject(wrappedValue: SaffireDeviceName(connector: connector, guid: guid))
+        self.modelId = modelId
+        self.modelName = modelName
+    }
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            SaffireNameField(placeholder: modelName, name: name.given ?? modelName, size: 12, weight: .medium,
+                             alignment: .trailing) {
+                name.rename($0, modelId: modelId, modelName: modelName)
+            }
+            .frame(width: 230)
+            .help("Interface name, as Audio MIDI Setup and your DAW show it. Renaming restarts the interface's audio briefly; clear the name to go back to the model's.")
+            if let error = name.error {
+                Text(error).font(.caption2).foregroundStyle(.red)
+            }
+        }
+        .onAppear { name.read() }
+    }
+}
+
+/// The press that started a gesture is an ⌥-click, which resets a control
+/// (0 dB, centre), as in Logic and Pro Tools. The drag gestures below see
+/// every press first, so a separate tap gesture beside them never fires.
+@MainActor private func saffireOptionClick() -> Bool {
+    guard let event = NSApp.currentEvent, event.type == .leftMouseDown else { return false }
+    return event.modifierFlags.contains(.option)
+}
+
 struct SaffireOutputPanel: Identifiable {
     var title: String
     var content: AnyView
@@ -227,9 +391,13 @@ private struct SaffireMonitorHost<Content:View>:View {
 @MainActor final class SaffireHardwareDevices: ObservableObject {
     @Published var devices: [FWDeviceInfo] = []
     @Published var selectedGUID: UInt64?
+    /// The names users gave the units (their DICE nicknames), by GUID.
+    @Published private(set) var givenNames: [UInt64: String] = [:]
     var hasChoice: Bool { devices.count > 1 }
     func name(_ device: FWDeviceInfo) -> String {
-        (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName) + String(format: " · %016llX", device.guid)
+        let model = SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName
+        if let given = givenNames[device.guid] { return "\(given) · \(model)" }
+        return model + String(format: " · %016llX", device.guid)
     }
     /// The unit group these devices form; refreshed with them.
     let unitGroup = SaffireUnitGroupSettings()
@@ -247,12 +415,16 @@ private struct SaffireMonitorHost<Content:View>:View {
             let devices = (connector.getDiscoveredDevices(reportActivity: false) ?? []).filter {
                 $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
             }.sorted { $0.guid < $1.guid }
+            let givenNames = Dictionary(devices.compactMap { device in
+                SaffireNickname.given(connector.getSaffireNickname(device.guid)).map { (device.guid, $0) }
+            }, uniquingKeysWith: { first, _ in first })
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.reading = false
                 if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
+                if self.givenNames != givenNames { self.givenNames = givenNames }
                 let names = Dictionary(devices.map { device in
-                    (device.guid, (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName)
+                    (device.guid, givenNames[device.guid] ?? (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName)
                         + String(format: " · %06llX", device.guid & 0xffffff))
                 }, uniquingKeysWith: { first, _ in first })
                 if self.unitGroup.names != names { self.unitGroup.names = names }
@@ -408,9 +580,11 @@ struct SaffireMixerView: View {
             Spacer(minLength: 12)
             if let state = viewModel.snapshot {
                 VStack(alignment: .trailing, spacing: 7) {
-                    HStack(spacing: 6) {
+                    HStack(alignment: .firstTextBaseline, spacing: 6) {
                         Circle().fill(SaffireTheme.accent).frame(width: 6, height: 6)
-                        Text(interfaceName).font(.system(size: 12, weight: .medium))
+                        SaffireDeviceNameField(connector: viewModel.driverConnector, guid: state.device.guid,
+                                               modelId: state.device.modelId, modelName: interfaceName)
+                            .id(state.device.guid)
                     }
                     HStack(spacing: 5) {
                         let source = viewModel.clockSource ?? state.global.clockSourceIndex
@@ -477,10 +651,10 @@ struct SaffireMixerView: View {
     private func console(_ state: SaffireMixerSnapshot) -> some View {
         return VStack(spacing: 14) {
             HStack(spacing: 10) {
-                TextField("Mix name", text: Binding(
-                    get: { viewModel.layout.mixName(selectedMix) },
-                    set: { viewModel.renameMix(selectedMix, name: $0) }))
-                    .textFieldStyle(.plain).font(.system(size: 15, weight: .semibold)).frame(width: 145)
+                SaffireNameField(placeholder: "Mix name", name: viewModel.layout.mixName(selectedMix),
+                                 size: 15, weight: .semibold, alignment: .leading) {
+                    viewModel.renameMix(selectedMix, name: $0)
+                }.frame(width: 160).id(selectedMix).help("Mix name")
                 linkButton(linked: viewModel.layout.mix(selectedMix).count == 2,
                            title: "Link or split Mix \(selectedMix / 2 * 2 + 1) and Mix \(selectedMix / 2 * 2 + 2)") {
                     viewModel.toggleStereoMix(selectedMix)
@@ -565,11 +739,9 @@ struct SaffireMixerView: View {
                     }
                 }.frame(width: inputs.count == 2 ? 15 : 9)
             }.frame(height: 184)
-            Text(values.db <= -60 ? "−∞" : String(format: "%+.1f", values.db))
-                .font(.system(size: 11, weight: .semibold, design: .monospaced)).monospacedDigit()
-                .foregroundStyle(SaffireTheme.accent)
-                .onTapGesture(count: 2) { viewModel.setStrip(mix: selectedMix, inputs: inputs, db: 0, pan: values.pan) }
-                .help("Double-click for unity gain")
+            SaffireLevelField(db: values.db, range: -60...12, signed: true) {
+                viewModel.setStrip(mix: selectedMix, inputs: inputs, db: $0, pan: values.pan)
+            }
             HStack(spacing: 5) {
                 stripButton("M", active: viewModel.mutedStrips.contains(key), color: .red) {
                     viewModel.toggleMute(mix: selectedMix, input: inputs[0])
@@ -591,11 +763,9 @@ struct SaffireMixerView: View {
                 .accessibilityLabel("Pre-fade listen")
                 .help("Pre-fade listen on monitor outputs 1/2; click again to restore routing")
             }.frame(height: 23)
-            TextField("Channel", text: Binding(
-                get: { viewModel.inputName(inputs, state: state) },
-                set: { viewModel.renameInput(inputs[0], name: $0) }))
-                .font(.system(size: 10, weight: .medium)).textFieldStyle(.plain).multilineTextAlignment(.center)
-                .help("Channel name")
+            SaffireNameField(placeholder: "Channel", name: viewModel.inputName(inputs, state: state)) {
+                viewModel.renameInput(inputs[0], name: $0)
+            }.help("Channel name")
         }
         .padding(.horizontal, 9).padding(.vertical, 11)
         .frame(width: inputs.count == 2 ? 101 : 91)
@@ -640,9 +810,9 @@ struct SaffireMixerView: View {
                     }
                 }.frame(width: 19)
             }.frame(height: 188)
-            let db = viewModel.masterLevels[selectedMix] ?? 0
-            SaffireLevelReadout(text: db <= -60 ? "−∞ dB" : String(format: "%.1f dB", db))
-                .accessibilityLabel("Mix level")
+            SaffireLevelField(db: viewModel.masterLevels[selectedMix] ?? 0, range: -60...0, signed: false) {
+                viewModel.setMaster(selectedMix, db: $0)
+            }.accessibilityLabel("Mix level")
             stripButton("MUTE", active: viewModel.mutedMixes.contains(selectedMix), color: .red) {
                 viewModel.toggleMixMute(selectedMix)
             }
@@ -1121,9 +1291,9 @@ private struct SaffirePanel: ViewModifier {
 }
 private extension View { func saffirePanel() -> some View { modifier(SaffirePanel()) } }
 
-// Native tracking keeps slider drags responsive and handles double-clicks
-// without the first click consuming the reset gesture.
-/// Pan (mono) or balance (stereo) pot: -1 left … 0 centre … 1 right.
+/// Pan (mono) or balance (stereo) pot: -1 left … 0 centre … 1 right. An
+/// accent arc grows from the centre to the pointer, so the setting reads
+/// at a glance; an ⌥-click returns it to the centre.
 private struct SaffirePanKnob:View {
     @Binding var value:Double
     // As SaffireFader: called for every pointer move, `value` is committed
@@ -1133,29 +1303,48 @@ private struct SaffirePanKnob:View {
     @Environment(\.isEnabled) private var enabled
     @State private var dragStart:Double?
     @State private var dragValue:Double?
+    @State private var resetting=false
     var body:some View {
-        let shown=dragValue ?? value
+        let shown=max(-1,min(1,dragValue ?? value))
         Canvas { context,size in
             var c=context
-            let s:CGFloat=14
-            c.translateBy(x:size.width/2,y:size.height/2)
-            // Centre detent drawn longest and brightest; L and R printed at the ends.
-            for i in 0..<11 {
-                let a=(-135+Double(i)*27) * .pi/180, centre=i==5, end=i==0||i==10
-                let r1=centre ? s*0.9:(end ? s*0.95:s), r2=centre ? s*1.22:s*1.12
-                var tick=Path()
-                tick.move(to:CGPoint(x:sin(a)*r1,y:-cos(a)*r1));tick.addLine(to:CGPoint(x:sin(a)*r2,y:-cos(a)*r2))
-                c.stroke(tick,with:.color(Color(red:0.91,green:0.94,blue:0.98).opacity(centre ? 1:(end ? 0.85:0.45))),
-                         style:StrokeStyle(lineWidth:centre ? 1.6:(end ? 1.3:0.9),lineCap:.round))
+            let s:CGFloat=15, ring=s*1.13
+            c.translateBy(x:size.width/2,y:size.height/2+2)
+            // Path angles: 0 points right; the pot's 0 (centre) points up.
+            let angle={(v:Double) in Angle.degrees(-90+v*135)}
+            var track=Path()
+            track.addArc(center:.zero,radius:ring,startAngle:angle(-1),endAngle:angle(1),clockwise:false)
+            c.stroke(track,with:.color(.black.opacity(0.6)),style:StrokeStyle(lineWidth:4,lineCap:.round))
+            if abs(shown)<0.01 {
+                c.fill(Path(ellipseIn:CGRect(x:-2.4,y:-ring-2.4,width:4.8,height:4.8)),with:.color(SaffireTheme.accent))
+            } else {
+                var arc=Path()
+                arc.addArc(center:.zero,radius:ring,startAngle:angle(min(0,shown)),endAngle:angle(max(0,shown)),clockwise:false)
+                c.stroke(arc,with:.color(SaffireTheme.accent),style:StrokeStyle(lineWidth:4,lineCap:.round))
             }
-            let legend={(t:String) in Text(t).font(.system(size:7.5,weight:.semibold,design:.rounded)).foregroundColor(SaffireTheme.secondary)}
-            c.draw(legend("L"),at:CGPoint(x:-s*0.98,y:s*0.98),anchor:.trailing)
-            c.draw(legend("R"),at:CGPoint(x:s*0.98,y:s*0.98),anchor:.leading)
-            SaffireHardware.knob(c,radius:s*0.78,value:(max(-1,min(1,shown))+1)/2,face:SaffireHardware.Tint.aluminium,
-                                 pointer:SaffireHardware.pointerRed,teeth:24)
-        }.frame(width:46,height:35).contentShape(Rectangle()).opacity(enabled ? 1:0.45)
+            let legend={(t:String) in Text(t).font(.system(size:7.5,weight:.bold,design:.rounded)).foregroundColor(SaffireTheme.secondary)}
+            c.draw(legend("L"),at:CGPoint(x:-ring*0.72-3,y:ring*0.72+3),anchor:.trailing)
+            c.draw(legend("R"),at:CGPoint(x:ring*0.72+3,y:ring*0.72+3),anchor:.leading)
+            let r=s*0.78
+            SaffireHardware.knob(c,radius:r,value:(shown+1)/2,face:SaffireHardware.Tint.aluminium,
+                                 pointer:SaffireHardware.rgb(0xf4f7fa),teeth:24)
+            // A full-length pointer over the knob's own short one.
+            let a=shown*135 * .pi/180
+            let tip=CGPoint(x:sin(a)*r*0.98,y:-cos(a)*r*0.98), root=CGPoint(x:sin(a)*r*0.12,y:-cos(a)*r*0.12)
+            var pointer=Path(); pointer.move(to:root); pointer.addLine(to:tip)
+            c.stroke(pointer,with:.color(.black.opacity(0.75)),style:StrokeStyle(lineWidth:3.6,lineCap:.round))
+            c.stroke(pointer,with:.color(.white),style:StrokeStyle(lineWidth:2,lineCap:.round))
+        }.frame(width:54,height:40).contentShape(Rectangle()).opacity(enabled ? 1:0.45)
             .gesture(DragGesture(minimumDistance:0).onChanged { drag in
-                if dragStart==nil {dragStart=value}
+                if dragStart==nil {
+                    dragStart=value
+                    if saffireOptionClick() {
+                        resetting=true
+                        dragValue=nil
+                        value=0
+                    }
+                }
+                if resetting {return}
                 var next=max(-1,min(1,(dragStart ?? value)-drag.translation.height/60))
                 if abs(next)<0.02 {next=0}   // light centre detent
                 if let live {
@@ -1168,8 +1357,8 @@ private struct SaffirePanKnob:View {
                 if let final=dragValue {value=final}
                 dragValue=nil
                 dragStart=nil
+                resetting=false
             })
-            .simultaneousGesture(TapGesture(count:2).onEnded {value=0})
             .accessibilityElement().accessibilityAddTraits(.allowsDirectInteraction)
             .accessibilityAdjustableAction { direction in
                 value=max(-1,min(1,value+(direction == .increment ? 0.05:-0.05)))
@@ -1180,28 +1369,26 @@ private struct SaffireBalanceControl:View {
     @Binding var value:Double
     let stereo:Bool
     var live:((Double)->Void)?=nil
-    @State private var hovering=false
-    private var centered:Bool {abs(value)<0.01}
-    private var readout:String {
-        if centered {return stereo ? "L 100% · R 100%":"C"}
-        return String(format:"%@ %.0f%%",value<0 ? "L":"R",abs(value)*100)
+    @State private var shown:Double?
+    private func centered(_ v:Double)->Bool {abs(v)<0.01}
+    private func readout(_ v:Double)->String {
+        if centered(v) {return stereo ? "L 100% · R 100%":"C"}
+        return String(format:"%@ %.0f%%",v<0 ? "L":"R",abs(v)*100)
     }
     var body:some View {
-        SaffirePanKnob(value:$value,live:live).frame(maxWidth:.infinity)
-        .overlay(alignment:.top) {
-            if hovering {
-                Text(readout).font(.system(size:9,weight:.medium,design:.monospaced))
-                    .padding(.horizontal,6).padding(.vertical,3)
-                    .background(SaffireTheme.background,in:RoundedRectangle(cornerRadius:4))
-                    .overlay(RoundedRectangle(cornerRadius:4).strokeBorder(SaffireTheme.border))
-                    .fixedSize().offset(y:-23).allowsHitTesting(false)
-            }
-        }
-        .onHover {hovering=$0}
-        .help((stereo ? "Stereo balance: ":"Pan: ")+readout+". Double-click to reset.")
+        // The readout follows the pointer while it turns.
+        let current=shown ?? value
+        VStack(spacing:1) {
+            SaffirePanKnob(value:Binding(get:{value},set:{shown=nil;value=$0}),
+                           live:live.map {live in {shown=$0;live($0)}})
+            Text(centered(current) ? "C":readout(current))
+                .font(.system(size:9,weight:.semibold,design:.monospaced)).monospacedDigit()
+                .foregroundStyle(centered(current) ? SaffireTheme.secondary:SaffireTheme.accent)
+        }.frame(maxWidth:.infinity)
+        .help((stereo ? "Stereo balance: ":"Pan: ")+readout(current)+". ⌥-click to centre.")
         .accessibilityElement(children:.contain)
         .accessibilityLabel(stereo ? "Stereo balance":"Pan")
-        .accessibilityValue(readout)
+        .accessibilityValue(readout(current))
         .accessibilityAction(named:Text(stereo ? "Reset left/right separation":"Reset to centre")) {value=0}
     }
 }
@@ -1216,6 +1403,7 @@ private struct SaffireFader: View {
     var live: ((Double) -> Void)? = nil
     @State private var dragAnchor: Double?
     @State private var dragValue: Double?
+    @State private var resetting = false
     var body: some View {
         GeometryReader { geometry in
             let height = max(1, geometry.size.height - 28)
@@ -1248,6 +1436,14 @@ private struct SaffireFader: View {
                 .contentShape(Rectangle())
                 .gesture(DragGesture(minimumDistance: 0).onChanged { drag in
                     let span = range.upperBound - range.lowerBound
+                    if dragAnchor == nil, saffireOptionClick() {
+                        // An ⌥-click anywhere on the fader sets 0 dB.
+                        resetting = true
+                        dragAnchor = value
+                        dragValue = nil
+                        value = min(range.upperBound, max(range.lowerBound, 0))
+                    }
+                    if resetting { return }
                     if dragAnchor == nil {
                         let capCenter = (1 - fraction) * height + 14
                         let trackFraction = max(0, min(1, 1 - (drag.startLocation.y - 14) / height))
@@ -1268,8 +1464,10 @@ private struct SaffireFader: View {
                     if let final = dragValue { value = final }
                     dragValue = nil
                     dragAnchor = nil
+                    resetting = false
                 })
         }
+        .help("⌥-click for 0 dB")
         .accessibilityElement().accessibilityLabel("Level")
         .accessibilityValue((dragValue ?? value) <= -60 ? "Muted" : String(format: "%.1f decibels", dragValue ?? value))
         .accessibilityAdjustableAction { direction in

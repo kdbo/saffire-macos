@@ -784,6 +784,16 @@ enum SaffireConsole {
     }
     static func db(_ linear: Double) -> Double { linear > 0 ? max(-60, 20 * log10(linear)) : -60 }
     static func linear(_ db: Double) -> Double { db <= -60 ? 0 : pow(10, min(12, db) / 20) }
+    /// A level typed into a fader's readout ("-6", "+3.5 dB", "-6,5", "-inf"),
+    /// held to `range`; nil when it is not a level.
+    static func typedLevel(_ text: String, range: ClosedRange<Double>) -> Double? {
+        var typed = text.lowercased().replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: ",", with: ".")
+        if typed.hasSuffix("db") { typed.removeLast(2) }
+        if ["-∞", "∞", "-inf", "inf", "off"].contains(typed) { return range.lowerBound }
+        guard let db = Double(typed), db.isFinite else { return nil }
+        return min(range.upperBound, max(range.lowerBound, db))
+    }
     static func shortSource(_ id: UInt8?) -> String {
         guard let id else { return "Unassigned" }
         switch id {

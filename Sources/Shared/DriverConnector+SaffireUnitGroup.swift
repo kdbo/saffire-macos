@@ -1,7 +1,7 @@
 // The Saffire unit group (Dual Unit / FireWire Sync): which unit is the Sync
 // Master, and what the other units lock to. Selectors 84/85 choose and read
 // the master and the members; 86/87 the followers' sync source; 88/89 the
-// combined device; 90 each unit's clock and lock. The driver
+// combined device; 90 each unit's clock and lock; 91/92 a unit's name. The driver
 // forgets both when it restarts, so the app keeps the choice and gives it back
 // whenever it sees the group without it.
 import Foundation
@@ -105,10 +105,87 @@ nonisolated struct SaffireUnitGroupChoice: Equatable, Sendable {
     }
 }
 
+/// A Saffire's name: its DICE nickname, which the driver gives CoreAudio
+/// unless it is the one the unit left the factory with ("Pro40-00b4c7", or the
+/// model alone). The rules follow the driver's SaffireNicknameIsDefault.
+nonisolated enum SaffireNickname {
+    static let maxBytes = 63
+    private static let factoryNames = ["Pro40", "Liquid56", "Pro24", "Pro24DSP", "Pro14", "Pro26",
+                                       "Pro26Tracker", "Saffire"]
+    static func isFactory(_ nickname: String) -> Bool {
+        if nickname.isEmpty { return true }
+        return factoryNames.contains { name in
+            guard nickname.hasPrefix(name) else { return false }
+            let rest = nickname.dropFirst(name.count)
+            return rest.isEmpty || (rest.count == 7 && rest.first == "-" && rest.dropFirst().allSatisfy(\.isHexDigit))
+        }
+    }
+    /// The name a user gave the unit; nil while it has its factory name.
+    static func given(_ nickname: String?) -> String? {
+        guard let nickname, !isFactory(nickname) else { return nil }
+        return nickname
+    }
+    /// What the unit is called again when its name is cleared: its model and
+    /// serial number (GUID bits 0-21), as the factory names it.
+    static func factory(modelId: UInt32, guid: UInt64) -> String {
+        let model: String
+        switch modelId {
+        case 9: model = "Pro14"
+        case 7: model = "Pro24"
+        case 8: model = "Pro24DSP"
+        case 0x12: model = "Pro26"
+        case 5, 0xde: model = "Pro40"
+        case 6: model = "Liquid56"
+        default: model = "Saffire"
+        }
+        return model + String(format: "-%06llx", guid & 0x3fffff)
+    }
+    /// A typed name as the unit can hold it: trimmed, without control
+    /// characters, at most 63 UTF-8 bytes, never cut inside a character.
+    static func sanitized(_ name: String) -> String {
+        var out = ""
+        for character in name.trimmingCharacters(in: .whitespacesAndNewlines)
+            where !character.unicodeScalars.contains(where: { $0.properties.generalCategory == .control }) {
+            guard out.utf8.count + String(character).utf8.count <= maxBytes else { break }
+            out.append(character)
+        }
+        return out.trimmingCharacters(in: .whitespaces)
+    }
+}
+
 extension ASFWDriverConnector {
     enum UnitGroupMethod: UInt32 {
         case setMaster = 84, getState = 85, setSync = 86, getSync = 87
         case setCombined = 88, getCombined = 89, getUnitClock = 90
+        case setNickname = 91, getNickname = 92
+    }
+
+    /// The unit's DICE nickname as the driver holds it; nil from a driver
+    /// without selector 92, or before the unit has been read.
+    func getSaffireNickname(_ guid: UInt64) -> String? {
+        guard isConnected, connection != 0, guid != 0 else { return nil }
+        var input = guid
+        var bytes = [UInt8](repeating: 0, count: 64)
+        var size = bytes.count
+        let status = bytes.withUnsafeMutableBytes { buffer in
+            IOConnectCallMethod(connection, UnitGroupMethod.getNickname.rawValue, &input, 1, nil, 0,
+                                nil, nil, buffer.baseAddress, &size)
+        }
+        guard status == KERN_SUCCESS else { return nil }
+        return String(decoding: bytes.prefix(min(size, bytes.count)), as: UTF8.self)
+    }
+
+    /// Renames the unit. The driver writes the name and then publishes the
+    /// unit's audio device again under it, so its audio stops briefly.
+    func setSaffireNickname(_ guid: UInt64, name: String) -> kern_return_t {
+        guard isConnected, connection != 0, guid != 0 else { return kIOReturnNotReady }
+        let bytes = Array(name.utf8)
+        guard bytes.count <= SaffireNickname.maxBytes else { return kIOReturnBadArgument }
+        var input = guid
+        return bytes.withUnsafeBytes { buffer in
+            IOConnectCallMethod(connection, UnitGroupMethod.setNickname.rawValue, &input, 1,
+                                buffer.baseAddress, bytes.count, nil, nil, nil, nil)
+        }
     }
 
     /// nil without a connection. A driver without selectors 86/87 reports no

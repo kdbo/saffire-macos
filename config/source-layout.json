@@ -158,7 +158,7 @@
     "ASFW/DriverConnector+SaffireUnitGroup.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireUnitGroup.swift",
-      "sha256": "9bb68820e04e3d2192e0af2f38d44e224c3fe6e1862dab095aacea267331b610"
+      "sha256": "9f5d2354d0b11de6b63b4f83a240a0291227de1396ce4050c9d795bd579c86b9"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
@@ -453,7 +453,7 @@
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "87e42c833abb2cf1e62882884a5f6cbbe87bd60346f2cfaedde5470e54e0f497"
+      "sha256": "ed3ba31a66e7610245e23c658e151f07729798e0267fa07a5a10b18b661746d7"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
@@ -578,7 +578,7 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "ecec4e8eda9a9644f29784347e5b4f33494ac09d5cbed1a260c6b1b77a3796dc"
+      "sha256": "55854fcf2b39515ca956f8724385a215c1182a90dd2178dc655a9e81bd677bd2"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
@@ -728,12 +728,12 @@
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
-      "sha256": "546bdf8d7a555348c06254e43d71ecb38b3e5b1676491c348c04b78e031c4c8f"
+      "sha256": "aa3c287011c6466a7cc5466cdf44ceba0cede1ced8e65b33ca90caf2b2e82fdd"
     },
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "cce09782687cf1bb0a97d4dd1ca1a3f702b5cba49153011d3df6dc36e53126c3"
+      "sha256": "8806115262e2a9a8eb8f241c75f61a8a4f5992799c94c0d4c2ae821aa1531740"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",
