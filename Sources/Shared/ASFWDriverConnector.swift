@@ -142,7 +142,8 @@ final class ASFWDriverConnector: ObservableObject {
     /// `connectionQueue` itself. A `sync` there is a self-deadlock and traps with
     /// "dispatch_sync called on queue already owned by current thread".
     private static let connectionQueueKey = DispatchSpecificKey<UInt8>()
-    let serviceName = "ASFWDriver"
+    static let serviceName = "ASFWDriver"
+    let registryEntryID: UInt64?
 
     var notificationPort: IONotificationPortRef?
     var matchedIterator: io_iterator_t = 0
@@ -176,7 +177,8 @@ final class ASFWDriverConnector: ObservableObject {
 
     // MARK: - Initialisation
 
-    init() {
+    init(registryEntryID: UInt64? = nil) {
+        self.registryEntryID = registryEntryID
         connectionQueue.setSpecific(key: Self.connectionQueueKey, value: 1)
         startMonitoring()
     }

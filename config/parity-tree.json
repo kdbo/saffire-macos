@@ -62,7 +62,7 @@
       "type": "blob"
     },
     "ASFW/ASFWDriverConnector.swift": {
-      "blob": "13cc429be148326d2a135ab76315db1a0f9ca991",
+      "blob": "127f813ab40c61bd9cb6008dc70625e9131d0660",
       "mode": "100644",
       "type": "blob"
     },
@@ -172,7 +172,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+Lifecycle.swift": {
-      "blob": "3586210d6d8629810c6ef921421541db3b78fcff",
+      "blob": "1e0e6d9e6074504a0d679e8f1ac11f5a633057ee",
       "mode": "100644",
       "type": "blob"
     },
@@ -202,7 +202,7 @@
       "type": "blob"
     },
     "ASFW/DriverConnector+SaffireUnitGroup.swift": {
-      "blob": "d34d4ef7a57f1d76f4bdaa5879f39b88c4241f19",
+      "blob": "713598499eee028a6c9cbf7ee3bfe9d68b19e4b2",
       "mode": "100644",
       "type": "blob"
     },
@@ -457,7 +457,7 @@
       "type": "blob"
     },
     "ASFW/Models/SaffireAudioSettingsModels.swift": {
-      "blob": "939291964373f514e80d8d195b8f6190ef7add5f",
+      "blob": "8a4ab0e9430d9daa2becb32cbf4dc45c38a93ee1",
       "mode": "100644",
       "type": "blob"
     },
@@ -777,7 +777,7 @@
       "type": "blob"
     },
     "ASFW/Views/SaffireMixerView.swift": {
-      "blob": "002b575bc4aaf42b8cf27ff6e45a9e72c31d70d2",
+      "blob": "29ced1249d6bee81ac9987e1c96095a0f3f6326d",
       "mode": "100644",
       "type": "blob"
     },
@@ -5667,7 +5667,7 @@
       "type": "blob"
     },
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
-      "blob": "6976d196dfdbb262b77fb5ed3370e874f7cb5948",
+      "blob": "2f4ffad18b21bd020c8e90a430eb5770dab0f08d",
       "mode": "100644",
       "type": "blob"
     },

@@ -44,36 +44,40 @@ extension Notification.Name {
 nonisolated final class SaffireAudioDeviceDirectory: @unchecked Sendable {
     static let shared = SaffireAudioDeviceDirectory()
     enum Role: Equatable { case own, groupMaster, follower(master: UInt64) }
-    private let lock = NSLock()
-    private var members: [UInt64] = []
-    private var master: UInt64 = 0
-    private var combined = false
+    private struct Group: Equatable {
+        let members: [UInt64]
+        let master: UInt64
+    }
 
-    func update(members: [UInt64], master: UInt64, combined: Bool) {
+    private let lock = NSLock()
+    private var groups: [UInt64: Group] = [:]
+
+    func update(members: [UInt64], master: UInt64, combined: Bool, registryEntryID: UInt64? = nil) {
+        let key = registryEntryID ?? 0
+        let group = combined && members.count > 1 ? Group(members: members, master: master) : nil
         lock.lock()
-        let changed = self.members != members || self.master != master || self.combined != combined
-        self.members = members
-        self.master = master
-        self.combined = combined
+        let changed = groups[key] != group
+        groups[key] = group
         lock.unlock()
         guard changed else { return }
         let post = { NotificationCenter.default.post(name: .saffireAudioDeviceDirectoryChanged, object: nil) }
         if Thread.isMainThread { post() } else { DispatchQueue.main.async(execute: post) }
     }
 
+    private func group(for guid: UInt64) -> Group? {
+        lock.lock()
+        defer { lock.unlock() }
+        return groups.values.first { $0.members.contains(guid) }
+    }
+
     func role(for guid: UInt64) -> Role {
-        lock.lock(); defer { lock.unlock() }
-        guard combined, members.count > 1, members.contains(guid) else { return .own }
-        return guid == master ? .groupMaster : .follower(master: master)
+        guard let group = group(for: guid) else { return .own }
+        return guid == group.master ? .groupMaster : .follower(master: group.master)
     }
 
     func uid(for guid: UInt64) -> String? {
-        switch role(for: guid) {
-        case .own: return String(format: "ASFW-%016llX", guid)
-        case .groupMaster:
-            lock.lock(); let id = members.min() ?? guid; lock.unlock()
-            return String(format: "ASFW-Saffire-%016llX", id)
-        case .follower: return nil
-        }
+        guard let group = group(for: guid) else { return String(format: "ASFW-%016llX", guid) }
+        guard group.master == guid else { return nil }
+        return String(format: "ASFW-Saffire-%016llX", group.members.min() ?? guid)
     }
 }
