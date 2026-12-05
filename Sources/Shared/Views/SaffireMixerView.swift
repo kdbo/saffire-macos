@@ -538,7 +538,7 @@ struct SaffireMixerView: View {
                 .frame(width: 48, height: 48)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("SAFFIRE").font(.system(size: 11, weight: .bold, design: .rounded)).tracking(3)
+                Text("SAFWIRE").font(.system(size: 11, weight: .bold, design: .rounded)).tracking(3)
                     .foregroundStyle(SaffireTheme.secondary)
                 Text("Control Panel").font(.system(size: 27, weight: .semibold, design: .rounded))
             }
