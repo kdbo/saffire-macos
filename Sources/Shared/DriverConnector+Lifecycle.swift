@@ -30,52 +30,58 @@ extension ASFWDriverConnector {
         monitoringActive = false
     }
 
-    func handleMatched(iterator: io_iterator_t) {
-        while true {
-            let service = IOIteratorNext(iterator)
-            if service == 0 { break }
-            log("Matched service 0x\(String(service, radix: 16))", level: .info)
-
-            IOObjectRetain(service)
-            if currentService != 0 {
-                IOObjectRelease(currentService)
+    static func serviceIdentifiers() -> [UInt64]? {
+        var iterator: io_iterator_t = 0
+        guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceNameMatching(serviceName),
+                                           &iterator) == KERN_SUCCESS else { return nil }
+        defer { IOObjectRelease(iterator) }
+        var identifiers: [UInt64] = []
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            var id: UInt64 = 0
+            if IORegistryEntryGetRegistryEntryID(service, &id) == KERN_SUCCESS {
+                identifiers.append(id)
             }
-            currentService = service
-            openConnectionLocked(to: service, reason: "match notification")
+            IOObjectRelease(service)
+        }
+        return identifiers.sorted()
+    }
+
+    private func matchesService(_ service: io_service_t) -> Bool {
+        guard let registryEntryID else { return true }
+        var id: UInt64 = 0
+        return IORegistryEntryGetRegistryEntryID(service, &id) == KERN_SUCCESS && id == registryEntryID
+    }
+
+    func handleMatched(iterator: io_iterator_t) {
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            if matchesService(service) {
+                openConnectionLocked(to: service, reason: "match notification")
+            }
             IOObjectRelease(service)
         }
     }
 
     func handleTerminated(iterator: io_iterator_t) {
-        var terminationObserved = false
-        while true {
-            let service = IOIteratorNext(iterator)
-            if service == 0 { break }
-            terminationObserved = true
-            log("Service terminated 0x\(String(service, radix: 16))", level: .warning)
+        while case let service = IOIteratorNext(iterator), service != 0 {
+            if currentService != 0, IOObjectIsEqualTo(currentService, service) != 0 {
+                closeConnectionLocked(reason: "Service terminated")
+            }
             IOObjectRelease(service)
         }
-
-        if terminationObserved {
-            closeConnectionLocked(reason: "Service terminated")
-        }
+        if registryEntryID == nil { manualConnectLocked(forceAttempt: false) }
     }
 
     // MARK: - Connection management
 
     func manualConnectLocked(forceAttempt: Bool) {
-        if connection != 0 && !forceAttempt {
-            return
-        }
-
-        let matchingDict = IOServiceNameMatching(serviceName)
-        let service = IOServiceGetMatchingService(kIOMainPortDefault, matchingDict)
+        if connection != 0 && !forceAttempt { return }
+        let matching = registryEntryID.map { IORegistryEntryIDMatching($0) } ?? IOServiceNameMatching(Self.serviceName)
+        let service = IOServiceGetMatchingService(kIOMainPortDefault, matching)
         guard service != 0 else {
             log("ASFWDriver service not found in IORegistry", level: .error)
             lastError = "ASFWDriver service not found"
             return
         }
-
         openConnectionLocked(to: service, reason: "manual connect")
         IOObjectRelease(service)
     }
@@ -95,6 +101,8 @@ extension ASFWDriverConnector {
             return
         }
 
+        IOObjectRetain(service)
+        currentService = service
         connection = newConnection
         lastError = nil
 
@@ -363,7 +371,7 @@ extension ASFWDriverConnector {
         IONotificationPortSetDispatchQueue(port, connectionQueue)
 
         var matched: io_iterator_t = 0
-        let matchDict = IOServiceNameMatching(serviceName)
+        let matchDict = IOServiceNameMatching(Self.serviceName)
         let matchResult = IOServiceAddMatchingNotification(
             port,
             kIOFirstMatchNotification,
@@ -385,7 +393,7 @@ extension ASFWDriverConnector {
         }
 
         var terminated: io_iterator_t = 0
-        let termDict = IOServiceNameMatching(serviceName)
+        let termDict = IOServiceNameMatching(Self.serviceName)
         let termResult = IOServiceAddMatchingNotification(
             port,
             kIOTerminatedNotification,

@@ -246,12 +246,14 @@ extension ASFWDriverConnector {
         return SaffireChannelPrefix.of(guid, members: state.members, models: models)
     }
     private let defaults: UserDefaults
+    private let registryEntryID: UInt64?
     private let queue = DispatchQueue(label: "be.kdbo.saffire.unitgroup")
     private var reading = false
     private weak var connector: ASFWDriverConnector?
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, registryEntryID: UInt64? = nil) {
         self.defaults = defaults
+        self.registryEntryID = registryEntryID
         choice = SaffireUnitGroupChoice(defaults: defaults)
     }
 
@@ -261,7 +263,12 @@ extension ASFWDriverConnector {
 
     func reset() {
         if state != SaffireUnitGroupState() { state = SaffireUnitGroupState() }
-        SaffireAudioDeviceDirectory.shared.update(members: [], master: 0, combined: false)
+        SaffireAudioDeviceDirectory.shared.update(members: [], master: 0, combined: false, registryEntryID: registryEntryID)
+    }
+
+    func detach() {
+        connector = nil
+        reset()
     }
 
     /// Reads the group and gives the driver whatever of the saved choice it lacks.
@@ -271,10 +278,11 @@ extension ASFWDriverConnector {
         guard connector.isConnected else { reset(); return }
         reading = true
         let choice = choice
+        let registryEntryID = registryEntryID
         queue.async { [weak self] in
             var failure: String?
             var state = connector.getSaffireUnitGroup()
-            if var current = state {
+            if var current = state, registryEntryID == nil || current.isGroup {
                 if let combined = choice.pendingCombined(current) {
                     let status = connector.setSaffireCombinedDevice(combined)
                     if status == KERN_SUCCESS { current.combined = combined }
@@ -295,11 +303,12 @@ extension ASFWDriverConnector {
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.reading = false
+                guard self.connector === connector, connector.isConnected else { return }
                 if let state, self.state != state { self.state = state }
                 if self.error != failure { self.error = failure }
                 if let state {
                     SaffireAudioDeviceDirectory.shared.update(members: state.members, master: state.master,
-                                                              combined: state.combined ?? false)
+                                                              combined: state.combined ?? false, registryEntryID: registryEntryID)
                 }
             }
         }

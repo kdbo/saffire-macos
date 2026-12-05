@@ -109,6 +109,15 @@ func IOConnectCallScalarMethod(_ connection: mach_port_t, _ selector: UInt32,
         directory.update(members: [tcd], master: tcd, combined: true)
         assert(directory.uid(for: tcd) == "ASFW-00130E0404C05AF7", "A unit alone is its own device")
 
+        // A refresh or disconnect on one adapter must leave the other bus's group intact.
+        directory.update(members: [jr, tcd], master: tcd, combined: true, registryEntryID: 1)
+        directory.update(members: [0x100, 0x200], master: 0x200, combined: true, registryEntryID: 2)
+        assert(directory.uid(for: tcd) == "ASFW-Saffire-00130E040140B4C7")
+        assert(directory.uid(for: 0x200) == "ASFW-Saffire-0000000000000100")
+        directory.update(members: [], master: 0, combined: false, registryEntryID: 2)
+        assert(directory.uid(for: tcd) == "ASFW-Saffire-00130E040140B4C7")
+        assert(directory.uid(for: 0x200) == "ASFW-0000000000000200")
+
         // What of the saved choice the driver still lacks.
         var choice = SaffireUnitGroupChoice(master: jr, sync: 2)
         assert(choice.pendingMaster(state) == jr && choice.pendingSync(state) == 2)

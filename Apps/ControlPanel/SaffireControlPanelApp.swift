@@ -5,10 +5,8 @@ import Combine
 // Retain shared services without forwarding their high-frequency publications
 // to the entire window. Each leaf subscribes only to the values it presents.
 @MainActor private final class SaffireControlPanelSession:ObservableObject {
-    let connector=ASFWDriverConnector()
     let snapshotCommands=SaffireSnapshotCommandContext()
-    let devices:SaffireHardwareDevices
-    init() {devices=SaffireHardwareDevices(connector:connector)}
+    let devices = SaffireHardwareDevices()
 }
 
 @main
@@ -22,15 +20,13 @@ struct SaffireControlPanelApp: App {
     }
 
     var body: some Scene {
-        let connector=session.connector
         Window("Safwire Control Panel", id: "mixer") {
             VStack(spacing: 0) {
                 if Bundle.main.object(forInfoDictionaryKey: "SaffireUIPreview") as? Bool == true {
                     Text("Interface preview — hardware control requires the signed build")
                         .font(.caption).foregroundStyle(.cyan).padding(.top, 10)
                 }
-                SaffireDriverConnectionBanner(connector:connector)
-                SaffireHardwareDevicesView(connector: connector, selection: session.devices)
+                SaffireHardwareDevicesView(selection: session.devices)
             }
             .background(Color(red: 0.031, green: 0.075, blue: 0.153))
             .frame(minWidth: 1020, minHeight: 760)
@@ -39,7 +35,7 @@ struct SaffireControlPanelApp: App {
         .defaultSize(width: 1420, height: 1000)
         .commands {
             SaffireSnapshotCommands(context: snapshotCommands)
-            SaffireDriverLogCommands(connector: connector)
+            SaffireSelectedDriverLogCommands(devices: session.devices)
             SaffireDeviceCommands(devices: session.devices)
             CommandGroup(replacing: .appInfo) {
                 Button("About Safwire Control Panel") {
@@ -91,8 +87,15 @@ private struct SaffireDeviceCommands: Commands {
         }
     }
 }
+private struct SaffireSelectedDriverLogCommands: Commands {
+    @ObservedObject var devices: SaffireHardwareDevices
+    var body: some Commands {
+        if let connector = devices.statusConnector {
+            SaffireDriverLogCommands(connector: connector)
+        }
+    }
+}
 private struct SaffireHardwareDevicesView: View {
-    let connector: ASFWDriverConnector
     @ObservedObject var selection: SaffireHardwareDevices
     private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
     private var subtitle: String {
@@ -101,10 +104,16 @@ private struct SaffireHardwareDevicesView: View {
         return selection.name(device)
     }
     var body: some View {
-        Group {
-            if let guid = selection.selectedGUID {
-                SaffireMixerView(connector: connector, deviceGUID: guid).id(guid)
-                    .environment(\.saffireUnitGroup, selection.unitGroup)
+        VStack(spacing: 0) {
+            if let connector = selection.statusConnector {
+                SaffireDriverConnectionBanner(connector: connector)
+                    .id(ObjectIdentifier(connector))
+            }
+            if let guid = selection.selectedGUID, let connector = selection.selectedConnector {
+                SaffireMixerView(connector: connector, deviceGUID: guid)
+                    .environment(\.saffireUnitGroup, selection.selectedUnitGroup)
+                    .id(guid)
+                    .id(ObjectIdentifier(connector))
             } else {
                 ContentUnavailableView("Connect a Saffire interface", systemImage: "cable.connector",
                     description: Text("The Control Panel opens the mixer as soon as the interface is detected."))

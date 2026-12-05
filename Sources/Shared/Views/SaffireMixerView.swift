@@ -363,41 +363,99 @@ private struct SaffireMonitorHost<Content:View>:View {
         let model = SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName
         return (givenNames[device.guid] ?? model) + String(format: " · %016llX", device.guid)
     }
-    /// The unit group these devices form; refreshed with them.
+    private struct Bus {
+        let connector: ASFWDriverConnector
+        let group: SaffireUnitGroupSettings
+    }
+
+    /// The Diagnostics view uses the connector from its own window.
     let unitGroup = SaffireUnitGroupSettings()
-    private let connector: ASFWDriverConnector
+    private let connector: ASFWDriverConnector?
+    private var buses: [UInt64: Bus] = [:]
+    @Published private var deviceServices: [UInt64: UInt64] = [:]
+    @Published private(set) var availableServices: [UInt64] = []
     private let queue = DispatchQueue(label: "be.kdbo.saffire.devices")
     private var reading = false
-    init(connector: ASFWDriverConnector) { self.connector = connector }
+
+    init(connector: ASFWDriverConnector? = nil) { self.connector = connector }
+
+    var selectedService: UInt64? { selectedGUID.flatMap { deviceServices[$0] } }
+    var selectedConnector: ASFWDriverConnector? {
+        selectedService.flatMap { buses[$0]?.connector }
+    }
+    var statusConnector: ASFWDriverConnector? {
+        selectedConnector ?? availableServices.first.flatMap { buses[$0]?.connector }
+    }
+    var selectedUnitGroup: SaffireUnitGroupSettings? {
+        selectedService.flatMap { buses[$0]?.group }
+    }
+
     func refresh() {
-        unitGroup.refresh(connector)
         guard !reading else { return }
-        guard connector.isConnected else { devices = []; return }
+        if let connector {
+            buses[0] = Bus(connector: connector, group: unitGroup)
+        } else if let identifiers = ASFWDriverConnector.serviceIdentifiers() {
+            for id in Set(buses.keys).subtracting(identifiers) {
+                buses.removeValue(forKey: id)?.group.detach()
+            }
+            for id in identifiers where buses[id] == nil {
+                buses[id] = Bus(connector: ASFWDriverConnector(registryEntryID: id),
+                                group: SaffireUnitGroupSettings(registryEntryID: id))
+            }
+        }
+
+        let services = buses.keys.sorted()
+        if availableServices != services { availableServices = services }
+        let connections = services.compactMap { id -> (UInt64, ASFWDriverConnector)? in
+            guard let bus = buses[id] else { return nil }
+            bus.group.refresh(bus.connector)
+            return bus.connector.isConnected ? (id, bus.connector) : nil
+        }
+        let previous = Dictionary(grouping: devices) { deviceServices[$0.guid] ?? 0 }
         reading = true
-        let connector = connector
         queue.async { [weak self] in
-            let devices = (connector.getDiscoveredDevices(reportActivity: false) ?? []).filter {
-                $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
-            }.sorted { $0.guid < $1.guid }
+            let discovered = connections.map { id, connector in
+                let devices = connector.getDiscoveredDevices(reportActivity: false) ?? previous[id] ?? []
+                return (id, devices.filter {
+                    $0.vendorId == 0x130e && SaffireHardwareModel.find($0.modelId) != nil
+                })
+            }
             DispatchQueue.main.async {
                 guard let self else { return }
                 self.reading = false
-                if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
-                let saved = SaffireUnitNames.load()
-                let givenNames = saved.filter { guid, _ in devices.contains { $0.guid == guid } }
-                if self.givenNames != givenNames { self.givenNames = givenNames }
-                let names = Dictionary(devices.map { device in
-                    (device.guid, givenNames[device.guid] ?? (SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName)
-                        + String(format: " · %06llX", device.guid & 0xffffff))
-                }, uniquingKeysWith: { first, _ in first })
-                let models = Dictionary(devices.map { ($0.guid, $0.modelId) }, uniquingKeysWith: { first, _ in first })
-                if self.unitGroup.models != models { self.unitGroup.models = models }
-                if self.unitGroup.names != names { self.unitGroup.names = names }
-                if !devices.contains(where: { $0.guid == self.selectedGUID }) {
-                    self.selectedGUID = devices.first?.guid
-                }
+                self.updateDevices(discovered)
             }
         }
+    }
+
+    private func updateDevices(_ discovered: [(UInt64, [FWDeviceInfo])]) {
+        let saved = SaffireUnitNames.load()
+        var services: [UInt64: UInt64] = [:]
+        var devices: [FWDeviceInfo] = []
+        for (id, busDevices) in discovered {
+            guard let group = buses[id]?.group else { continue }
+            var names: [UInt64: String] = [:]
+            var models: [UInt64: UInt32] = [:]
+            for device in busDevices {
+                let guid = device.guid
+                if services[guid] == nil {
+                    services[guid] = id
+                    devices.append(device)
+                }
+                let model = SaffireHardwareModel.find(device.modelId)?.name ?? device.modelName
+                names[guid] = saved[guid] ?? (model + String(format: " · %06llX", guid & 0xffffff))
+                models[guid] = device.modelId
+            }
+            if group.models != models { group.models = models }
+            if group.names != names { group.names = names }
+        }
+        devices.sort { $0.guid < $1.guid }
+        let names = saved.filter { services[$0.key] != nil }
+        if givenNames != names { givenNames = names }
+        if deviceServices != services { deviceServices = services }
+        if self.devices.map(\.guid) != devices.map(\.guid) { self.devices = devices }
+        let nextSelection = selectedGUID.flatMap { services[$0] == nil ? nil : $0 } ?? devices.first?.guid
+        if selectedGUID != nextSelection { selectedGUID = nextSelection }
     }
 }
 
