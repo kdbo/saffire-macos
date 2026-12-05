@@ -20,6 +20,16 @@
 - [ ] Test long playback/capture sessions and recovery after disconnect.
 - [ ] Validate multi-stream devices on physical hardware.
 
+## Control Panel
+
+- [ ] Keep the mixer summary line ("N mixer slots · Analogue: X · ADAT: X · S/PDIF: X · DAW: X")
+  above the channel strips: on some screens it is drawn over the strips. Possibly resolution or
+  window-height related; the strip row has a fixed height of 390 (SaffireMixerView.swift, ~line 642).
+- [ ] End an inline edit (level readout, unit or channel name) when the user clicks anywhere outside
+  the field, not only on Return, Escape or another edit field. Clicking a non-focusable area does
+  not take focus away, so the field stays open (SaffireLevelField, SaffireNameField and
+  SaffireDeviceNameField in SaffireMixerView.swift).
+
 ## Development
 
 - [x] Restore Saffire idle FW LED enable in the ASFW 0.6 lifecycle, with verified handoff before audio/clock work and cancellation on reset/teardown.
