@@ -4,7 +4,7 @@ import AppKit
 @main
 struct SaffireDriverInstallerApp: App {
     var body: some Scene {
-        Window("Saffire Driver Installer", id: "installer") {
+        Window("Safwire Driver Installer", id: "installer") {
             DriverInstallerView()
         }
         .defaultSize(width: 580, height: 440)
@@ -28,12 +28,12 @@ private struct DriverInstallerView: View {
                 Image(nsImage: NSApplication.shared.applicationIconImage)
                     .resizable().frame(width: 76, height: 76)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Saffire Driver Installer").font(.title2.bold())
+                    Text("Safwire Driver Installer").font(.title2.bold())
                     if let releaseVersion { Text(releaseVersion).foregroundStyle(.cyan) }
                     Text("Driver build \(build)").font(.caption).foregroundStyle(.secondary)
                 }
             }
-            Text("Install or update the Saffire driver, then use Saffire Control Panel to mix and route your audio.")
+            Text("Install or update the Safwire driver, then use Safwire Control Panel to mix and route your audio.")
             if preview {
                 Label("Interface preview — driver installation is disabled.", systemImage: "eye")
                     .foregroundStyle(.cyan)
@@ -47,7 +47,7 @@ private struct DriverInstallerView: View {
             }
             .disabled(busy || preview)
             Divider()
-            Button("Open Saffire Control Panel") { openControlPanel() }
+            Button("Open Safwire Control Panel") { openControlPanel() }
             Text("Keep this installer in Applications to manage future driver updates.")
                 .font(.caption).foregroundStyle(.secondary)
         }
@@ -55,7 +55,7 @@ private struct DriverInstallerView: View {
         .foregroundStyle(.white)
         .background(Color(red: 0.031, green: 0.075, blue: 0.153))
         .preferredColorScheme(.dark)
-        .confirmationDialog("Remove the Saffire driver?", isPresented: $confirmRemoval) {
+        .confirmationDialog("Remove the Safwire driver?", isPresented: $confirmRemoval) {
             Button("Remove Driver", role: .destructive) { perform(removing: true) }
         } message: {
             Text("Audio using this driver will stop. You can reinstall it using this app.")
@@ -67,7 +67,7 @@ private struct DriverInstallerView: View {
         let app = Bundle.main.bundleURL.resolvingSymlinksInPath()
         let folders = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
         guard folders.contains(where: { app.path.hasPrefix($0.resolvingSymlinksInPath().path + "/") }) else {
-            status = "Copy Saffire Driver Installer to Applications and open that copy before installing."
+            status = "Copy Safwire Driver Installer to Applications and open that copy before installing."
             return
         }
         busy = true
@@ -90,9 +90,9 @@ private struct DriverInstallerView: View {
     }
 
     private func openControlPanel() {
-        let app = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("Saffire Control Panel.app")
+        let app = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent("Safwire Control Panel.app")
         guard FileManager.default.fileExists(atPath: app.path) else {
-            status = "Copy Saffire Control Panel.app to the same Applications folder as this installer."
+            status = "Copy Safwire Control Panel.app to the same Applications folder as this installer."
             return
         }
         NSWorkspace.shared.open(app)

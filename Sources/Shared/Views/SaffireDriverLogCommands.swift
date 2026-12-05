@@ -32,7 +32,7 @@ struct SaffireDriverLogCommands:Commands {
             defer {running=false}
             do {
                 guard connector.isConnected,let text=await collect(connector) else {
-                    throw CocoaError(.fileReadUnknown,userInfo:[NSLocalizedDescriptionKey:"The driver log could not be read. Make sure the Saffire driver is running and try again."])
+                    throw CocoaError(.fileReadUnknown,userInfo:[NSLocalizedDescriptionKey:"The driver log could not be read. Make sure the Safwire driver is running and try again."])
                 }
                 try Data(text.utf8).write(to:url,options:.atomic)
             } catch {
@@ -59,7 +59,7 @@ struct SaffireDriverLogCommands:Commands {
             cursor=page.nextSequence
         }
         let header=[
-            "# Saffire driver log ring",
+            "# Safwire driver log ring",
             "# savedUTC=\(Date().ISO8601Format()) records=\(records.count) oldest=\(stats.oldestSequence) latest=\(stats.latestSequence)",
             "# emitted=\(stats.totalEmitted) dropped=\(stats.droppedRecords) capacity=\(stats.capacityRecords)",
             "# timestamps are seconds of host uptime"

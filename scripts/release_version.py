@@ -23,7 +23,7 @@ def release_info(root=ROOT):
         raise ValueError('Release/build identifier exceeds the driver version field (31 characters)')
     return dict(version=version, build=build, driver_version=driver_version, channel='beta',
                 marketing_version='.'.join(str(int(n)) for n in match.groups()[:3]),
-                artifact_name=f'Saffire-{version}.dmg')
+                artifact_name=f'Safwire-{version}.dmg')
 
 
 def diagnostic_info(build, root=ROOT):

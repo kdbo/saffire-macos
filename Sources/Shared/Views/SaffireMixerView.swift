@@ -511,7 +511,7 @@ struct SaffireMixerView: View {
         .tint(SaffireTheme.accent)
         .toggleStyle(SaffireLEDStyle())
         .preferredColorScheme(.dark)
-        .navigationTitle("Saffire Control Panel")
+        .navigationTitle("Safwire Control Panel")
         .saffireSnapshotEditor(viewModel)
         .onAppear { viewModel.startAutoRefresh() }
         .onDisappear { viewModel.stopAutoRefresh() }

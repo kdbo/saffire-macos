@@ -78,7 +78,7 @@ struct ModernContentView: View {
         case loggingSettings = "Logging Settings"
         case mcpSettings = "MCP Control"
         case audio = "Core Audio"
-        case saffire = "Saffire Control Panel"
+        case saffire = "Safwire Control Panel"
         case duet = "Duet"
         case diagnostics = "1394 Diagnostics"
         case diceReport = "DICE Report"

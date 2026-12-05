@@ -23,7 +23,7 @@ struct SaffireControlPanelApp: App {
 
     var body: some Scene {
         let connector=session.connector
-        Window("Saffire Control Panel", id: "mixer") {
+        Window("Safwire Control Panel", id: "mixer") {
             VStack(spacing: 0) {
                 if Bundle.main.object(forInfoDictionaryKey: "SaffireUIPreview") as? Bool == true {
                     Text("Interface preview — hardware control requires the signed build")
@@ -42,7 +42,7 @@ struct SaffireControlPanelApp: App {
             SaffireDriverLogCommands(connector: connector)
             SaffireDeviceCommands(devices: session.devices)
             CommandGroup(replacing: .appInfo) {
-                Button("About Saffire Control Panel") {
+                Button("About Safwire Control Panel") {
                     NSApplication.shared.orderFrontStandardAboutPanel(options: [.applicationVersion: releaseVersion])
                 }
             }
@@ -61,10 +61,10 @@ private struct SaffireDriverConnectionBanner:View {
         Group {
             if !connected {
                 HStack(spacing:10) {
-                    Label("Waiting for the Saffire driver",systemImage:"cable.connector")
+                    Label("Waiting for the Safwire driver",systemImage:"cable.connector")
                     Spacer()
                     Button("Reconnect") {connector.connect(forceAttempt:true)}
-                        .help(connector.lastError ?? "Connect to the installed Saffire driver")
+                        .help(connector.lastError ?? "Connect to the installed Safwire driver")
                 }.font(.caption).padding(.horizontal,22).padding(.vertical,10)
                     .foregroundStyle(SaffireTheme.secondary)
             }

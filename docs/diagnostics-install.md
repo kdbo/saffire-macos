@@ -6,7 +6,7 @@ or DMG as a fallback. System Integrity Protection stays enabled.
 
 ## Replace an existing installation
 
-1. Quit the diagnostic app, Saffire Driver Installer and audio applications.
+1. Quit the diagnostic app, Safwire Driver Installer and audio applications.
 2. Extract the ZIP. Open Terminal in the extracted directory containing
    `ASFW.app` and `install.sh`.
 3. Copy the new app to a temporary staging directory and verify its signature:

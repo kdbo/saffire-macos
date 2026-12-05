@@ -235,7 +235,7 @@ targets:
         codeSign: false
     settings:
       base:
-        PRODUCT_NAME: Saffire Driver Installer
+        PRODUCT_NAME: Safwire Driver Installer
         ARCHS: "x86_64 arm64"
         PRODUCT_BUNDLE_IDENTIFIER: be.kdbo.saffire
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -246,7 +246,7 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Saffire Driver Installer
+        INFOPLIST_KEY_CFBundleDisplayName: Safwire Driver Installer
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: "0.3.0"
@@ -309,7 +309,7 @@ targets:
       - path: ASFW/Views/SaffireMixerView.swift
     settings:
       base:
-        PRODUCT_NAME: Saffire Control Panel
+        PRODUCT_NAME: Safwire Control Panel
         ARCHS: "x86_64 arm64"
         PRODUCT_BUNDLE_IDENTIFIER: be.kdbo.saffire.controlpanel
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -320,7 +320,7 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Saffire Control Panel
+        INFOPLIST_KEY_CFBundleDisplayName: Safwire Control Panel
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
         HEADER_SEARCH_PATHS:
           - "$(inherited)"

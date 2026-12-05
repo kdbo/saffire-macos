@@ -17,7 +17,7 @@ import distribution_signing
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_ID = 'be.kdbo.saffire.controlpanel'
-APP_NAME = 'Saffire Control Panel.app'
+APP_NAME = 'Safwire Control Panel.app'
 
 
 def validate_app(app, build):
@@ -77,7 +77,7 @@ def main():
         except ValueError as error:
             parser.error(str(error))
     suffix = 'UI-preview' if args.ui_preview else ('developer-id' if args.developer_id else 'development')
-    name = f'Saffire-Control-Panel-{release["version"]}-build{args.build}-{suffix}'
+    name = f'Safwire-Control-Panel-{release["version"]}-build{args.build}-{suffix}'
     destination = ROOT/'artifacts'/name
     archive = destination.parent / (destination.name + '.zip')
     if destination.exists() or archive.exists(): parser.error('Output exists; increment the pinned version/build pair')
@@ -112,12 +112,12 @@ def main():
         (package/'SOURCE-SHA256.json').write_text(json.dumps(metadata,indent=2)+'\n')
         note = ('UI PREVIEW: this ad-hoc build does not carry the restricted DriverKit user-client entitlement.\n'
                 'Use it to inspect the standalone window and icon. Device control requires a signed build.\n\n') if args.ui_preview else (
-                    'Developer ID-signed standalone Saffire Control Panel. This ZIP has not been submitted for notarization.\n\n'
-                    if args.developer_id else 'Development-signed standalone Saffire Control Panel. Not a notarized public release.\n\n')
-        (package/'READ-ME.txt').write_text(f'Saffire Control Panel {release["version"]} (build {args.build})\n\n'+note+
-            'Install separately: drag Saffire Control Panel.app to Applications (or ~/Applications), then open it.\n'
-            'The Saffire driver must already be installed and enabled with Saffire Driver Installer.\n'
-            'Keep Saffire Driver Installer installed; this package does not replace or reinstall the driver.\n'
+                    'Developer ID-signed standalone Safwire Control Panel. This ZIP has not been submitted for notarization.\n\n'
+                    if args.developer_id else 'Development-signed standalone Safwire Control Panel. Not a notarized public release.\n\n')
+        (package/'READ-ME.txt').write_text(f'Safwire Control Panel {release["version"]} (build {args.build})\n\n'+note+
+            'Install separately: drag Safwire Control Panel.app to Applications (or ~/Applications), then open it.\n'
+            'The Safwire driver must already be installed and enabled with Safwire Driver Installer.\n'
+            'Keep Safwire Driver Installer installed; this package does not replace or reinstall the driver.\n'
             'The mixer uses its own window and Dock icon.\n\n'
             'On macOS 15 Sequoia and earlier, Apple\'s own FireWire driver claims the Thunderbolt to FireWire adapter\n'
             'when it is connected while the Mac starts up. If the Control Panel keeps showing "Waiting for the Saffire\n'
