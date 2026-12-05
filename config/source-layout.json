@@ -13,12 +13,12 @@
     "ASFW/ASFWApp.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ASFWApp.swift",
-      "sha256": "092199e04f99b92aaccad3027febe6361cb8b8f4a56117a515ef6343b326c973"
+      "sha256": "565bed4b2d4f2a617f68046de1115d7a1eb95ce996d971d9e0714663fa0fb00b"
     },
     "ASFW/ASFWDriverConnector.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ASFWDriverConnector.swift",
-      "sha256": "4e87426e3b4e802ac61b0aa551936c76bf759101f0d3d14ab016f6a8c797a61c"
+      "sha256": "9b53d2447528454b01ba0dba7910974893058ff2296b221a0e3a57ba09c29e51"
     },
     "ASFW/App.entitlements": {
       "mode": "100644",
@@ -48,7 +48,7 @@
     "ASFW/CoreAudio/SaffireSampleRateObserver.swift": {
       "mode": "100644",
       "path": "Sources/Shared/CoreAudio/SaffireSampleRateObserver.swift",
-      "sha256": "7e31644998be13cca28b266cc473c82c7a9c5eae25fde2f2edf3a29a6d5df863"
+      "sha256": "442966baf93442adabc22e2406e24fedec7f91d2ba7a15a934a8a697585e2ac2"
     },
     "ASFW/DVCaptureAtomics.c": {
       "mode": "100644",
@@ -95,10 +95,15 @@
       "path": "Apps/Diagnostics/DriverConnector+DVCapture.swift",
       "sha256": "0494aa14c017236e9e2dc6e2082947b696629d5c2436fe0e598a2fd601b4686b"
     },
+    "ASFW/DriverConnector+Dcp.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+Dcp.swift",
+      "sha256": "0c138352e25b055636294a434806155b3a6f0f6e3939f258c16238c9eb43aad7"
+    },
     "ASFW/DriverConnector+Dice.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Dice.swift",
-      "sha256": "d99326a302116da697615103e0819c26a9ec77364b28012e178a4c27fc529e8b"
+      "sha256": "6f28c7b480e1f5ccec09973c388afef36fab2f6f55494bb4cef38b97eb5f7482"
     },
     "ASFW/DriverConnector+Discovery.swift": {
       "mode": "100644",
@@ -123,7 +128,7 @@
     "ASFW/DriverConnector+Lifecycle.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Lifecycle.swift",
-      "sha256": "b232fb554fa7be9947ec54a3aaf98762d6ce8cc1eb1222f7ebf2098b10c4372b"
+      "sha256": "945a150a4d7601c4a5d303eab5b99378f6fa87e3bd2270d8c3722bc7f486e890"
     },
     "ASFW/DriverConnector+LogRing.swift": {
       "mode": "100644",
@@ -138,17 +143,32 @@
     "ASFW/DriverConnector+Saffire.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+Saffire.swift",
-      "sha256": "86ecf6209cc46ea8060a22bb4ba988816fb40842e506da74e8ab060270463507"
+      "sha256": "d1ea6d77a70c92a16c003934a3db53af90393b71daea237d797abed3f2b26d16"
     },
     "ASFW/DriverConnector+SaffireDSP.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnector+SaffireDSP.swift",
-      "sha256": "339794eaf46db3cc4ca50042dc84e48bb066ef73aab8330c63b4e19101d28f2e"
+      "sha256": "122ae9207ccc4d9aec355d3aafe4659c0e5babc94a9e01afc1faa913811a4fdb"
+    },
+    "ASFW/DriverConnector+SaffireDcp.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+SaffireDcp.swift",
+      "sha256": "2e3425e0ce8f04f6eedba27b668921fc9e3a283db941677436276d65d6a8a333"
+    },
+    "ASFW/DriverConnector+SaffireUnitGroup.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnector+SaffireUnitGroup.swift",
+      "sha256": "04d8f280c8ac83b724fb71520b2576e7aa71a7c4330c2f82a191f1c82fc0d8de"
     },
     "ASFW/DriverConnector+Status.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/DriverConnector+Status.swift",
-      "sha256": "16de397db0c74db86be1022554d3d9c3b3d0abf526595687496be5c0c5c4b7e8"
+      "sha256": "aba618692ae76c810733c5dcf5dbcc350011023a43f7518f68600c40af778e52"
+    },
+    "ASFW/DriverConnectorAsyncMessage.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverConnectorAsyncMessage.swift",
+      "sha256": "d630c1226ab9721aea08383f7bea9023a2ecd7ee5b8e9e8577a17d870ec50925"
     },
     "ASFW/DriverConnectorErrorState.swift": {
       "mode": "100644",
@@ -158,7 +178,7 @@
     "ASFW/DriverConnectorLogStore.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverConnectorLogStore.swift",
-      "sha256": "51f94b8c1ec384782193b986c1647f69b863deb11bd90ec51563fb04c9586055"
+      "sha256": "4fd1a9c92812ebd6c42bf2f5ce9ae76474837f79bf2d51da1924cc26e77d994b"
     },
     "ASFW/DriverConnectorTransport.swift": {
       "mode": "100644",
@@ -173,12 +193,17 @@
     "ASFW/DriverInstallManager.swift": {
       "mode": "100644",
       "path": "Sources/Shared/DriverInstallManager.swift",
-      "sha256": "66a2bab1c2219eac55690ab5900441576dab9aae77474177e16c01b3e85338c2"
+      "sha256": "1d3587b9e8e232a452fcff943741c069e7fd6d5dcec9af7297e0f0d59dd4a7d5"
     },
     "ASFW/DriverModels.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/DriverModels.swift",
       "sha256": "0a42968ae0d91b64a3de1405d20cac5fb9fbde9b3510092e78ffc71091e97c40"
+    },
+    "ASFW/DriverTransactionCompletions.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/DriverTransactionCompletions.swift",
+      "sha256": "51c424a8c2c8f67cdbd1cff3c2272a3294ffc5bf956d957783594fd1f845e98e"
     },
     "ASFW/Item.swift": {
       "mode": "100644",
@@ -388,57 +413,62 @@
     "ASFW/Models/SaffireAudioSettingsModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireAudioSettingsModels.swift",
-      "sha256": "ca4a2a9e7a0b3a7b3e87ea85972d615263e1c0e0c4357e5e43080f6e03cb0698"
+      "sha256": "ed1d8bce0ecc2031e6fb05c37f55533b06d69e68202734c185e34e9ce06f31c6"
     },
     "ASFW/Models/SaffireDSPMath.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireDSPMath.swift",
-      "sha256": "d322b703d8d219414249032c2039774f057064358ddb16da038adc947353c92b"
+      "sha256": "09267d1c7787a05fdf8754971e9ea72464cd559841ce13084c362a8b5606feb7"
+    },
+    "ASFW/Models/SaffireDcp.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Models/SaffireDcp.swift",
+      "sha256": "253cb4ed0a59433da655580297b66f13b08415fb6d57cf90306cf831038ffd19"
     },
     "ASFW/Models/SaffireEffectsCodec.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsCodec.swift",
-      "sha256": "752c652281d1a3186e12df0847e5d684dff944b22339be6f959a5068e0e182e9"
+      "sha256": "80647b129b47d599770b30ae12b9e7bf6d1e206a6fabbdb4d9de1d46882e9d34"
     },
     "ASFW/Models/SaffireEffectsModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsModels.swift",
-      "sha256": "c1f777d43f0132463327de4fc4f48cca72070ff6855fc37e92f8fcecbff63dd6"
+      "sha256": "41836b8a52a9f7c9cf0a830e83f9d69548ac67de5ae53db50a2adcd98f093e3d"
     },
     "ASFW/Models/SaffireEffectsSnapshot.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsSnapshot.swift",
-      "sha256": "cb6ae66bd131d29948e444ac122912b928bf1942bdcd97875f4668d319900e93"
+      "sha256": "7d8cfb7c4feb0d32444851c4f52556ba9f8971b458ceff9f753ddbaf7e1244bd"
     },
     "ASFW/Models/SaffireEffectsStore.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireEffectsStore.swift",
-      "sha256": "78cb7765ae05c0a727ff03d1b78e261bd848510542fb2bc51e08628caae7a34f"
+      "sha256": "9707ccf8b5b5cd0a638f76717aa48233e9c9a31f1d15b33234c9004fc2624c37"
     },
     "ASFW/Models/SaffireLiveGain.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireLiveGain.swift",
-      "sha256": "f7e177dba82e320ca04d2471fd991b005a226dad486de4d85e6c2ce666bcb2c9"
+      "sha256": "c766223a0f9b7b021f2c2d385a9b6163986a8b229d50ddf0efa29faf27fa687a"
     },
     "ASFW/Models/SaffireMixerModels.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireMixerModels.swift",
-      "sha256": "b4692f4951425bed81d031450526c078049c5d9d22c9c3856c78273a2a3c01b8"
+      "sha256": "ed3ba31a66e7610245e23c658e151f07729798e0267fa07a5a10b18b661746d7"
     },
     "ASFW/Models/SaffireModelCatalog.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireModelCatalog.swift",
-      "sha256": "82906572345ba259db5c1aa06f0c07c2f511e141d0ead6f2524e8a30c8ec1036"
+      "sha256": "eb74fd66c5b24c7a390fa4b05e4bd1dcc16b4ccc1f58948b09742d3950a3dbe2"
     },
     "ASFW/Models/SaffirePFLSession.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffirePFLSession.swift",
-      "sha256": "d3c9e4cd2a88b7bb0060c6bf5c5fa23e9a6d03cd7d84db743edcfb0503ddce7a"
+      "sha256": "3402f7209f84922676278aa70dba314f6c367dc9030a45c6a51bc57b75e5afd2"
     },
     "ASFW/Models/SaffireSnapshotFile.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireSnapshotFile.swift",
-      "sha256": "642c556aafa3f0b443c4cea9372e0731a6ee4f14eb2b64d9300fe4aaa057363c"
+      "sha256": "0e0c9a55452dd992cc0f2a3ed90796e25687d90f7a8859db75979373f6b812ea"
     },
     "ASFW/Models/SaffireSnapshotSignals.swift": {
       "mode": "100644",
@@ -448,7 +478,7 @@
     "ASFW/Models/SaffireVRMLibrary.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Models/SaffireVRMLibrary.swift",
-      "sha256": "6288ca7fa4a82a7fbe00662297d5a2a75208b1d67bfc2d2ebab1c6e216f3e2ec"
+      "sha256": "3d5d55eeb93341e812d7739c297717ce99583401ddc843a41dceb74f31f6548f"
     },
     "ASFW/ViewModels/ASFWDiagnosticsClient.swift": {
       "mode": "100644",
@@ -468,7 +498,7 @@
     "ASFW/ViewModels/DebugViewModel.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/DebugViewModel.swift",
-      "sha256": "ba5c793b95141bc2eeea35c53f38a1c95bd72aff36bde91156a5ec2bb1566ac4"
+      "sha256": "31ec1376d5dff7ce9958ae4d6d6a6d06591e3a9e1c2e4b1385f79ffb0c09aa77"
     },
     "ASFW/ViewModels/DiagnosticsReport.swift": {
       "mode": "100644",
@@ -478,7 +508,7 @@
     "ASFW/ViewModels/DiagnosticsStore.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/DiagnosticsStore.swift",
-      "sha256": "3f6cfdb1aa24575d08d55715b971d8727b401e5aef483a68a1c76e546076779f"
+      "sha256": "ca6fb850cde4ba1cf52d900f1a93cea6cc8f212fec5e1996a66592ec8e298664"
     },
     "ASFW/ViewModels/DiagnosticsTextFormatter+Bus.swift": {
       "mode": "100644",
@@ -528,7 +558,7 @@
     "ASFW/ViewModels/DriverViewModel.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/DriverViewModel.swift",
-      "sha256": "3f7dde533a106709630e6d92155a4a377440afbd4a95bff2dc267f98d09d12bc"
+      "sha256": "d9aaf03062b197cdc7acc86f03edbee99bf1bc3dd0033e5477c42578713c9cad"
     },
     "ASFW/ViewModels/DuetControlViewModel.swift": {
       "mode": "100644",
@@ -548,12 +578,12 @@
     "ASFW/ViewModels/SaffireMixerViewModel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/ViewModels/SaffireMixerViewModel.swift",
-      "sha256": "1d82836f980acea7dc0042fdf5c14bb7013cf40ed5ae54a8dfb1093a2fce99cc"
+      "sha256": "03777c72a87025c7ddf438f3a74a34fe4655a263a005050a8c755e3bd6905901"
     },
     "ASFW/ViewModels/TopologyViewModel.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/ViewModels/TopologyViewModel.swift",
-      "sha256": "fd4c22c1619fc5facbd4de9554642dff3288b0a956d2fdff0006271142c37704"
+      "sha256": "36eb0f44cb499c261747dd8ae138c0609829e07cb479ff4e5959d69af648bf56"
     },
     "ASFW/Views/AVCCommandView.swift": {
       "mode": "100644",
@@ -588,7 +618,7 @@
     "ASFW/Views/CommandsView.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/Views/CommandsView.swift",
-      "sha256": "7833c6096bcb87973eb1e8e0533dfe1401775e482327857551f08180bdb94e4f"
+      "sha256": "9a37e28ecd4bcd99cbbf10cd2adb5f5865a6ff7eecd74d4cfb9c2f8c88115434"
     },
     "ASFW/Views/CompareSwapView.swift": {
       "mode": "100644",
@@ -653,7 +683,7 @@
     "ASFW/Views/ModernContentView.swift": {
       "mode": "100644",
       "path": "Apps/Diagnostics/Views/ModernContentView.swift",
-      "sha256": "9e157e183f054d5fc80d95f96b0efdf2016fbe2ab6b7bae2b5b948f1d38f8bbc"
+      "sha256": "8f57e27386113b17dbe62d2aa051f3bcf6835fb0ef107ad664dc70564642c284"
     },
     "ASFW/Views/Modifiers/BoundedPlaceholder.swift": {
       "mode": "100644",
@@ -688,17 +718,22 @@
     "ASFW/Views/SaffireDSPPanel.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireDSPPanel.swift",
-      "sha256": "9f93fbe7c71fc9728a94e986e938c357c31f049913499640d537e46859d887b1"
+      "sha256": "854778d5a80d65b6a63626f08dff6b56fe17e2e40aa27b2242a7afb6f55ccaba"
+    },
+    "ASFW/Views/SaffireDriverLogCommands.swift": {
+      "mode": "100644",
+      "path": "Sources/Shared/Views/SaffireDriverLogCommands.swift",
+      "sha256": "32e3408072011a3a6ebc33ea2e4a363b8925cacacd4e3633353b6599525f8bf4"
     },
     "ASFW/Views/SaffireEffectsControls.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireEffectsControls.swift",
-      "sha256": "b699e8e63eea57783306f53c6450ffca32a0be532e9f9f89805a11ef2fe4f6cf"
+      "sha256": "aa3c287011c6466a7cc5466cdf44ceba0cede1ced8e65b33ca90caf2b2e82fdd"
     },
     "ASFW/Views/SaffireMixerView.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireMixerView.swift",
-      "sha256": "4e5226364c36384ad589a363454c592fc6843db90df6a5961a4ae30884d65a04"
+      "sha256": "d8439680c84bc718fdd3c4f966124a98d008c8c74a6c345e7108f04116a0e93c"
     },
     "ASFW/Views/SaffireMonitorHelp.swift": {
       "mode": "100644",
@@ -708,7 +743,7 @@
     "ASFW/Views/SaffireSnapshotCommands.swift": {
       "mode": "100644",
       "path": "Sources/Shared/Views/SaffireSnapshotCommands.swift",
-      "sha256": "75b0a452b57a6d4296839f8277e0065a5f25e00894d44ca550aefa144561ffee"
+      "sha256": "58bd9d20dc073923ff5536a8df4d641fe72f04d7869df15e14a58a173f44aee9"
     },
     "ASFW/Views/SelfIDDetailView.swift": {
       "mode": "100644",
@@ -743,7 +778,7 @@
     "ASFWDriver/Info.plist": {
       "mode": "100644",
       "path": "build-support/ASFWDriver/Info.plist",
-      "sha256": "6155246a4852ff87ada152dcd8ae389cd0a3f24e353a6fe08de18bb231aa1f78"
+      "sha256": "a614d4ebfb4f20b97f3e7b4d7b1081397812b647dfe67beea549f88cc18ee30b"
     },
     "ASFWTests/ASFWCapabilitiesTests.swift": {
       "mode": "100644",
@@ -958,12 +993,12 @@
     "SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel.png": {
       "mode": "100644",
       "path": "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel.png",
-      "sha256": "9eb278ecf89fd5a3af3c0faed1de52a62a922c1abfd99f9008780147fd15d5c5"
+      "sha256": "89fabbdb7a44816a0d92cb1eea996d17769cd0b7518e7e718b3fc38ebb52b231"
     },
     "SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel@2x.png": {
       "mode": "100644",
       "path": "Resources/Branding/SaffireBranding.xcassets/SaffireControlPanelMark.imageset/SaffireControlPanel@2x.png",
-      "sha256": "a66526ef84685c9a184978310a99680e8c9ce94773b04f4f4088fcda032d586c"
+      "sha256": "1a4181fdad117abca30b8e04737a3c1ae686a090984ff161268d03c6f241548b"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/Contents.json": {
       "mode": "100644",
@@ -973,52 +1008,52 @@
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
-      "sha256": "9eb278ecf89fd5a3af3c0faed1de52a62a922c1abfd99f9008780147fd15d5c5"
+      "sha256": "89fabbdb7a44816a0d92cb1eea996d17769cd0b7518e7e718b3fc38ebb52b231"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
-      "sha256": "a66526ef84685c9a184978310a99680e8c9ce94773b04f4f4088fcda032d586c"
+      "sha256": "1a4181fdad117abca30b8e04737a3c1ae686a090984ff161268d03c6f241548b"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
-      "sha256": "f8b8e7ee653454a3492c5a1204f904a069fdcaae6302b8765f15ba6babed2b90"
+      "sha256": "b8335d4fd6e07a63cac83e511769a17c96c78aec1277256acfeca6d097d14018"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
-      "sha256": "b3a342d8ad228772872bf2e4c429cc5580aa464212d268ad2f51be006bfd4889"
+      "sha256": "f1b125c27df5c001bbadf132d6ae0fd7797b1582e994f728ae98572f1a68fc96"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
-      "sha256": "a66526ef84685c9a184978310a99680e8c9ce94773b04f4f4088fcda032d586c"
+      "sha256": "1a4181fdad117abca30b8e04737a3c1ae686a090984ff161268d03c6f241548b"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
-      "sha256": "07393a8a208452e37032369e6ee1b2bc7b5dc468e6ea70143b936d00fa914c27"
+      "sha256": "54c3e1aeaf13406965fed47b12253ecc0e05ccf50ce1474b03ec18ec76e5f778"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
-      "sha256": "b3a342d8ad228772872bf2e4c429cc5580aa464212d268ad2f51be006bfd4889"
+      "sha256": "f1b125c27df5c001bbadf132d6ae0fd7797b1582e994f728ae98572f1a68fc96"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
-      "sha256": "13c3aefac53f9fbccda299d6ddaa99abf4bb2fd91f681a903fc8dc71e72d68bf"
+      "sha256": "008c479edd8b896a4362c382c6785c79fe3bb84beab6f33ad08b13bf68cd5278"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
-      "sha256": "07393a8a208452e37032369e6ee1b2bc7b5dc468e6ea70143b936d00fa914c27"
+      "sha256": "54c3e1aeaf13406965fed47b12253ecc0e05ccf50ce1474b03ec18ec76e5f778"
     },
     "SaffireControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png": {
       "mode": "100644",
       "path": "Apps/ControlPanel/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
-      "sha256": "bdbecd5db8c4b9748953925934289b930aaa795b4acc10a8b8326ae37bfdf1d8"
+      "sha256": "c1a060fd0eea1087d4d72e972644feceb58bec909c9b8ca0670c9a7fe9f43175"
     },
     "SaffireControlPanel/Assets.xcassets/Contents.json": {
       "mode": "100644",
@@ -1033,7 +1068,7 @@
     "SaffireControlPanel/SaffireControlPanelApp.swift": {
       "mode": "100644",
       "path": "Apps/ControlPanel/SaffireControlPanelApp.swift",
-      "sha256": "b9d05f3078b5ee46123a00a1c8c203c8ecbdad5ad6a2767ba636ce7ea283d136"
+      "sha256": "99e047e91425d1f88758bd963a8d62b863614b00916f1b8ac8bee2d801d4ce96"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/Contents.json": {
       "mode": "100644",
@@ -1043,52 +1078,52 @@
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128.png",
-      "sha256": "943203e5924a9b0ddf9b51a86f20f4904ae6891578267d9f53ac66683179c27f"
+      "sha256": "fdd1f7a703bacff899a8603e2921eefe8a196a3a3d9b603a5be32d8357a0d2ea"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png",
-      "sha256": "b562e4bc901c374b439baa2a6934a57592e0d87b5b0c4979c21fe943f648479b"
+      "sha256": "ec2d82769a1f486afafc8e53da9447d43f1e34f1b52f65b65104751298bb9ce2"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16.png",
-      "sha256": "2cf653cdb42e7538c34a86e41f7f778c507e0e2c21696bab52636656ab42dd17"
+      "sha256": "72e884479de53088a554fc8e0c97f8a69a83c88657c77a0fd7dad8af2a463f87"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_16x16@2x.png",
-      "sha256": "10cb5eb557aedecf57e5904e2d10f5ed01be2501f1115397bf01f0263c69bf2e"
+      "sha256": "b5884cbf71c45b3370dcd1ef80e8e96d09c710cd6c17d188dc372415fc6a208a"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256.png",
-      "sha256": "b562e4bc901c374b439baa2a6934a57592e0d87b5b0c4979c21fe943f648479b"
+      "sha256": "ec2d82769a1f486afafc8e53da9447d43f1e34f1b52f65b65104751298bb9ce2"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_256x256@2x.png",
-      "sha256": "f6325a03f464cf2f4ad18667bef1a5664ef13feb55fa445aad436973ed82953a"
+      "sha256": "dd79b4ca96d96bbeb19b54c88b464be0992e54346cbf11cfa7240c5f83e7dd5f"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32.png",
-      "sha256": "10cb5eb557aedecf57e5904e2d10f5ed01be2501f1115397bf01f0263c69bf2e"
+      "sha256": "b5884cbf71c45b3370dcd1ef80e8e96d09c710cd6c17d188dc372415fc6a208a"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_32x32@2x.png",
-      "sha256": "2220ea13121f00a532ea86a217bd9239a4ae8982d73311deef395c78373b6b39"
+      "sha256": "f6a48d06a670644bc6d1dc827839433fee6584ecc268bbe74397871a4997296e"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512.png",
-      "sha256": "f6325a03f464cf2f4ad18667bef1a5664ef13feb55fa445aad436973ed82953a"
+      "sha256": "dd79b4ca96d96bbeb19b54c88b464be0992e54346cbf11cfa7240c5f83e7dd5f"
     },
     "SaffireDriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/Assets.xcassets/AppIcon.appiconset/icon_512x512@2x.png",
-      "sha256": "f3d0bfac989208e9fe15a2574204b83fc13c62d9c59a16c798da0bad50399bc1"
+      "sha256": "df30ef2198c36b2e6948502f2c0428b8be2a194b38eaba58fd06bacd12af39e4"
     },
     "SaffireDriverInstaller/Assets.xcassets/Contents.json": {
       "mode": "100644",
@@ -1103,7 +1138,7 @@
     "SaffireDriverInstaller/SaffireDriverInstallerApp.swift": {
       "mode": "100644",
       "path": "Apps/DriverInstaller/SaffireDriverInstallerApp.swift",
-      "sha256": "9a8f36ff5bc66e9193fc5b6205983accfd0628e99c8a2a0e02ddeb31b0f64097"
+      "sha256": "5673e10c06365ea4d08e34e47d2f3db5e0bac94ea557e6791befd76c2980abb1"
     },
     "bump.sh": {
       "mode": "100755",
@@ -1113,7 +1148,7 @@
     "project.yml": {
       "mode": "100644",
       "path": "build-support/project.yml",
-      "sha256": "0addd355fde173cf29413526e8e4e9979043f78d5160a21db99ad41c27812000"
+      "sha256": "af5c3f1eeb3348932c797a758a3a50bb7a5dc608a4996276c9dd69c5ebd613a2"
     }
   },
   "replace_roots": [

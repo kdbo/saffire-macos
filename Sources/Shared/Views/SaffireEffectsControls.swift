@@ -9,24 +9,34 @@ struct SaffireLiveFXKnob:View {
     let range:ClosedRange<Double>
     var unit=""
     var logarithmic=false
+    var compressorRatio=false
+    var integerDisplay=false
     var reset:Double=0
     var compact=false
     @State private var dragStart:Double?
     private var normalized:Double {
         let v=max(range.lowerBound,min(range.upperBound,value))
+        if compressorRatio {return SaffireFXControlScale.ratioPosition(v)}
         if logarithmic { return log(v/range.lowerBound)/log(range.upperBound/range.lowerBound) }
         return (v-range.lowerBound)/(range.upperBound-range.lowerBound)
     }
     private func assign(_ n:Double) {
         let clamped=max(0,min(1,n))
-        value=logarithmic ? range.lowerBound*pow(range.upperBound/range.lowerBound,clamped) : range.lowerBound+clamped*(range.upperBound-range.lowerBound)
+        if compressorRatio {value=SaffireFXControlScale.ratio(position:clamped)}
+        else {value=logarithmic ? range.lowerBound*pow(range.upperBound/range.lowerBound,clamped) : range.lowerBound+clamped*(range.upperBound-range.lowerBound)}
+    }
+    private func resetToDefault() {
+        dragStart=nil
+        value=max(range.lowerBound,min(range.upperBound,reset))
     }
     var body:some View {
         VStack(alignment:compact ? .leading : .center,spacing:compact ? 4 : 6) {
             Text(title).font(.system(size:compact ? 9 : 12)).foregroundStyle(SaffireTheme.secondary)
-                .frame(width:compact ? 76 : nil,alignment:compact ? .leading : .center).lineLimit(1).minimumScaleFactor(0.85)
+                .lineLimit(1).minimumScaleFactor(compact ? 0.75 : 0.85)
+                .frame(width:compact ? 40 : nil,alignment:.center)
+                .frame(width:compact ? 76 : nil,alignment:.leading)
             if compact {
-                HStack(spacing:4) {
+                HStack(spacing:0) {
                     dial
                     readout.frame(width:36,alignment:.leading)
                 }.frame(width:76,alignment:.leading)
@@ -34,46 +44,40 @@ struct SaffireLiveFXKnob:View {
                 dial
                 readout
             }
-        }.frame(width:compact ? 76 : nil,height:compact ? 52 : nil,alignment:.topLeading)
+        }.frame(width:compact ? 76 : nil,height:compact ? 54 : nil,alignment:.topLeading)
          .frame(minWidth:compact ? nil : 75,maxWidth:compact ? nil : .infinity)
          .padding(.vertical,compact ? 2 : 0)
-         .help("Drag up/down; double-click to reset")
+         .help("Drag up/down; ⌥-click to reset")
     }
 
     private var dial:some View {
         Canvas { context,size in
-            let center=CGPoint(x:size.width/2,y:size.height/2)
-            let radius=size.width/2
-            func point(_ angle:Double,_ distance:CGFloat)->CGPoint {
-                let radians=angle * .pi/180
-                return CGPoint(x:center.x+CGFloat(sin(radians))*distance,y:center.y-CGFloat(cos(radians))*distance)
-            }
-            for tick in 0..<11 {
-                let angle = -135+Double(tick)*27
-                var line=Path();line.move(to:point(angle,radius-1));line.addLine(to:point(angle,radius-(compact ? 3 : 4)))
-                context.stroke(line,with:.color(SaffireTheme.secondary.opacity(tick.isMultiple(of:5) ? 0.65 : 0.28)),style:StrokeStyle(lineWidth:1,lineCap:.round))
-            }
-            let rect=CGRect(origin:.zero,size:size)
-            let rim=rect.insetBy(dx:compact ? 4 : 7,dy:compact ? 4 : 7)
-            context.fill(Path(ellipseIn:rim),with:.linearGradient(Gradient(colors:[Color(red:0.35,green:0.42,blue:0.51),Color(red:0.08,green:0.12,blue:0.18)]),startPoint:rim.origin,endPoint:CGPoint(x:rim.maxX,y:rim.maxY)))
-            let cap=rect.insetBy(dx:compact ? 5 : 9,dy:compact ? 5 : 9)
-            context.fill(Path(ellipseIn:cap),with:.linearGradient(Gradient(colors:[Color(red:0.19,green:0.24,blue:0.31),Color(red:0.075,green:0.11,blue:0.17)]),startPoint:cap.origin,endPoint:CGPoint(x:cap.minX,y:cap.maxY)))
-            context.stroke(Path(ellipseIn:cap),with:.color(.white.opacity(0.07)),lineWidth:0.5)
-            let angle = -135+normalized*270
-            var pointer=Path();pointer.move(to:point(angle,compact ? 4 : 6));pointer.addLine(to:point(angle,compact ? 12 : 17))
-            context.stroke(pointer,with:.color(fxCyan),style:StrokeStyle(lineWidth:compact ? 1.8 : 2.5,lineCap:.round))
-        }.frame(width:compact ? 36 : 54,height:compact ? 36 : 54).contentShape(Circle())
-                .gesture(DragGesture(minimumDistance:0).onChanged { point in
+            // Built like the monitor knob; the turned face is anodised in this knob's function colour.
+            var c=context
+            let s=size.width/2
+            c.translateBy(x:s,y:s)
+            SaffireHardware.scale(c,count:11,majorEvery:5,inner:s*0.86,outer:s*0.98,width:compact ? 1.3 : 1.15)
+            SaffireHardware.knob(c,radius:s*0.8,value:normalized,face:SaffireHardware.Tint.function(title),
+                                 pointer:SaffireHardware.rgb(0xf4f7fa),teeth:compact ? 30 : 40)
+        }.frame(width:compact ? 40 : 54,height:compact ? 40 : 54).contentShape(Circle())
+                .gesture(DragGesture(minimumDistance:3).onChanged { point in
                     if dragStart==nil {dragStart=normalized}
                     assign((dragStart ?? normalized)-point.translation.height/150)
                 }.onEnded{_ in dragStart=nil})
-                .onTapGesture(count:2){value=max(range.lowerBound,min(range.upperBound,reset))}
+                .simultaneousGesture(TapGesture().modifiers(.option).onEnded {resetToDefault()})
+                .accessibilityAction(named:Text("Reset to default")) {resetToDefault()}
                 .accessibilityElement().accessibilityLabel(title)
-                .accessibilityValue("\(value.formatted()) \(unit)")
+                .accessibilityValue(valueText)
                 .accessibilityAdjustableAction { direction in assign(normalized+(direction == .increment ? 0.01 : -0.01)) }
     }
+    private var valueText:String {
+        if compressorRatio {return value>=99.999 ? "∞:1":String(format:"%.1f:1",value)}
+        if integerDisplay {return String(format:"%.0f %@",value,unit)}
+        if unit=="Hz",value>=1000 {return String(format:"%.2f kHz",value/1000)}
+        return String(format:unit=="Hz" ? "%.0f %@":"%.1f %@",value,unit)
+    }
     private var readout:some View {
-        Text(String(format:value>=1000 ? "%.0f %@" : "%.1f %@",value,unit)).font(.system(size:compact ? 9 : 10,design:.monospaced)).foregroundStyle(fxCyan).lineLimit(1).minimumScaleFactor(0.8)
+        Text(valueText).font(.system(size:compact ? 9 : 10,design:.monospaced)).foregroundStyle(fxCyan).lineLimit(1).minimumScaleFactor(0.8)
     }
 
 }
@@ -129,9 +133,9 @@ struct SaffireLiveFXControls:View {
         }
     }
     private func knob(_ title:String,_ channel:Int,_ path:WritableKeyPath<SaffireChannelEffects,Double>,
-                      _ range:ClosedRange<Double>,unit:String="",log:Bool=false,reset:Double=0)->some View {
+                      _ range:ClosedRange<Double>,unit:String="",log:Bool=false,ratio:Bool=false,reset:Double=0)->some View {
         SaffireLiveFXBound(state:state,read:{state.session.dsp[channel][keyPath:path]},write:{v in state.dsp(channel){$0[keyPath:path]=v}}) {
-            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:unit,logarithmic:log,reset:reset,compact:true)
+            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:unit,logarithmic:log,compressorRatio:ratio,reset:reset,compact:true)
         }
     }
     private func bandKnob(_ title:String,_ channel:Int,_ path:WritableKeyPath<SaffireChannelEffects,[Double]>,_ band:Int,
@@ -147,29 +151,19 @@ struct SaffireLiveFXControls:View {
                 Spacer()
                 toggle("EQ after comp",index,\.eqAfterCompressor).font(.caption2)
             }.frame(height:14)
-            HStack(alignment:.top,spacing:8) {
+            HStack(alignment:.top,spacing:10) {
                 VStack(alignment:.leading,spacing:8) {
                     toggle("EQ",index,\.eq).frame(height:14)
                     HStack(alignment:.top,spacing:4) {
-                        ForEach(0..<4,id:\.self){band in eqBand(index,band)}
+                        ForEach(0..<4,id:\.self){band in eqBand(index,band).fxBay()}
                         VStack(spacing:6) {
                             Text("I/O").font(.caption.bold()).frame(height:14)
                             Color.clear.frame(height:16)
-                            knob("Input",index,\.eqInputGain,-36...36,unit:"dB")
+                            knob("Input",index,\.eqInputGain,-18...18,unit:"dB")
                             knob("Output",index,\.eqOutput,-36...36,unit:"dB")
-                        }.frame(width:76,height:222,alignment:.top)
-                    }.overlay {
-                        GeometryReader { geometry in
-                            Path { path in
-                                for boundary in 1...4 {
-                                    let x=(geometry.size.width+4)/5*CGFloat(boundary)-2
-                                    path.move(to:CGPoint(x:x,y:2));path.addLine(to:CGPoint(x:x,y:geometry.size.height-2))
-                                }
-                            }.stroke(SaffireTheme.border.opacity(0.65),lineWidth:0.5)
-                        }.allowsHitTesting(false)
+                        }.frame(width:76,height:228,alignment:.top).fxBay()
                     }
-                }.frame(width:396)
-                Rectangle().fill(SaffireTheme.border).frame(width:0.5,height:244)
+                }.frame(width:396).fxSection()
                 VStack(alignment:.leading,spacing:8) {
                     HStack(spacing:4) {
                         toggle("Comp",index,\.compressor)
@@ -179,7 +173,7 @@ struct SaffireLiveFXControls:View {
                     VStack(spacing:10) {
                         HStack(spacing:8) {
                             knob("Threshold",index,\.threshold,-80...0,unit:"dB",reset:-18)
-                            knob("Ratio",index,\.ratio,(1/0.9)...100,unit:":1",reset:4)
+                            knob("Ratio",index,\.ratio,(1/0.9)...100,ratio:true,reset:4)
                         }
                         HStack(spacing:8) {
                             knob("Output",index,\.makeup,-36...36,unit:"dB")
@@ -190,8 +184,8 @@ struct SaffireLiveFXControls:View {
                             knob("Input",index,\.compressorInputGain,-18...18,unit:"dB")
                         }
                     }
-                }.frame(width:160)
-            }.frame(height:244,alignment:.top)
+                }.frame(width:160,height:250,alignment:.top).fxSection()
+            }.frame(height:262,alignment:.top)
         }.padding(8).background(fxPanel,in:RoundedRectangle(cornerRadius:6))
     }
     private func eqBand(_ channel:Int,_ band:Int)->some View {
@@ -204,13 +198,13 @@ struct SaffireLiveFXControls:View {
                 else {Text("Peak").font(.caption).foregroundStyle(.secondary).frame(height:16)}
                 bandKnob("Freq",channel,\.frequencies,band,[40.0...320,100...3200,2000...12000,6000...18000][band],unit:"Hz",log:true,reset:[80,400,2500,10000][band])
                 if pass.wrappedValue {
-                    bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:1)
+                    bandKnob("Q",channel,\.q,band,0.667...4,reset:[0.7,1,1,0.7][band])
                 } else {
                     bandKnob("Gain",channel,\.bands,band,-18...18,unit:"dB")
                 }
-                bandKnob("Q",channel,\.q,band,0.667...4,log:true,reset:1)
+                bandKnob("Q",channel,\.q,band,0.667...4,reset:[0.7,1,1,0.7][band])
                     .opacity(outer ? 0 : 1).allowsHitTesting(!outer).accessibilityHidden(outer)
-            }.frame(width:76,height:222,alignment:.top)
+            }.frame(width:76,height:228,alignment:.top)
         }
     }
 }
@@ -247,7 +241,7 @@ struct SaffireLiveLiquidControls:View {
             SaffireChoice(title:"Emulation",selection:Binding(get:{state.session.liquid[index].emulation},set:{v in state.update{$0.liquid[index].emulation=v}}),options:Array(Self.emulations.enumerated()).map { ($0.offset,$0.element) })
                 .disabled(state.session.inputModes[index] != "Mic")
             HStack(spacing:8) {
-                SaffireLiveFXKnob(title:"Harmonics",value:Binding(get:{state.session.liquid[index].harmonics},set:{v in state.update{$0.liquid[index].harmonics=v.rounded()}}),range:0...15)
+                SaffireLiveFXKnob(title:"Harmonics",value:Binding(get:{state.session.liquid[index].harmonics},set:{v in state.update{$0.liquid[index].harmonics=v.rounded()}}),range:0...15,integerDisplay:true)
                     .disabled(state.session.inputModes[index] != "Mic")
                 Toggle("Ø Phase",isOn:Binding(get:{state.session.liquid[index].phase},set:{v in state.update{$0.liquid[index].phase=v}}))
                     .font(.caption).toggleStyle(SaffireLEDStyle()).help("Phase inversion")
@@ -392,7 +386,21 @@ struct SaffireLiveReverbControls:View {
     }
     private func parameter(_ title:String,_ path:WritableKeyPath<SaffireEffectsSession,Double>,range:ClosedRange<Double>,reset:Double)->some View {
         SaffireLiveFXBound(state:state,read:{state.session[keyPath:path]*100},write:{v in state.update{$0[keyPath:path]=v/100}}) {
-            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:"%",reset:reset)
+            SaffireLiveFXKnob(title:title,value:$0,range:range,unit:"%",integerDisplay:true,reset:reset)
         }
+    }
+}
+
+private extension View {
+    /// One EQ band (or the I/O column): a recessed bay, so the bands read as separate.
+    func fxBay()->some View {
+        background(RoundedRectangle(cornerRadius:6).fill(Color.black.opacity(0.2)))
+            .overlay(RoundedRectangle(cornerRadius:6).strokeBorder(Color.white.opacity(0.07),lineWidth:0.5))
+    }
+    /// A section of the channel (EQ, compressor) on its own panel.
+    func fxSection()->some View {
+        padding(6)
+            .background(RoundedRectangle(cornerRadius:8).fill(SaffireTheme.raised.opacity(0.3)))
+            .overlay(RoundedRectangle(cornerRadius:8).strokeBorder(SaffireTheme.border,lineWidth:1))
     }
 }

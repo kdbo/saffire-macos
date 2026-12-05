@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 @MainActor @main struct ConsoleTests {
@@ -27,6 +28,13 @@ import Foundation
         check(SaffireConsole.cells(outputs: [3], inputs: [2, 3], level: 0, pan: 0).map(\.value) == [16384, 16384], "A mono bus must accept both stereo channels")
         check(SaffireConsole.coefficient(.infinity) == 0, "Nonfinite levels must not trap")
         check(SaffireConsole.coefficient(10) == 65535, "Device gain must saturate safely")
+        check(SaffireConsole.typedLevel("-6", range: -60...12) == -6, "A typed level must be read")
+        check(SaffireConsole.typedLevel(" +3.5 dB", range: -60...12) == 3.5, "A typed level may carry a sign and dB")
+        check(SaffireConsole.typedLevel("−6,5", range: -60...12) == -6.5, "A typed level may use a typographic minus and a comma")
+        check(SaffireConsole.typedLevel("-inf", range: -60...12) == -60, "-inf must mean the fader's bottom")
+        check(SaffireConsole.typedLevel("20", range: -60...12) == 12, "A typed level must be held to the fader")
+        check(SaffireConsole.typedLevel("3", range: -60...0) == 0, "The master must not pass 0 dB")
+        check(SaffireConsole.typedLevel("loud", range: -60...12) == nil, "Text that is no level must be refused")
         try SaffireGainChange.validate(stereo)
         rejects { try SaffireGainChange.validate(stereo + [stereo[0]]) }
         rejects { try SaffireGainChange.validate([.init(output: 16, input: 0, value: 1)]) }
@@ -209,12 +217,34 @@ import Foundation
                 }
             }
         }
+        // Sync-source names follow each model's firmware wire table, as the driver's do.
+        let clockNames:[UInt32:[UInt32:String]]=[
+            9:[12:"Internal",3:"S/PDIF",8:"FireWire Sync"],
+            7:[12:"Internal",3:"S/PDIF",5:"ADAT",2:"Optical S/PDIF",8:"FireWire Sync"],
+            8:[12:"Internal",3:"S/PDIF",5:"ADAT",2:"Optical S/PDIF",8:"FireWire Sync"],
+            18:[12:"Internal",2:"S/PDIF",5:"ADAT",3:"Optical S/PDIF",8:"FireWire Sync"],
+            5:[12:"Internal",0:"S/PDIF",5:"ADAT",2:"Optical S/PDIF",8:"FireWire Sync"],
+            222:[12:"Internal",0:"S/PDIF",5:"ADAT",8:"FireWire Sync"],
+            6:[12:"Internal",0:"S/PDIF",5:"ADAT",7:"Word Clock",3:"Optical S/PDIF",6:"ADAT 2",8:"FireWire Sync"]]
+        for (id,names) in clockNames {
+            let model=SaffireHardwareModel.find(id)!
+            for wire:UInt32 in 0...12 {
+                check(model.clockSourceName(wire:wire)==names[wire],"Model \(id) wire \(wire) must be named \(names[wire] ?? "nothing")")
+            }
+        }
         let quad14=SaffireMonitorPreset.presets(model:9).first{$0.name=="Quad"}!
         check(quad14.connections.first{$0.position == .rearLeft}?.channel==2,"Pro14 Quad uses output 3 for rear left")
         let surround71=SaffireMonitorPreset.presets(model:6).first{$0.name=="7.1 Surround"}!
         check(surround71.connections.first{$0.position == .sideLeft}?.channel==4 && surround71.connections.first{$0.position == .rearRight}?.channel==7,"7.1 sides use 5/6; rears use 7/8")
         check(!SaffireMonitorPreset.presets(model:7).contains{$0.name=="7.1 Surround"},"Guide choices must exclude unsupported layouts")
         check(SaffireMonitorPreset.presets(model:7).first{$0.name=="Mini"}!.headphoneNumber==nil,"Pro24 Mini must not invent a second headphone output")
+        for model:UInt32 in [5,6,222] {
+            check(SaffireMonitorPreset.headphone(model:model,channel:6)==1 && SaffireMonitorPreset.headphone(model:model,channel:7)==1,"Pro 40 headphone 1 plays outputs 7/8")
+            check(SaffireMonitorPreset.headphone(model:model,channel:8)==2 && SaffireMonitorPreset.headphone(model:model,channel:0)==nil,"Pro 40 headphone 2 plays outputs 9/10, monitor 1/2 none")
+        }
+        check(SaffireMonitorPreset.headphone(model:8,channel:2)==1 && SaffireMonitorPreset.headphone(model:8,channel:4)==2,"Pro 24 DSP headphones follow 3/4 and 5/6")
+        check(SaffireMonitorPreset.headphone(model:7,channel:4)==nil,"Pro24 has no second headphone badge")
+        check(SaffireMonitorPreset.headphone(model:9,channel:2)==1,"Pro 14 headphones follow 3/4")
         check(SaffireMonitorPreset.presets(model:8).first{$0.name=="Mini+Phones 2"}!.headphoneNumber==2,"Pro24 DSP Mini shares headphone output 2")
 
         var routes = SaffireWire.bytes(2)
@@ -236,6 +266,63 @@ import Foundation
         check(attack.inputs[0] == 1 && attack.mixes[0] == 1, "An arriving peak must attack immediately")
         check(fullScale.following(silence, elapsed: 2).inputs[0] == 0, "Silence must eventually settle exactly to zero")
         check(fullScale.following(SaffireMeterLevels(), elapsed: 0.01).inputs.isEmpty, "Removed routes must not leave a decaying phantom meter")
+        // Firmware router tables may contain repeated unused destination slots.
+        // PFL must compare each row with itself, not another row sharing its ID.
+        for rateIndex in [1, 2, 3] {
+            let pflBus = ASFWDriverConnector()
+            pflBus.word(DiceWire.generalBase + 40 + 0x54, UInt32(rateIndex << 8 | 1))
+            pflBus.word(pflBus.ext + 0x6d64 + 0x0c + 0x30, 3)
+            let words: [UInt32] = [0x42b0, 0x43b1, 0x2040, 0x2141, 0xb242, 0xb343,
+                                   0xb444, 0xb545, 0x4220, 0x4321, 0x00f0, 0xf0f0]
+            for bankOffset: UInt64 in [0, 0x2000] {
+                pflBus.word(pflBus.ext + 0xd24 + bankOffset, UInt32(words.count))
+                for (index, word) in words.enumerated() {
+                    pflBus.word(pflBus.ext + 0xd28 + bankOffset + UInt64(index * 4), word)
+                }
+            }
+            let initial = try pflBus.readSaffireMixer()
+            let session = SaffirePFLSession(defaults: defaults)
+            var pflReads: [(UInt64, Int)] = []
+            pflBus.onRead = { pflReads.append(($0, $1)) }
+            let audition = try session.apply(.pfl([0]), connector: pflBus, snapshot: initial)
+            check(audition.source(destination: 0x40) == 0x42 && audition.source(destination: 0x41) == 0x42,
+                  "Analog 1 PFL must reach both monitored outputs")
+            let restored = try session.apply(.pfl(nil), connector: pflBus, snapshot: audition)
+            check(restored.routes == initial.routes, "PFL restore must preserve every original route and unused slot")
+            let mixerSection = initial.sections["mixer"]!
+            check(!pflReads.contains { $0.0 >= pflBus.ext + UInt64(mixerSection.byteOffset) && $0.0 < pflBus.ext + UInt64(mixerSection.byteOffset + mixerSection.byteSize) }, "PFL must not reread mixer coefficients")
+            pflBus.onRead = nil
+            let writesBeforeRateChange = pflBus.writes.count
+            pflBus.word(DiceWire.generalBase + 40 + 0x54, UInt32((rateIndex == 3 ? 1 : 3) << 8 | 1))
+            do {
+                _ = try session.apply(.pfl([0]), connector: pflBus, snapshot: restored)
+                check(false, "PFL must reject a changed sample-rate bank")
+            } catch {
+                check(pflBus.writes.count == writesBeforeRateChange, "Changed clock must reject PFL before any write")
+            }
+        }
+
+        // A write shorter than 0.4 s does not show as busy (the link and
+        // header buttons stopped blinking while a knob turns); a longer one does,
+        // and idle shows at once.
+        do {
+            let busyModel = SaffireMixerViewModel(connector: ASFWDriverConnector())
+            var shown: [Bool] = []
+            let watch = busyModel.shownBusyPublisher.sink { shown.append($0) }
+            busyModel.pendingCount = 1
+            RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+            busyModel.pendingCount = 0
+            RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+            check(shown == [false], "A short write must not show as busy: \(shown)")
+            busyModel.isSaving = true
+            RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+            check(shown == [false], "Busy must wait 0.4 s before it shows")
+            wait { shown == [false, true] }
+            busyModel.isSaving = false
+            check(shown == [false, true, false], "Idle must show at once: \(shown)")
+            watch.cancel()
+        }
+
         print("Console: \(assertions) assertions passed (stereo separation, pan, persistence, grouped writes, route preservation, mute/solo and meters).")
     }
 }

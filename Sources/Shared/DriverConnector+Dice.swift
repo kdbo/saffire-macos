@@ -93,16 +93,10 @@ extension ASFWDriverConnector {
                                      addressHigh: addressHigh,
                                      addressLow: addressLow,
                                      length: length, reportActivity: reportActivity) else { return nil }
-        let deadline = Date().addingTimeInterval(Self.diceReadTimeout)
-        while Date() < deadline {
-            if let result = getTransactionResult(handle: handle,
-                                                 initialPayloadCapacity: Int(length) + 128) {
-                guard result.status == 0, result.responseCode == 0 else { return nil }
-                return result.payload
-            }
-            Thread.sleep(forTimeInterval: max(0.001, pollInterval))
-        }
-        return nil
+        guard let result = transactionCompletions.await(timeout: Self.diceReadTimeout, idlePoll: pollInterval, {
+            getTransactionResult(handle: handle, initialPayloadCapacity: Int(length) + 128)
+        }), result.status == 0, result.responseCode == 0 else { return nil }
+        return result.payload
     }
 
     // MARK: - Snapshot

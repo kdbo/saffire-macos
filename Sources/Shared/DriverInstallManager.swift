@@ -26,13 +26,13 @@ final class DriverInstallManager: NSObject, OSSystemExtensionRequestDelegate {
             case .operationInProgress(let kind):
                 return "A driver \(kind.rawValue) request is already in progress."
             case .replacementVersionNotNewer(let existing, let replacement):
-                return "Cannot replace Saffire driver build \(existing) with build \(replacement): the replacement is not newer."
+                return "Cannot replace Safwire driver build \(existing) with build \(replacement): the replacement is not newer."
             case .orphanedDriverServer:
-                return "The Saffire driver has an orphaned DriverKit server with no attached services."
+                return "The Safwire driver has an orphaned DriverKit server with no attached services."
             case .driverDidNotAttach:
-                return "The Saffire driver was enabled, but it did not attach to the FireWire controller."
+                return "The Safwire driver was enabled, but it did not attach to the FireWire controller."
             case .driverDidNotDetach:
-                return "Saffire driver deactivation completed, but the driver or DriverKit server is still running."
+                return "Safwire driver deactivation completed, but the driver or DriverKit server is still running."
             }
         }
 
@@ -151,7 +151,7 @@ final class DriverInstallManager: NSObject, OSSystemExtensionRequestDelegate {
 
     func requestNeedsUserApproval(_ request: OSSystemExtensionRequest) {
         pending?.progress?(
-            "Approve the Saffire driver in System Settings > General > Login Items & Extensions > Driver Extensions."
+            "Approve the Safwire driver in System Settings > General > Login Items & Extensions > Driver Extensions."
         )
     }
 
@@ -175,7 +175,7 @@ final class DriverInstallManager: NSObject, OSSystemExtensionRequestDelegate {
         }
 
         pending?.progress?(
-            "Replacing Saffire driver build \(existingVersion) with build \(replacementVersion)…"
+            "Replacing Safwire driver build \(existingVersion) with build \(replacementVersion)…"
         )
         return .replace
     }
@@ -213,11 +213,11 @@ final class DriverInstallManager: NSObject, OSSystemExtensionRequestDelegate {
             ) {
             case .attached:
                 finish(.success(
-                    "\(operation.resultDescription); Saffire driver is attached."
+                    "\(operation.resultDescription); Safwire driver is attached."
                 ))
             case .enabledWaitingForController:
                 finish(.success(
-                    "\(operation.resultDescription); Saffire driver is enabled and waiting for the FireWire controller."
+                    "\(operation.resultDescription); Safwire driver is enabled and waiting for the FireWire controller."
                 ))
             case .pending:
                 break
@@ -234,7 +234,7 @@ final class DriverInstallManager: NSObject, OSSystemExtensionRequestDelegate {
             ) {
             case .detached:
                 finish(.success(
-                    "\(operation.resultDescription); Saffire driver and its DriverKit server terminated."
+                    "\(operation.resultDescription); Safwire driver and its DriverKit server terminated."
                 ))
             case .pending:
                 break

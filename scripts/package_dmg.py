@@ -18,8 +18,8 @@ from package_control_panel import validate_app as validate_panel
 import distribution_signing
 
 ROOT = Path(__file__).resolve().parents[1]
-INSTALLER = 'Saffire Driver Installer.app'
-PANEL = 'Saffire Control Panel.app'
+INSTALLER = 'Safwire Driver Installer.app'
+PANEL = 'Safwire Control Panel.app'
 DRIVER = 'be.kdbo.saffire.driver'
 DRIVER_REL = Path('Contents/Library/SystemExtensions') / (DRIVER + '.dext')
 
@@ -43,7 +43,7 @@ def validate_bundles(installer, panel, build, release=None):
     host = info(installer)
     if host.get('CFBundleIdentifier') != 'be.kdbo.saffire':
         raise ValueError('Wrong driver installer identity')
-    if host.get('CFBundleExecutable') != 'Saffire Driver Installer':
+    if host.get('CFBundleExecutable') != 'Safwire Driver Installer':
         raise ValueError('Expected the minimal installer, not ASFW.app')
     if str(host.get('CFBundleVersion')) != str(build):
         raise ValueError('Installer build number differs from --build')
@@ -51,7 +51,7 @@ def validate_bundles(installer, panel, build, release=None):
     extensions = list((installer / 'Contents/Library/SystemExtensions').glob('*.dext'))
     driver = installer / DRIVER_REL
     if extensions != [driver]:
-        raise ValueError('Expected exactly the Saffire driver inside the installer')
+        raise ValueError('Expected exactly the Safwire driver inside the installer')
     di = plistlib.loads((driver / 'Info.plist').read_bytes())
     if di.get('CFBundleIdentifier') != DRIVER or str(di.get('CFBundleVersion')) != str(build):
         raise ValueError('Embedded driver identity or build number differs')
@@ -114,7 +114,7 @@ def validate_image_payload(stage):
 
 def create_image(stage, target, build, release, signing_identity=None):
     validate_image_payload(stage)
-    run('hdiutil', 'create', '-srcfolder', stage, '-volname', f'Saffire {release["version"]}',
+    run('hdiutil', 'create', '-srcfolder', stage, '-volname', f'Safwire {release["version"]}',
         '-fs', 'HFS+', '-format', 'UDZO', target)
     run('hdiutil', 'verify', target)
     if signing_identity:
@@ -225,16 +225,25 @@ def main():
         preview = ('UI PREVIEW ONLY: the driver cannot be installed and mixer hardware access is not authorized.\n\n'
                    if args.ui_preview else ('Developer ID-signed distribution build.\n\n' if args.developer_id
                    else 'Development-signed test build. Not a notarized public release.\n\n'))
-        (stage / 'READ-ME.txt').write_text(f'Saffire {release["version"]} (internal driver build {args.build})\n\n' + preview +
-            '1. Quit older ASFW and Saffire apps. Drag BOTH apps to Applications.\n'
-            '2. Open Saffire Driver Installer from Applications and click Install / Update Driver.\n'
-            '3. Complete any macOS approval or restart requested by the installer.\n'
-            '4. Open Saffire Control Panel. The installer can be closed after installation completes.\n\n'
-            'Keep Saffire Driver Installer installed for driver management. It uses the older ASFW host bundle ID for the upgrade;\n'
-            'it does not delete an existing ASFW.app. Use this installer to manage the driver after upgrading.\n'
-            'The DMG contains no ASFW diagnostics app.\n'
-            'The mixer is a separate app with its own window and Dock icon.\n'
-            'This DMG is an installation source, not a live driver status report. No driver is installed automatically.\n')
+        (stage / 'READ-ME.txt').write_text(f'Safwire {release["version"]} (build {args.build})\n\n' + preview +
+            'INSTALLATION\n\n'
+            '1. Quit Saffire MixControl and any older Saffire apps. Drag BOTH apps to Applications.\n'
+            '   If upgrading from a beta with the old app names, remove the previous installer and Control Panel copies from Applications.\n'
+            '2. Open Safwire Driver Installer from Applications and click Install / Update Driver.\n'
+            '3. Allow the driver in System Settings > General > Login Items & Extensions > Driver Extensions,\n'
+            '   and restart if the installer asks for it.\n'
+            '4. Connect and switch on your Saffire, then open Safwire Control Panel.\n\n'
+            'Keep Safwire Driver Installer in Applications: use it to update or remove the driver later.\n'
+            'No driver is installed until you click Install / Update Driver.\n\n'
+            'MACOS 15 SEQUOIA AND EARLIER\n\n'
+            'These macOS versions still contain Apple\'s own FireWire driver. If the Thunderbolt to FireWire\n'
+            'adapter is connected while the Mac starts up, Apple\'s driver claims the adapter first and the\n'
+            'Safwire driver cannot reach your interface. Safwire Control Panel then keeps showing\n'
+            '"Waiting for the Safwire driver", and System Information lists your Saffire under FireWire.\n\n'
+            'After every startup: unplug the adapter\'s Thunderbolt cable from the Mac, wait a few seconds\n'
+            'and plug it back in. The Safwire driver then takes over the adapter until the next restart.\n'
+            'Connecting the adapter after the Mac has started works straight away.\n\n'
+            'macOS 26 Tahoe and later no longer contain Apple\'s FireWire driver, so this step is not needed there.\n')
         temporary_image = Path(temp) / destination.name
         create_image(stage, temporary_image, args.build, release,
                      config['signing_identity'] if args.developer_id else None)

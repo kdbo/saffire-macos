@@ -27,11 +27,52 @@ final class SaffireMeterState: ObservableObject {
     }
 }
 
+// The console observes this projection; the monitor panel observes the model
+// directly. Monitor-only updates must not rebuild native source menus.
+@MainActor final class SaffireMixerPresentation:ObservableObject {
+    let objectWillChange=ObservableObjectPublisher()
+    let model:SaffireMixerViewModel
+    private var observer:AnyCancellable?
+    init(_ model:SaffireMixerViewModel) {
+        self.model=model
+        observer=model.objectWillChange.sink { [weak self,weak model] in
+            guard model?.publishingMonitorOnly==false else {return}
+            self?.objectWillChange.send()
+        }
+    }
+}
+
 @MainActor final class SaffireMixerViewModel: ObservableObject {
     @Published var isSaving = false
     @Published var saveMessage: String?
+    private(set) var publishingMonitorOnly=false
     @Published var snapshot: SaffireMixerSnapshot?
-    @Published var isLoading = false
+    // Published by hand: a held fader stream starts quietly, because any
+    // published change redraws the whole console (~450 ms on hardware).
+    // Observers see the stream end when the fader is released.
+    private var quietLoading = false
+    private let loadingSubject = CurrentValueSubject<Bool, Never>(false)
+    var isLoading = false {
+        willSet { if !quietLoading, newValue != isLoading { objectWillChange.send() } }
+        didSet { if !quietLoading, oldValue != isLoading { loadingSubject.send(isLoading) } }
+    }
+    var isLoadingPublisher: AnyPublisher<Bool, Never> { loadingSubject.eraseToAnyPublisher() }
+    /// Busy as the console shows it: reading, writing or saving, once that has
+    /// lasted 0.4 s, and idle at once. A turning knob makes a stream of short
+    /// writes; shown directly they dimmed the link and header buttons on and
+    /// off. Those actions still refuse while busy (pendingCount, isLoading).
+    var shownBusyPublisher: AnyPublisher<Bool, Never> {
+        loadingSubject.combineLatest($pendingCount, $isSaving)
+            .map { $0 || $1 > 0 || $2 }
+            .removeDuplicates()
+            .map { busy -> AnyPublisher<Bool, Never> in
+                busy ? Just(true).delay(for: .milliseconds(400), scheduler: DispatchQueue.main).eraseToAnyPublisher()
+                     : Just(false).eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .removeDuplicates()
+            .eraseToAnyPublisher()
+    }
     @Published var pendingCount = 0
     @Published var errorMessage: String?
     @Published var lastUpdateTime: Date?
@@ -50,7 +91,11 @@ final class SaffireMeterState: ObservableObject {
     @Published var mutedStrips: Set<String> = []
     @Published var soloStrips: Set<String> = []
     @Published var mutedMixes: Set<Int> = []
-    @Published var masterLevels: [Int: Double] = [:]
+    // Published by hand so a moving master fader can update it quietly.
+    private var quietMasterUpdate = false
+    var masterLevels: [Int: Double] = [:] {
+        willSet { if !quietMasterUpdate { objectWillChange.send() } }
+    }
     private var consoleMatrix: Data?
     private var layoutGUID: UInt64?
     private var lastMonitorLevel: Int?
@@ -65,12 +110,19 @@ final class SaffireMeterState: ObservableObject {
     private let sampleRateObserver: SaffireSampleRateObserving
     private let queue = DispatchQueue(label: "be.kdbo.saffire.mixer")
     private var connectionObserver: AnyCancellable?
+    private var diceNotificationObserver:AnyCancellable?
+    private var monitorReadRequested=false
+    private var monitorReadActive=false
+    private var monitorSequence:UInt64=0
     // These fields are accessed only on the main queue.
     private var confirmed: SaffireMixerSnapshot?
     private var pending = SaffireEditQueue()
     private var active: SaffireEdit?
     private var activeLiveGain: SaffireLiveGainTarget?
     private var smoothPendingKeys: Set<String> = []
+    // Queued edits from a fader that is still being dragged: their stream is
+    // held open and starts without republishing the console.
+    private var heldPendingKeys: Set<String> = []
     private var stripPositions: [String: (db: Double, pan: Double)] = [:]
     private var epoch = 0
     private var routingRefreshRequested = false
@@ -81,6 +133,7 @@ final class SaffireMeterState: ObservableObject {
         self.selectedDeviceGUID = deviceGUID
         let sampleRateObserver = sampleRateObserver ?? SaffireSampleRateObserver()
         self.sampleRateObserver = sampleRateObserver
+        effects.onReadRequested = { [weak self] in self?.refreshEffects() }
         effects.onEdit = { [weak self] change in
             guard let self,!self.isSaving,!self.routingRefreshRequested,self.confirmed != nil else {return false}
             self.change(.effects(change));return true
@@ -102,6 +155,14 @@ final class SaffireMeterState: ObservableObject {
             }
             settings.onSettingsError = { [weak self] in self?.settingsError = $0 }
         }
+        diceNotificationObserver=connector.diceNotificationSubject.receive(on:DispatchQueue.main).sink { [weak self] event in
+            guard let self,self.visible,let state=self.confirmed,event.guid==state.device.guid,
+                  event.generation==state.device.generation,event.bits & DiceDeviceNotification.monitorMask != 0,
+                  event.sequence>self.monitorSequence else {return}
+            self.monitorSequence=event.sequence
+            self.monitorReadRequested=true
+            self.refreshMonitorStatusIfNeeded()
+        }
         connectionObserver = connector.$isConnected.receive(on: DispatchQueue.main).sink { [weak self] connected in
             if !connected { self?.invalidate() }
             else if self?.visible == true { self?.refresh() }
@@ -118,6 +179,7 @@ final class SaffireMeterState: ObservableObject {
         clockSource = nil
         clockReadActive = false
         lastClockRead = 0
+        monitorReadRequested=false;monitorReadActive=false;monitorSequence=0
         routingRefreshRequested = false
         isSaving = false
         saveMessage = nil
@@ -135,12 +197,39 @@ final class SaffireMeterState: ObservableObject {
         activeLiveGain?.cancel()
         activeLiveGain = nil
         smoothPendingKeys.removeAll()
+        heldPendingKeys.removeAll()
         stripPositions.removeAll()
         active = nil
         confirmed = nil
         snapshot = nil
         pendingCount = 0
         isLoading = false
+    }
+    // A retry reads only FX/clock registers. It must not restore PFL routes,
+    // initialize DSP parameters or refresh the whole mixer presentation.
+    private func refreshEffects() {
+        guard !isSaving,!isLoading,pendingCount==0,let state=confirmed else {return}
+        let ticket=epoch,connector=connector
+        isLoading=true;errorMessage=nil
+        queue.async { [weak self] in
+            let result=Result {
+                try connector.saffireEffectsCheckClock(state)
+                let hardware=try connector.readSaffireEffects(state)
+                try connector.saffireEffectsCheckClock(state)
+                return hardware
+            }
+            DispatchQueue.main.async {
+                guard let self,self.epoch==ticket else {return}
+                self.isLoading=false
+                switch result {
+                case .success(let hardware):
+                    self.confirmed?.effectsHardware=hardware
+                    self.publishPreview()
+                case .failure(let error):
+                    self.errorMessage="Could not read FX from hardware: \(error.localizedDescription)"
+                }
+            }
+        }
     }
     func refresh() {
         guard !isSaving else { return }
@@ -175,21 +264,41 @@ final class SaffireMeterState: ObservableObject {
             }
         }
     }
-    func change(_ edit: SaffireEdit, smoothGain: Bool = false) {
-        guard !isSaving, !routingRefreshRequested else { return }
-        saveMessage = nil
-        guard confirmed != nil else { return }
+    // SAFFIRE_CONTROL_TIMING=1: one line per fader update, to show whether a
+    // drag's pointer moves reach the live gain stream or where they stop.
+    private static let traceControls = ProcessInfo.processInfo.environment["SAFFIRE_CONTROL_TIMING"] == "1"
+    private func traceControl(_ event: @autoclosure () -> String) {
+        guard Self.traceControls else { return }
+        print(String(format: "[SaffireControl] control t=%.1fms ", ProcessInfo.processInfo.systemUptime * 1000) + event())
+    }
+    /// `publish: false` (a fader being dragged) hands a live gain update to
+    /// the running stream without republishing the snapshot: redrawing the
+    /// whole console took ~450 ms per pointer move on hardware, so pointer
+    /// moves and the stream's completion queued behind it.
+    func change(_ edit: SaffireEdit, smoothGain: Bool = false, publish: Bool = true) {
+        guard !isSaving, !routingRefreshRequested else {
+            traceControl("\(edit.key) dropped saving=\(isSaving) routingRefresh=\(routingRefreshRequested)")
+            return
+        }
+        // Assigning a @Published value republishes the whole console even when
+        // it does not change; a fader calls this for every pointer move.
+        if saveMessage != nil { saveMessage = nil }
+        guard confirmed != nil else { traceControl("\(edit.key) dropped: no snapshot"); return }
         if case .pfl = edit, pflSession == nil { pflSession = SaffirePFLSession() }
         if case .matrix(let key, let cells) = edit,
            let current = active, case .matrix(let activeKey, _) = current, key == activeKey,
            let live = activeLiveGain {
             do {
                 if let latest = try live.update(cells) {
+                    traceControl("\(edit.key) live update cells=\(cells.count)")
                     active = .matrix(key, latest)
+                    // A dragged fader keeps its stream through pauses; the
+                    // release commit lets it settle and close.
+                    if publish { live.release() } else { live.hold() }
                     // Mute/solo/clear on this bus supersede the moving fader;
                     // never finish an obsolete gain increase before muting.
                     if !smoothGain { live.freeze() }
-                    publishPreview()
+                    if publish { publishPreview() }
                     return
                 }
             } catch {
@@ -200,11 +309,14 @@ final class SaffireMeterState: ObservableObject {
         }
         // Other controls get their turn after the last accepted gain has been
         // reached; a continuously moving pointer must not starve mute/routing.
+        traceControl("\(edit.key) queued smooth=\(smoothGain) active=\(active?.key ?? "none") live=\(activeLiveGain != nil) loading=\(isLoading) pending=\(pending.waiting.count)")
         activeLiveGain?.freeze()
         if smoothGain { smoothPendingKeys.insert(edit.key) }
         else { smoothPendingKeys.remove(edit.key) }
+        if smoothGain && !publish { heldPendingKeys.insert(edit.key) }
+        else { heldPendingKeys.remove(edit.key) }
         pending.enqueue(edit)
-        publishPreview()
+        if publish { publishPreview() }
         startNext()
     }
     private func publishPreview() {
@@ -232,15 +344,26 @@ final class SaffireMeterState: ObservableObject {
             return
         }
         guard !isLoading, let baseline = confirmed, let edit = pending.pop() else { return }
+        traceControl("\(edit.key) start live=\(smoothPendingKeys.contains(edit.key))")
         active = edit
+        if case .effects(let change)=edit,change.previous.dspMode != change.current.dspMode {
+            effects.setSwitchingMode(change.current.dspMode)
+            meterEpoch += 1
+            meterState.clear()
+        }
         activeLiveGain = nil
         if smoothPendingKeys.remove(edit.key) != nil, case .matrix(_, let cells) = edit {
             do { activeLiveGain = try SaffireLiveGainTarget(cells) }
             catch { invalidate(); errorMessage = error.localizedDescription; return }
         }
+        // A drag republishes the console once, when the fader is released.
+        let held = heldPendingKeys.remove(edit.key) != nil && activeLiveGain != nil
+        if held { activeLiveGain?.hold() }
+        quietLoading = held
         isLoading = true
-        errorMessage = nil
-        publishPreview()
+        quietLoading = false
+        if errorMessage != nil { errorMessage = nil }
+        if !held { publishPreview() }
         let ticket = epoch
         let connector = connector
         let pfl = pflSession
@@ -248,6 +371,7 @@ final class SaffireMeterState: ObservableObject {
             let result = result.map { pfl?.decorate($0) ?? $0 }
             DispatchQueue.main.async {
                 guard let self, self.epoch == ticket else { return }
+                self.effects.setSwitchingMode(nil)
                 self.active = nil
                 self.activeLiveGain = nil
                 self.isLoading = false
@@ -502,14 +626,21 @@ final class SaffireMeterState: ObservableObject {
             consoleMatrix = state.mixer
         }
         layout.mixCountLimit = Int(state.caps.mixerOutputCount)
+        if state.device.modelId==8,state.caps.mixerOutputCount==10 {
+            layout.stereoMixes.insert(8)
+            layout.mixNames[8]="Reverb Send"
+        }
     }
     private func refreshMeters() {
+        // Drain an event latched during a busy edit/save. No device read is
+        // performed here unless an actual monitor notification requested it.
+        refreshMonitorStatusIfNeeded()
         refreshClockStatusIfDue()
         // Simple edits and meter reads share the serial I/O queue. Let one
         // bounded peak read interleave with continuous fader changes rather
         // than freezing meters until the drag ends. Refresh/routing/flash save
         // still take precedence. Never enqueue more than one meter read.
-        guard visible, !meterReadActive, !isSaving,
+        guard visible, effects.switchingMode == nil, !meterReadActive, !isSaving,
               (!isLoading || active != nil), active?.isRoute != true,
               !pending.waiting.contains(where: { $0.isRoute }),
               let state = confirmed else { return }
@@ -536,6 +667,39 @@ final class SaffireMeterState: ObservableObject {
         }
     }
 
+    private func publishMonitorPreview() {
+        publishingMonitorOnly=true
+        defer {publishingMonitorOnly=false}
+        publishPreview()
+    }
+
+    private func refreshMonitorStatusIfNeeded() {
+        guard monitorReadRequested,!monitorReadActive,visible,!isLoading,!isSaving,
+              active==nil,pendingCount==0,let state=confirmed else {return}
+        monitorReadRequested=false;monitorReadActive=true
+        let ticket=epoch,connector=connector
+        queue.async { [weak self] in
+            let result=Result {try connector.readSaffireOutputs(state)}
+            DispatchQueue.main.async {
+                guard let self,self.epoch==ticket else {return}
+                self.monitorReadActive=false
+                guard self.visible,self.confirmed?.device.guid==state.device.guid,
+                      self.confirmed?.device.generation==state.device.generation else {return}
+                if case .success(let outputs)=result {
+                    if self.active==nil,self.pendingCount==0,!self.isLoading,!self.isSaving,
+                       self.confirmed?.outputs.raw==state.outputs.raw {
+                        let changed = !outputs.sameControls(as:state.outputs)
+                        // Keep fresh raw words for later read/modify/write, but
+                        // do not redraw menus for reserved/telemetry changes.
+                        self.confirmed?.outputs=outputs
+                        if changed {self.publishMonitorPreview()}
+                    } else {self.monitorReadRequested=true}
+                } else {self.errorMessage="Could not read the changed hardware monitor status. Refresh to retry."}
+                self.refreshMonitorStatusIfNeeded()
+            }
+        }
+    }
+
     private func refreshClockStatusIfDue() {
         let now = ProcessInfo.processInfo.systemUptime
         guard visible, !isLoading, !isSaving, active == nil, pendingCount == 0,
@@ -549,7 +713,8 @@ final class SaffireMeterState: ObservableObject {
             DispatchQueue.main.async {
                 guard let self, self.epoch == ticket else { return }
                 self.clockReadActive = false
-                guard self.visible else { return }
+                guard self.visible,self.confirmed?.device.guid==state.device.guid,
+                      self.confirmed?.device.generation==state.device.generation else { return }
                 if case .success(let global) = result {
                     if self.clockLocked != global.sourceLocked { self.clockLocked = global.sourceLocked }
                     if self.clockSource != global.clockSourceIndex { self.clockSource = global.clockSourceIndex }
@@ -575,6 +740,7 @@ final class SaffireMeterState: ObservableObject {
         // Let an acknowledged in-flight edit settle, then re-read device state.
         pending.clear()
         smoothPendingKeys.removeAll()
+        heldPendingKeys.removeAll()
         activeLiveGain?.freeze()
         startNext()
     }
@@ -650,6 +816,7 @@ final class SaffireMeterState: ObservableObject {
         for base in affected { applyMix(base) }
     }
     func toggleStereoMix(_ mix: Int) {
+        guard snapshot?.device.modelId != 8 || mix<8 else {return}
         guard !isSaving, !isLoading, pendingCount == 0 else { return }
         stripPositions.removeAll()
         let pair = mix / 2 * 2
@@ -691,19 +858,25 @@ final class SaffireMeterState: ObservableObject {
         return changed
     }
 
-    func setStrip(mix: Int, inputs: [Int], db: Double, pan: Double) {
-        guard !isSaving, !routingRefreshRequested, db.isFinite, pan.isFinite, let state = snapshot else { return }
+    /// `editing`: the fader is still being dragged. It draws its own position
+    /// meanwhile; the console is republished once when the drag ends.
+    func setStrip(mix: Int, inputs: [Int], db: Double, pan: Double, editing: Bool = false) {
+        guard !isSaving, !routingRefreshRequested, db.isFinite, pan.isFinite, let state = snapshot else {
+            traceControl("strip \(mix):\(inputs) dropped saving=\(isSaving) routingRefresh=\(routingRefreshRequested) snapshot=\(snapshot != nil)")
+            return
+        }
+        traceControl(String(format: "strip %d:%@ db=%.2f", mix, inputs.description, db))
         // Pointer position is not a hardware coefficient. In the bottom part
         // of the range several pointer positions map to the same 14-bit word.
         // Keep the requested position exact, even when no bus write is needed.
-        objectWillChange.send()
+        if !editing { objectWillChange.send(); releaseDraggedFader() }
         stripPositions[positionKey(mix: mix, inputs: inputs)] = (max(-60, min(12, db)), max(-1, min(1, pan)))
         var matrix = consoleMatrix ?? state.mixer
         for cell in SaffireConsole.cells(outputs: layout.mix(mix), inputs: inputs, level: db, pan: pan) {
             SaffireWire.replace(&matrix, at: cell.offset, mask: 0xffff, value: UInt32(cell.value))
         }
         consoleMatrix = matrix
-        applyMix(mix, smoothGain: true)
+        applyMix(mix, smoothGain: true, publish: !editing)
     }
     func toggleMute(mix: Int, input: Int) {
         guard !isSaving else { return }
@@ -723,13 +896,35 @@ final class SaffireMeterState: ObservableObject {
         if mutedMixes.contains(base) { mutedMixes.remove(base) } else { mutedMixes.insert(base) }
         applyMix(mix)
     }
-    func setMaster(_ mix: Int, db: Double) {
-        guard !isSaving else { return }
+    func setMaster(_ mix: Int, db: Double, editing: Bool = false) {
+        guard !isSaving else { traceControl("master \(mix) dropped: saving"); return }
+        traceControl(String(format: "master %d db=%.2f", mix, db))
+        if !editing { releaseDraggedFader() }
+        quietMasterUpdate = editing
         masterLevels[layout.mix(mix)[0]] = min(0, max(-60, db))
-        applyMix(mix, smoothGain: true)
+        quietMasterUpdate = false
+        applyMix(mix, smoothGain: true, publish: !editing)
     }
-    private func applyMix(_ mix: Int, smoothGain: Bool = false) {
-        guard !isSaving, let state = snapshot else { return }
+    // A released fader may land on a gain the stream already holds, so no
+    // commit edit reaches change(); release the held stream here instead.
+    private func releaseDraggedFader() {
+        heldPendingKeys.removeAll()
+        activeLiveGain?.release()
+    }
+    // The published snapshot plus the in-flight and queued edits, without
+    // publishing it. A quiet update must compare against what the stream is
+    // heading for, or dragging back to the starting value would be skipped.
+    private func currentPreview() -> SaffireMixerSnapshot? {
+        guard var preview = confirmed else { return snapshot }
+        if let active { try? preview.preview(active) }
+        for edit in pending.waiting { try? preview.preview(edit) }
+        return preview
+    }
+    private func applyMix(_ mix: Int, smoothGain: Bool = false, publish: Bool = true) {
+        // Compare against where the device is heading, never the published
+        // snapshot: a held drag does not republish, so releasing at the
+        // starting value would otherwise look like no change.
+        guard !isSaving, let state = currentPreview() else { return }
         let outputs = layout.mix(mix)
         let base = outputs[0]
         let matrix = consoleMatrix ?? state.mixer
@@ -750,7 +945,8 @@ final class SaffireMeterState: ObservableObject {
                 }
             }
         }
-        if !cells.isEmpty { change(.matrix("mix-\(base)", cells), smoothGain: smoothGain) }
+        if !cells.isEmpty { change(.matrix("mix-\(base)", cells), smoothGain: smoothGain, publish: publish) }
+        else if smoothGain { traceControl("mix-\(base) no gain change") }
     }
     func clearMix(_ mix: Int) {
         guard let state = snapshot, !isSaving else { return }
@@ -763,6 +959,7 @@ final class SaffireMeterState: ObservableObject {
         applyMix(mix)
     }
     func copyMix(_ source: Int, to target: Int) {
+        guard snapshot?.device.modelId != 8 || (source<8 && target<8) else {return}
         guard let state = snapshot, !isSaving else { return }
         let sourceOutputs = layout.mix(source)
         let targetOutputs = layout.mix(target)
@@ -805,6 +1002,13 @@ final class SaffireMeterState: ObservableObject {
             if let route = try state.mixOutputChange(output: output, destination: destination, enabled: enabled) {
                 change(.routes([route]))
             }
+        } catch { errorMessage = error.localizedDescription }
+    }
+    func setVRMHeadphoneLink(_ linked: Bool) {
+        guard let state = snapshot else { return }
+        do {
+            let routes = try SaffireDSPRouting.linkChanges(state, linked: linked)
+            if !routes.isEmpty { change(.routes(routes)) }
         } catch { errorMessage = error.localizedDescription }
     }
     func routeOutputs(_ destinations: [UInt8], source: UInt8) {

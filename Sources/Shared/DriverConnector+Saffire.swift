@@ -10,6 +10,10 @@ extension ASFWDriverConnector {
     // FFADO SaffirePro24::~SaffirePro24 uses the same EAP store operation.
     func saveSaffireToDevice(guid: UInt64) throws {
         let state = try readSaffireMixer(guid: guid)
+        if SaffireHardwareModel.find(state.device.modelId)?.usesDCP == true {
+            try saveSaffireDcpToDevice(state)
+            return
+        }
         guard state.caps.storageAvailable, let cmd = state.sections["cmd"], cmd.byteSize >= 8 else {
             throw SaffireMixerError.unavailable("Device does not advertise permanent storage.")
         }
@@ -65,9 +69,20 @@ extension ASFWDriverConnector {
         try saffireCheck(device)
         return data
     }
-    func readSaffireMixer(guid: UInt64? = nil) throws -> SaffireMixerSnapshot {
+    func readSaffireGlobal(_ device: FWDeviceInfo) throws -> DiceGlobal {
+        let generalData = try saffireRead(device, base: DiceWire.generalBase, offset: 0, count: 40)
+        guard let general = DiceSectionTable.decode(generalData, names: DiceSectionTable.generalNames),
+              let globalSection = general["global"], globalSection.byteSize >= 0x60 else {
+            throw SaffireMixerError.unavailable("Cannot determine the device clock.")
+        }
+        let globalData = try saffireRead(device, base: DiceWire.generalBase,
+                                        offset: globalSection.byteOffset, count: 0x60)
+        return DiceGlobal.decode(globalData, size: 0x60)
+    }
+    func readSaffireMixer(guid: UInt64? = nil, routingContext: SaffireMixerSnapshot? = nil) throws -> SaffireMixerSnapshot {
         let device = try saffireDevice(guid)
         guard let model = SaffireHardwareModel.find(device.modelId) else { throw SaffireMixerError.unavailable("Unsupported Saffire model.") }
+        if model.usesDCP { return try readSaffireMixerDcp(device, model: model, routingContext: routingContext) }
         let tableData = try saffireRead(device, offset: 0, count: 72)
         guard let table = DiceSectionTable.decode(tableData, names: DiceSectionTable.extensionNames) else {
             throw SaffireMixerError.unavailable("Invalid mixer section table.")
@@ -78,14 +93,7 @@ extension ASFWDriverConnector {
             }
             return try saffireRead(device, offset: s.byteOffset + offset, count: count)
         }
-        let generalData = try saffireRead(device, base: DiceWire.generalBase, offset: 0, count: 40)
-        guard let general = DiceSectionTable.decode(generalData, names: DiceSectionTable.generalNames),
-              let globalSection = general["global"], globalSection.byteSize >= 0x60 else {
-            throw SaffireMixerError.unavailable("Cannot determine the device clock.")
-        }
-        let globalData = try saffireRead(device, base: DiceWire.generalBase,
-                                        offset: globalSection.byteOffset, count: 0x60)
-        let global = DiceGlobal.decode(globalData, size: 0x60)
+        let global = try readSaffireGlobal(device)
         guard let bank = SaffireRateBank(rateIndex: global.sourceLocked ? global.nominalRateIndex : global.clockRateIndex), model.supports(bank) else {
             throw SaffireMixerError.unavailable("This mixer requires a 44.1, 48, 88.2 or 96 kHz clock.")
         }
@@ -98,7 +106,19 @@ extension ASFWDriverConnector {
         // Read only the common output snapshot and separately the model's
         // supported preamp words. DSP/firmware regions are not interpreted.
         let outputs = try SaffireOutputState(section("application", count: 80, offset: model.outputBase), channelCount: model.analogOutputs)
-        let inputs = try model.inputBase.map { try section("application", count: 8, offset: $0) } ?? Data(repeating: 0, count: 8)
+        // PFL needs fresh routing, output assignment, capabilities and clock,
+        // but does not change preamps, mixer coefficients or DSP settings.
+        if let cached = routingContext {
+            guard cached.device.guid == device.guid, cached.device.generation == device.generation,
+                  cached.device.modelId == device.modelId, cached.rateBank == bank,
+                  cached.sections.names == table.names,
+                  cached.sections.sections.count == table.sections.count,
+                  zip(cached.sections.sections, table.sections).allSatisfy({ pair in pair.0.offsetQuadlets == pair.1.offsetQuadlets && pair.0.sizeQuadlets == pair.1.sizeQuadlets }),
+                  cached.caps.mixerOutputCount == caps.mixerOutputCount else {
+                throw SaffireMixerError.unavailable("Device or sample rate changed before PFL routing. Refresh and retry.")
+            }
+        }
+        let inputs = try routingContext?.inputs ?? model.inputBase.map { try section("application", count: 8, offset: $0) } ?? Data(repeating: 0, count: 8)
         guard let application = table["application"], application.byteSize >= model.noticeOffset + 4 else {
             throw SaffireMixerError.unavailable("Missing model-specific software notice register.")
         }
@@ -108,15 +128,26 @@ extension ASFWDriverConnector {
             throw SaffireMixerError.unavailable("Invalid active route count.")
         }
         let routes = try section("current_config", count: 4 + count * 4, offset: bank.currentConfigOffset)
-        let mixer = try section("mixer", count: 4 + 18 * advertisedMixes * 4)
+        let mixer = try routingContext?.mixer ?? section("mixer", count: 4 + 18 * advertisedMixes * 4)
         try saffireCheck(device)
         var result = SaffireMixerSnapshot(device: device, sections: table, caps: caps, global: global,
                                     outputs: outputs, inputs: inputs, routes: routes, mixer: mixer,
                                     panelConfiguration: model.configuration(bank: bank, mixCount: Int(caps.mixerOutputCount), routes: routes))
-        result.effectsHardware = try readSaffireEffects(result)
+        if let routingContext { result.effectsHardware = routingContext.effectsHardware }
+        else { result.effectsHardware = try readSaffireEffects(result) }
         return result
     }
 
+    func readSaffireOutputs(_ state:SaffireMixerSnapshot) throws -> SaffireOutputState {
+        if let model=SaffireHardwareModel.find(state.device.modelId),model.usesDCP {
+            return try SaffireOutputState(readSaffireDcpAppSpace(state.device,offset:model.outputBase,count:80),channelCount:model.analogOutputs)
+        }
+        guard let model=SaffireHardwareModel.find(state.device.modelId),let application=state.sections["application"],
+              model.outputBase+80<=application.byteSize else {
+            throw SaffireMixerError.unavailable("Output state is unavailable for this interface.")
+        }
+        return try SaffireOutputState(saffireRead(state.device,offset:application.byteOffset+model.outputBase,count:80),channelCount:model.analogOutputs)
+    }
     func saffireWrite(_ snapshot: SaffireMixerSnapshot, section: String,
                               offset: Int, data: Data, quadlet: Bool = false) throws {
         guard let s = snapshot.sections[section], offset >= 0,
@@ -139,24 +170,20 @@ extension ASFWDriverConnector {
             : asyncBlockWrite(destinationID: node, addressHigh: UInt16(address >> 32),
                               addressLow: UInt32(truncatingIfNeeded: address), payload: data, reportActivity: false)
         guard let handle else { throw SaffireMixerError.unavailable("Could not submit mixer change.") }
-        let deadline = Date().addingTimeInterval(2)
-        while Date() < deadline {
-            if let result = getTransactionResult(handle: handle) {
-                guard result.status == 0, result.responseCode == 0 else {
-                    throw SaffireMixerError.unavailable(String(format: "Mixer write failed at %@ + 0x%X (0x%012llX, %@): 0x%08X / %u. Refresh before retrying.",
-                                                               section, offset, address, isCommand ? "quadlet" : "block", result.status, result.responseCode))
-                }
-                try saffireCheck(snapshot.device)
-                return
-            }
-            Thread.sleep(forTimeInterval: 0.001)
+        guard let result = transactionCompletions.await(timeout: 2, { getTransactionResult(handle: handle) }) else {
+            throw SaffireMixerError.unavailable("Mixer write timed out; its result is unknown. Refresh before retrying.")
         }
-        throw SaffireMixerError.unavailable("Mixer write timed out; its result is unknown. Refresh before retrying.")
+        guard result.status == 0, result.responseCode == 0 else {
+            throw SaffireMixerError.unavailable(String(format: "Mixer write failed at %@ + 0x%X (0x%012llX, %@): 0x%08X / %u. Refresh before retrying.",
+                                                       section, offset, address, isCommand ? "quadlet" : "block", result.status, result.responseCode))
+        }
+        try saffireCheck(snapshot.device)
     }
 
     func changeSaffireMixer(_ edit: SaffireEdit, guid: UInt64,
-                           cached: SaffireMixerSnapshot? = nil, restoringSnapshot: Bool = false) throws -> SaffireMixerSnapshot {
-        // Routing requires a complete fresh snapshot. Simple controls reuse the
+                           cached: SaffireMixerSnapshot? = nil, restoringSnapshot: Bool = false, pflRouting: Bool = false) throws -> SaffireMixerSnapshot {
+        // Ordinary routing requires a full snapshot; PFL refreshes routing context only.
+        // Simple controls reuse the
         // validated layout and refresh only the affected word before modifying it.
         var before: SaffireMixerSnapshot
         if let cached, !edit.isRoute, cached.device.guid == guid {
@@ -167,7 +194,11 @@ extension ASFWDriverConnector {
             // Generation checks, fresh gain-word reads and readback stay intact.
             before = cached
         } else {
-            before = try readSaffireMixer(guid: guid)
+            before = try readSaffireMixer(guid: guid, routingContext: pflRouting ? cached : nil)
+        }
+        if let model = SaffireHardwareModel.find(before.device.modelId), model.usesDCP {
+            return try changeSaffireMixerDcp(edit, guid: guid, before: before, model: model,
+                                             restoringSnapshot: restoringSnapshot, pflRouting: pflRouting)
         }
         if case .effects(let change) = edit {
             return try changeSaffireEffects(change, snapshot: before)
@@ -207,6 +238,7 @@ extension ASFWDriverConnector {
         } else {
             switch edit {
             case .gain(let output, let input, let value):
+                try before.validateReverbSends([.init(output:output,input:input,value:value)])
                 guard !before.caps.mixerReadOnly, (0..<Int(before.caps.mixerOutputCount)).contains(output), (0..<18).contains(input) else {
                     throw SaffireMixerError.unavailable("This mixer gain cannot be changed.")
                 }
@@ -247,7 +279,7 @@ extension ASFWDriverConnector {
                 guard routes.count <= 516 else { throw SaffireMixerError.unavailable("Route table is too large.") }
                 try saffireWrite(before, section: "router", offset: 0, data: routes)
                 // Recheck capabilities, rate bank and connection after staging before commit.
-                let fresh = try readSaffireMixer(guid: guid)
+                let fresh = try readSaffireMixer(guid: guid, routingContext: pflRouting ? before : nil)
                 guard fresh.canRoute, fresh.rateBank == before.rateBank,
                       fresh.device.generation == before.device.generation,
                       fresh.routes == before.routes else {
@@ -286,7 +318,16 @@ extension ASFWDriverConnector {
                 + (stagedApplicationValue.map { "Before software notice: [\(hex($0))]. " } ?? "")
                 + "Refresh before retrying.")
         }
-        if edit.isRoute { return try readSaffireMixer(guid: guid) }
+        if edit.isRoute {
+            if pflRouting {
+                let verified = try readSaffireMixer(guid: guid, routingContext: before)
+                guard verified.routes == actual else {
+                    throw SaffireMixerError.unavailable("Routing changed after PFL verification. Refresh and retry.")
+                }
+                return verified
+            }
+            return try readSaffireMixer(guid: guid)
+        }
         // Publish the verified hardware word, not the requested preview.
         // This keeps normalized reserved bits out of subsequent writes.
         if verifySection == "mixer" {
@@ -307,6 +348,7 @@ extension ASFWDriverConnector {
     private func changeSaffireMatrix(_ cells: [SaffireGainChange],
                                      snapshot: SaffireMixerSnapshot, restoringSnapshot: Bool = false) throws -> SaffireMixerSnapshot {
         try SaffireGainChange.validate(cells)
+        try snapshot.validateReverbSends(cells)
         var allowedOutputs=Int(snapshot.caps.mixerOutputCount)
         if restoringSnapshot,snapshot.device.modelId==8,let capsSection=snapshot.sections["caps"] {
             let raw=try saffireRead(snapshot.device,offset:capsSection.byteOffset,count:12)
@@ -339,6 +381,16 @@ extension ASFWDriverConnector {
     func streamSaffireGains(_ target: SaffireLiveGainTarget, cached: SaffireMixerSnapshot,
                             on queue: DispatchQueue,
                             completion: @escaping @Sendable (Swift.Result<SaffireMixerSnapshot, Error>) -> Void) {
+        if SaffireHardwareModel.find(cached.device.modelId)?.usesDCP == true {
+            guard !cached.caps.mixerReadOnly else {
+                completion(.failure(SaffireMixerError.unavailable("The device mixer is read-only.")))
+                return
+            }
+            let io = saffireDcpLiveGainIO(cached.device)
+            SaffireLiveGainWriter(target: target, snapshot: cached, queue: queue,
+                                  read: io.read, write: io.write, completion: completion).start()
+            return
+        }
         guard !cached.caps.mixerReadOnly, let mixer = cached.sections["mixer"] else {
             completion(.failure(SaffireMixerError.unavailable("The device mixer is read-only.")))
             return
@@ -370,6 +422,7 @@ extension ASFWDriverConnector {
     }
 
     func readSaffireMeters(_ snapshot: SaffireMixerSnapshot) throws -> SaffireMeterLevels {
+        if let slots = snapshot.dcpRouterSlots { return try readSaffireDcpMeters(snapshot, slots: slots) }
         guard snapshot.caps.peakAvailable, let peak = snapshot.sections["peak"], peak.isPresent,
               peak.byteSize >= snapshot.routeCount * 4 else {
             throw SaffireMixerError.unavailable("Device meters are unavailable.")

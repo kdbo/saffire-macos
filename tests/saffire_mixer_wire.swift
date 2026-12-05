@@ -8,6 +8,18 @@ struct DiceGlobal { var enable: UInt32 = 0; var sourceLocked = true; var nominal
 
 @main struct MixerWireTests {
     static func main() throws {
+        let words:[UInt64]=[7,DiceDeviceNotification.discriminator,0x1234,9,1<<21]
+        let event=DiceDeviceNotification.decode(words)
+        assert(event==DiceDeviceNotification(sequence:7,guid:0x1234,generation:9,bits:1<<21))
+        assert(DiceDeviceNotification.decode(Array(words.prefix(4)))==nil)
+        assert(DiceDeviceNotification.decode(words+[0])==nil)
+        var malformed=words;malformed[1]=0x4354524c
+        assert(DiceDeviceNotification.decode(malformed)==nil)
+        malformed=words;malformed[3]=UInt64(UInt32.max)+1
+        assert(DiceDeviceNotification.decode(malformed)==nil)
+        malformed=words;malformed[0]=0
+        assert(DiceDeviceNotification.decode(malformed)==nil)
+
         var raw = Data(repeating: 0, count: 80)
         // Separate mute/dim words, paired inverted volume bytes.
         raw.replaceSubrange(0..<4, with: [0, 0, 0, 1])

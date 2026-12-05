@@ -21,7 +21,7 @@ class ReleaseVersionTests(unittest.TestCase):
         result = self.read('0.03.00-beta02')
         self.assertEqual(result['version'], '0.03.00-beta02')
         self.assertEqual(result['marketing_version'], '0.3.0')
-        self.assertEqual(result['artifact_name'], 'Saffire-0.03.00-beta02.dmg')
+        self.assertEqual(result['artifact_name'], 'Safwire-0.03.00-beta02.dmg')
         self.assertEqual(result['build'], 1030)
 
     def test_single_digit_and_padded_beta_versions_are_allowed(self):

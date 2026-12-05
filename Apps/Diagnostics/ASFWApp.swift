@@ -11,7 +11,7 @@ struct ASFWApp: App {
     @StateObject private var snapshotCommands = SaffireSnapshotCommandContext()
     var body: some Scene {
         WindowGroup {
-            ModernContentView().environment(\.saffireSnapshotCommands, snapshotCommands)
+            DiagnosticsWindow().environment(\.saffireSnapshotCommands, snapshotCommands)
         }
         .defaultSize(width: 1000, height: 700)
         .commands {SaffireSnapshotCommands(context: snapshotCommands)}

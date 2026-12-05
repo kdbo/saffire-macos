@@ -14,7 +14,7 @@ import stage_vrm_assets as vrm
 ROOT = Path(__file__).resolve().parents[1]
 METADATA = 'PREPARED_FROM.json'
 # Non-runtime cleanup is explicit. No driver/app/test source is allowlisted.
-CLEANUP_FILES = {'README.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md',
+CLEANUP_FILES = {'.DS_Store', 'README.md', 'AGENTS.md', 'CLAUDE.md', 'GEMINI.md',
                  'Resources/VRM/README.md'}
 CLEANUP_DIRS = ('.github/', '.vscode/', 'skills/')
 

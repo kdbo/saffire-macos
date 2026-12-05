@@ -77,7 +77,12 @@ final class SaffirePFLSession: @unchecked Sendable {
         if inputs == nil && !isPFL {
             return try connector.changeSaffireMixer(edit,guid:snapshot.device.guid,cached:snapshot)
         }
-        var before=try connector.readSaffireMixer(guid:snapshot.device.guid)
+        // DSP edits do not alter PFL routes. Keep the audition decoration and
+        // let the DSP transaction perform its own targeted status/readback checks.
+        if case .effects = edit {
+            return decorate(try connector.changeSaffireMixer(edit,guid:snapshot.device.guid,cached:snapshot))
+        }
+        var before=try connector.readSaffireMixer(guid:snapshot.device.guid,routingContext:snapshot)
         guard before.device.generation==snapshot.device.generation,before.rateBank==snapshot.rateBank else {throw SaffireMixerError.unavailable("Device or sample rate changed before PFL routing.")}
         before=try refresh(connector,before)
         var working=decorate(before)
@@ -108,11 +113,14 @@ final class SaffirePFLSession: @unchecked Sendable {
         for index in 0..<working.routeCount {
             let word=SaffireWire.word(working.routes,4+index*4)
             let destination=UInt8(truncatingIfNeeded:word),source=UInt8(truncatingIfNeeded:word>>8)
-            if before.source(destination:destination) != source {changes.append(.init(destination:destination,source:source))}
+            // Compare the same table row. Repeated unused destinations must
+            // not turn unrelated padding into an apparent routing edit.
+            let previous=SaffireWire.word(before.routes,4+index*4)
+            if UInt8(truncatingIfNeeded:previous>>8) != source {changes.append(.init(destination:destination,source:source))}
         }
         // Existing router validation, generation checks and commit/readback
         // remain the only path that writes device routing.
-        var result=changes.isEmpty ? before:try connector.changeSaffireMixer(.routes(changes),guid:before.device.guid,cached:before)
+        var result=changes.isEmpty ? before:try connector.changeSaffireMixer(.routes(changes),guid:before.device.guid,cached:before,pflRouting:true)
         inputs=working.pflInputs;original=working.pflOriginalRoutes
         guid=before.device.guid;self.rate=rate;generation=before.device.generation
         if inputs == nil {defaults.removeObject(forKey:key)}

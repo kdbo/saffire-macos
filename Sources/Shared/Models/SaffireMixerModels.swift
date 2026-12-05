@@ -23,6 +23,20 @@ nonisolated enum SaffireWire {
         data.replaceSubrange(offset..<offset + 4, with: bytes(updated))
     }
 }
+// Raw device-change notifications forwarded by the DICE owner, not control values.
+struct DiceDeviceNotification: Equatable {
+    static let discriminator:UInt64=0x44494345
+    static let monitorMask:UInt32=(1<<21)|(1<<22)
+    let sequence:UInt64
+    let guid:UInt64
+    let generation:UInt32
+    let bits:UInt32
+    static func decode(_ words:[UInt64])->Self? {
+        guard words.count==5,words[1]==discriminator,words[0] != 0,words[2] != 0,
+              words[3]<=UInt64(UInt32.max),words[4]<=UInt64(UInt32.max) else {return nil}
+        return .init(sequence:words[0],guid:words[2],generation:UInt32(words[3]),bits:UInt32(words[4]))
+    }
+}
 struct SaffireOutputState {
     let raw: Data
     let channelCount: Int
@@ -34,6 +48,14 @@ struct SaffireOutputState {
               }) else { throw SaffireMixerError.unavailable("Invalid output state; controls are disabled.") }
         self.raw = raw
         self.channelCount = channelCount
+    }
+    func sameControls(as other:Self)->Bool {
+        guard channelCount==other.channelCount,mute==other.mute,dim==other.dim else {return false}
+        return (0..<channelCount).allSatisfy {
+            level($0)==other.level($0) && muted($0)==other.muted($0) &&
+            hardwareControlled($0)==other.hardwareControlled($0) &&
+            assigned($0,dim:false)==other.assigned($0,dim:false) && assigned($0,dim:true)==other.assigned($0,dim:true)
+        }
     }
     var mute: Bool { SaffireWire.word(raw, 0) != 0 }
     var dim: Bool { SaffireWire.word(raw, 4) != 0 }
@@ -177,6 +199,7 @@ struct SaffireEditQueue {
                 var merged = incoming
                 merged.previous = previous.previous
                 merged.forceFX = merged.forceFX || previous.forceFX
+                merged.forceVRM = merged.forceVRM || previous.forceVRM
                 if merged.library == nil { merged.library = previous.library }
                 waiting[index] = .effects(merged)
                 return
@@ -308,8 +331,20 @@ struct SaffireMixerSnapshot {
     var effectsHardware: SaffireEffectsHardware? = nil
     var pflInputs: [Int]? = nil
     var pflOriginalRoutes: [UInt8: UInt8] = [:]
+    /// TCD3070: the router slot of each route, for the per-slot peaks.
+    var dcpRouterSlots: [Int]? = nil
     var rateBank: SaffireRateBank? {
         SaffireRateBank(rateIndex: global.sourceLocked ? global.nominalRateIndex : global.clockRateIndex)
+    }
+    func validateReverbSends(_ cells:[SaffireGainChange]) throws {
+        guard device.modelId==8 else {return}
+        let returns:Set<UInt8> = rateBank == .mid ? [0x46,0x47]:[0x4e,0x4f]
+        for cell in cells where cell.output>=8 && cell.value != 0 {
+            guard cell.output<10,(0..<16).contains(cell.input),
+                  !returns.contains(source(destination:SaffireConsole.inputDestination(cell.input)) ?? 0xf0) else {
+                throw SaffireMixerError.unavailable("A reverb return cannot be sent back into the reverb.")
+            }
+        }
     }
     mutating func preview(_ edit: SaffireEdit, restoringSnapshot: Bool = false) throws {
         if case .pfl(let inputs) = edit { try previewPFL(inputs); return }
@@ -328,6 +363,7 @@ struct SaffireMixerSnapshot {
             SaffireWire.replace(&mixer, at: 4 + (output * 18 + input) * 4, mask: 0xffff, value: UInt32(value))
         } else if case .matrix(_, let cells) = edit {
             try SaffireGainChange.validate(cells)
+            try validateReverbSends(cells)
             for cell in cells {
                 SaffireWire.replace(&mixer, at: cell.offset, mask: 0xffff, value: UInt32(cell.value))
             }
@@ -387,7 +423,7 @@ struct SaffireMixerSnapshot {
         return SaffireMixOutputTarget.catalog(rows: rows, present: present)
     }
     func mixOutputAssignment(destination: UInt8) -> UInt8? {
-        pflOriginalRoutes[destination] ?? source(destination: destination)
+        pflOriginalRoutes[destination] ?? source(destination: SaffireDSPRouting.mixDestination(self, for: destination))
     }
     mutating func previewPFL(_ inputs: [Int]?) throws {
         if let inputs {
@@ -435,7 +471,7 @@ struct SaffireMixerSnapshot {
         let current = mixOutputAssignment(destination: destination)
         // Clearing a checkmark must never remove a route owned by another mix.
         guard enabled ? current != source : current == source else { return nil }
-        return .init(destination: destination, source: enabled ? source : 0xf0)
+        return .init(destination: SaffireDSPRouting.mixDestination(self, for: destination), source: enabled ? source : 0xf0)
     }
     // Router-only EAP updates do not require disabling GLOBAL_ENABLE.
     // FFADO dice_eap.cpp:1011 and ALSA tcat/tcd22xx_spec.rs:258.
@@ -597,6 +633,148 @@ struct SaffireRouteChange: Equatable {
     }
 }
 
+// Pro 24 DSP mode routing from Pro24DSPRouter::setInSituRouting (0x100040328)
+// and setFxRouting (0x10004087e). VRM processes the source of Line 3/4, the
+// headphone 1 mix: that source moves to DSP inputs 0/1 and the DSP returns
+// feed Line 3/4. Other users of the returns, including mixer inputs, are
+// moved to the dry analogue inputs so the processed mix cannot feed back.
+// ARM 0/1 carry the coefficient upload to DSP inputs 2/3 while VRM runs.
+// Returning to FX reverses the headphone path; mixer inputs are not restored.
+// LinkHeadphoneOps (0x100040698) optionally feeds Line 5/6 (headphone 2) from
+// the returns too; unlinking, also done before FX, gives it the unprocessed mix.
+enum SaffireDSPRouting {
+    struct Signals {
+        let returns: [UInt8], dspInputs: [UInt8], dataInputs: [UInt8], headphone: [UInt8], headphone2: [UInt8]
+        let capture: [UInt8], analogue: [UInt8], arm: [UInt8], reverbSends: [UInt8], off: UInt8
+        init(bank: SaffireRateBank) throws {
+            let sources = SaffireSnapshotSignals.table(model: 8, bank: bank, source: true)
+            let destinations = SaffireSnapshotSignals.table(model: 8, bank: bank, source: false)
+            func ids(_ table: [Int: UInt8], _ type: Int, _ indices: [Int]) throws -> [UInt8] {
+                try indices.map { index in
+                    guard let id = table[type * 256 + index] else {
+                        throw SaffireDSPError.invalid("The DSP routing is unavailable at this sample rate.")
+                    }
+                    return id
+                }
+            }
+            returns = try ids(sources, 7, [0, 1]); dspInputs = try ids(destinations, 7, [0, 1])
+            dataInputs = try ids(destinations, 7, [2, 3]); headphone = try ids(destinations, 0, [2, 3])
+            headphone2 = try ids(destinations, 0, [4, 5])
+            capture = try ids(destinations, 3, [0, 1]); analogue = try ids(sources, 0, [0, 1])
+            arm = try ids(sources, 8, [0, 1]); reverbSends = try ids(sources, 5, [8, 9])
+            off = try ids(sources, 6, [0])[0]
+        }
+    }
+    // The output mute is applied by the DSP program, so it cannot hold the
+    // outputs while that program reboots: a VRM switch still put noise on
+    // every output with all of them muted (M4, 2026-11-07). The router keeps
+    // running through the reboot, so `plan` is applied with the analogue and
+    // S/PDIF outputs fed from Off; `reconnect` gives them the sources `plan`
+    // leaves them on.
+    static func disconnectingOutputs(_ state: SaffireMixerSnapshot, bank: SaffireRateBank,
+                                     plan: [SaffireRouteChange]) -> (silenced: [SaffireRouteChange], reconnect: [SaffireRouteChange]) {
+        let off: UInt8 = 0xf0
+        let physical = Set(SaffireSnapshotSignals.table(model: state.device.modelId, bank: bank, source: false)
+            .filter { $0.key / 256 == 0 || $0.key / 256 == 2 }.values)
+        let outputs: [UInt8] = Array(0x40...0x45) + [0x06, 0x07]
+        var silenced = plan, reconnect: [SaffireRouteChange] = []
+        for destination in outputs where physical.contains(destination) {
+            let planned = plan.first { $0.destination == destination }?.source
+            guard let source = planned ?? state.source(destination: destination), source != off else { continue }
+            reconnect.append(.init(destination: destination, source: source))
+            if let index = silenced.firstIndex(where: { $0.destination == destination }) { silenced[index].source = off }
+            else { silenced.append(.init(destination: destination, source: off)) }
+        }
+        return (silenced, reconnect)
+    }
+    static func changes(_ state: SaffireMixerSnapshot, bank: SaffireRateBank, from: String, to: String) throws -> [SaffireRouteChange] {
+        guard state.device.modelId == 8, from == "VRM" || to == "VRM" else { return [] }
+        let s = try Signals(bank: bank), vrm = to == "VRM"
+        var plan: [SaffireRouteChange] = []
+        func set(_ destination: UInt8, _ source: UInt8) {
+            if let index = plan.firstIndex(where: { $0.destination == destination }) { plan[index].source = source }
+            else { plan.append(.init(destination: destination, source: source)) }
+        }
+        func current(_ destination: UInt8) -> UInt8? {
+            plan.first(where: { $0.destination == destination })?.source ?? state.source(destination: destination)
+        }
+        func route(_ destination: UInt8) throws -> UInt8 {
+            guard let source = state.source(destination: destination) else {
+                throw SaffireDSPError.invalid("The VRM headphone routing is unavailable on this device.")
+            }
+            return source
+        }
+        if from != to {
+            if vrm {
+                let mixerInputs = (0..<18).map(SaffireConsole.inputDestination)
+                for channel in 0..<2 {
+                    let mix = try route(s.headphone[channel]), fx = try route(s.dspInputs[channel])
+                    // An already processed headphone path must not feed itself.
+                    guard !s.returns.contains(mix) else { continue }
+                    set(s.dspInputs[channel], mix); set(s.headphone[channel], s.returns[channel])
+                    let dry = fx == s.off || s.returns.contains(fx) ? s.analogue[channel] : fx
+                    for index in 0..<state.routeCount {
+                        let word = SaffireWire.word(state.routes, 4 + index * 4)
+                        let destination = UInt8(truncatingIfNeeded: word), source = UInt8(truncatingIfNeeded: word >> 8)
+                        guard source == s.returns[channel], destination != s.off, destination != s.headphone[channel],
+                              !(s.dspInputs + s.dataInputs).contains(destination) else { continue }
+                        if mixerInputs.contains(destination) {
+                            // FFMixerGlobals keeps one mixer channel per input signal.
+                            let used = mixerInputs.contains { $0 != destination && current($0) == s.analogue[channel] }
+                            set(destination, used ? s.off : s.analogue[channel])
+                        } else {
+                            set(destination, destination == s.capture[channel] ? dry : s.analogue[channel])
+                        }
+                    }
+                }
+            } else {
+                for channel in 0..<2 {
+                    let processed = try route(s.dspInputs[channel]), dry = try route(s.capture[channel])
+                    if processed != s.off, !s.returns.contains(processed), !s.analogue.contains(processed) {
+                        for output in [s.headphone[channel], s.headphone2[channel]]
+                        where state.source(destination: output) == s.returns[channel] { set(output, processed) }
+                    }
+                    set(s.dspInputs[channel], dry == s.off || s.returns.contains(dry) ? s.analogue[channel] : dry)
+                    set(s.capture[channel], s.returns[channel])
+                }
+            }
+        }
+        for channel in 0..<2 { set(s.dataInputs[channel], vrm ? s.arm[channel] : s.reverbSends[channel]) }
+        return plan.filter { state.source(destination: $0.destination) != $0.source }
+    }
+    private static func vrmSignals(_ state: SaffireMixerSnapshot) -> Signals? {
+        guard state.device.modelId == 8, state.effectsHardware?.mode == "VRM", let bank = state.rateBank,
+              let s = try? Signals(bank: bank),
+              (0..<2).allSatisfy({ state.source(destination: s.headphone[$0]) == s.returns[$0] }) else { return nil }
+        return s
+    }
+    // nil unless VRM processes headphone 1; otherwise whether headphone 2 is linked.
+    static func headphoneLink(_ state: SaffireMixerSnapshot) -> Bool? {
+        guard let s = vrmSignals(state) else { return nil }
+        return (0..<2).allSatisfy { state.source(destination: s.headphone2[$0]) == s.returns[$0] }
+    }
+    static func linkChanges(_ state: SaffireMixerSnapshot, linked: Bool) throws -> [SaffireRouteChange] {
+        guard let s = vrmSignals(state) else {
+            throw SaffireDSPError.invalid("Headphone 2 can only be linked while VRM processes headphone 1.")
+        }
+        return try (0..<2).compactMap { channel in
+            guard let mix = state.source(destination: s.dspInputs[channel]), !s.returns.contains(mix) else {
+                throw SaffireDSPError.invalid("The VRM headphone mix is unavailable.")
+            }
+            let source = linked ? s.returns[channel] : mix
+            return state.source(destination: s.headphone2[channel]) == source ? nil
+                : .init(destination: s.headphone2[channel], source: source)
+        }
+    }
+    // While VRM runs, the processed headphone mix assignment lives on the DSP input.
+    static func mixDestination(_ state: SaffireMixerSnapshot, for destination: UInt8) -> UInt8 {
+        guard let s = vrmSignals(state),
+              let channel = s.headphone.firstIndex(of: destination) ?? s.headphone2.firstIndex(of: destination),
+              state.source(destination: destination) == s.returns[channel] else { return destination }
+        return s.dspInputs[channel]
+    }
+}
+
 enum SaffireConsole {
     static let unity: Double = 16384
     static func inputDestination(_ input: Int) -> UInt8 { UInt8(input < 16 ? 0x20 + input : 0x30 + input - 16) }
@@ -606,6 +784,16 @@ enum SaffireConsole {
     }
     static func db(_ linear: Double) -> Double { linear > 0 ? max(-60, 20 * log10(linear)) : -60 }
     static func linear(_ db: Double) -> Double { db <= -60 ? 0 : pow(10, min(12, db) / 20) }
+    /// A level typed into a fader's readout ("-6", "+3.5 dB", "-6,5", "-inf"),
+    /// held to `range`; nil when it is not a level.
+    static func typedLevel(_ text: String, range: ClosedRange<Double>) -> Double? {
+        var typed = text.lowercased().replacingOccurrences(of: " ", with: "")
+            .replacingOccurrences(of: "−", with: "-").replacingOccurrences(of: ",", with: ".")
+        if typed.hasSuffix("db") { typed.removeLast(2) }
+        if ["-∞", "∞", "-inf", "inf", "off"].contains(typed) { return range.lowerBound }
+        guard let db = Double(typed), db.isFinite else { return nil }
+        return min(range.upperBound, max(range.lowerBound, db))
+    }
     static func shortSource(_ id: UInt8?) -> String {
         guard let id else { return "Unassigned" }
         switch id {
@@ -848,6 +1036,11 @@ extension SaffireMonitorPreset {
     }
     var headphoneNumber: Int? {
         name.contains("Phones 1") ? 1 : (name.contains("Phones 2") ? 2 : nil)
+    }
+    /// The headphone output that plays analogue output `channel` (0-based), as
+    /// the model's "+Phones" monitor presets pair them.
+    static func headphone(model: UInt32, channel: Int) -> Int? {
+        presets(model: model).first { $0.headphoneNumber != nil && $0.channels.contains(channel) }?.headphoneNumber
     }
     var connectionNote: String {
         switch name {

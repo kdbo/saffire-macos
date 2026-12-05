@@ -66,12 +66,9 @@ class DriverViewModel: ObservableObject {
     
     func log(_ message: String, source: LogEntry.Source, level: LogEntry.Level = .info) {
         let entry = LogEntry(timestamp: Date(), source: source, level: level, message: message)
-        logMessages.append(entry)
-        
-        // Keep last 200 messages
-        if logMessages.count > 200 {
-            logMessages.removeFirst(logMessages.count - 200)
-        }
+        // Keep the last 200 messages with one assignment: append followed by
+        // removeFirst copied the shared array twice and published twice.
+        logMessages = Array(logMessages.suffix(199)) + [entry]
     }
 
     func updateDriverConnection(_ connected: Bool) {

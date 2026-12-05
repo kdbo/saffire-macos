@@ -3,6 +3,11 @@ import Combine
 import IOKit
 import SystemExtensions
 import Darwin.Mach
+import OSLog
+
+// The in-app log lives only in memory; mirror it so a failure can still be
+// read after the app has been quit.
+private let connectorLogger = Logger(subsystem: "be.kdbo.saffire", category: "Connector")
 
 final class ASFWDriverConnector: ObservableObject {
     // MARK: - Types
@@ -19,6 +24,7 @@ final class ASFWDriverConnector: ObservableObject {
         case asyncRead = 8
         case asyncWrite = 9
         case registerStatusListener = 10
+        case registerTransactionListener = 13
         case getTransactionResult = 12
         case exportConfigROM = 14
         case triggerROMRead = 15
@@ -64,6 +70,9 @@ final class ASFWDriverConnector: ObservableObject {
         case getAudioTelemetry = 1013
         // Driver-owned LogRing category names and named filter presets.
         case getLogCatalog = 1014
+        // DICE III control-protocol commands (Pro 40 TCD3070 mixer): submit, then fetch.
+        case submitDcpCommand = 1018
+        case getDcpCommandResult = 1019
     }
 
     // MARK: - Re-exported Models
@@ -99,8 +108,23 @@ final class ASFWDriverConnector: ObservableObject {
         }
     }
 
+    // Topology is refetched on driver status updates, which arrive with every
+    // asynchronous interrupt. Its success line is logged only when the bus
+    // generation changes, so routine polling cannot flood the log.
+    private let topologyLogLock = NSLock()
+    private var loggedTopologyGeneration: UInt32?
+
+    func shouldLogTopology(generation: UInt32) -> Bool {
+        topologyLogLock.lock()
+        defer { topologyLogLock.unlock() }
+        guard loggedTopologyGeneration != generation else { return false }
+        loggedTopologyGeneration = generation
+        return true
+    }
+
     // MARK: - Public Publishers
 
+    let diceNotificationSubject=PassthroughSubject<DiceDeviceNotification,Never>()
     let statusSubject = PassthroughSubject<DriverStatus, Never>()
     var statusPublisher: AnyPublisher<DriverStatus, Never> {
         statusSubject.eraseToAnyPublisher()
@@ -128,6 +152,11 @@ final class ASFWDriverConnector: ObservableObject {
 
     var asyncPort: mach_port_t = mach_port_t(MACH_PORT_NULL)
     var asyncSource: DispatchSourceMachReceive?
+    var transactionPort: mach_port_t = mach_port_t(MACH_PORT_NULL)
+    var transactionSource: DispatchSourceMachReceive?
+    let transactionCompletions = DriverTransactionCompletions()
+    /// Not `connectionQueue`: a waiter may block that queue while it waits.
+    let transactionNoticeQueue = DispatchQueue(label: "be.kdbo.saffire.connector.transactions")
 
     var sharedMemoryAddress: mach_vm_address_t = 0
     var sharedMemoryLength: mach_vm_size_t = 0
@@ -198,6 +227,13 @@ final class ASFWDriverConnector: ObservableObject {
 
     func log(_ message: String, level: LogMessage.Level = .info) {
         let logEntry = LogMessage(timestamp: Date(), level: level, message: message)
+        // Errors and warnings are persisted; info stays in memory so routine
+        // activity cannot push the app into log quarantine.
+        switch level {
+        case .error: connectorLogger.error("\(message, privacy: .public)")
+        case .warning: connectorLogger.notice("\(message, privacy: .public)")
+        case .info, .success: connectorLogger.info("\(message, privacy: .public)")
+        }
         DispatchQueue.main.async { [weak self] in
             guard let self = self else { return }
             self.logMessages = self.logStore.append(logEntry)

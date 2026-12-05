@@ -57,6 +57,7 @@ struct SaffireEffectsChange {
     var previous: SaffireEffectsSession
     var current: SaffireEffectsSession
     var forceFX = false
+    var forceVRM = false
     var library: SaffireVRMLibrary?
 }
 enum SaffireDSPAction {

@@ -7,6 +7,8 @@ struct SaffireVRMScene: Identifiable, Equatable {
     let roomUID, speakerUID, positionUID: UInt32
     let room, speaker, position: String
     let offset44, offset48: UInt64
+    var listenerX=0.0
+    var listenerY=0.0
     var id: String { "\(roomUID)-\(speakerUID)-\(positionUID)" }
 }
 final class SaffireVRMLibrary: @unchecked Sendable {
@@ -63,12 +65,42 @@ final class SaffireVRMLibrary: @unchecked Sendable {
                     let offset=p.elements(forName:"offset").first
                     let x=offset?.attribute(forName:"x")?.stringValue ?? "0"
                     let y=offset?.attribute(forName:"y")?.stringValue ?? "0"
-                    result.append(.init(roomUID:ruid,speakerUID:suid,positionUID:puid,room:try attr(r,"name"),speaker:try attr(s,"name"),position:"\(pid+1) · x \(x), y \(y)",offset44:a,offset48:b))
+                    result.append(.init(roomUID:ruid,speakerUID:suid,positionUID:puid,room:try attr(r,"name"),speaker:try attr(s,"name"),position:"\(pid+1) · x \(x), y \(y)",offset44:a,offset48:b,
+                                        listenerX:Double(x).flatMap {$0.isFinite ? $0:nil} ?? 0,
+                                        listenerY:Double(y).flatMap {$0.isFinite ? $0:nil} ?? 0))
                 }
             }
         }
         guard !result.isEmpty,Set(result.map(\.id)).count==result.count else {throw SaffireDSPError.invalid("VRM library contains no unique scenes.")}
         scenes=result
+    }
+    struct Choice: Identifiable, Equatable {
+        let id: UInt32
+        let name: String
+    }
+    var rooms:[Choice] {
+        var seen=Set<UInt32>()
+        return scenes.compactMap {seen.insert($0.roomUID).inserted ? Choice(id:$0.roomUID,name:$0.room):nil}
+    }
+    func speakers(room:UInt32)->[Choice] {
+        var seen=Set<UInt32>()
+        return scenes.filter {$0.roomUID==room}.compactMap {seen.insert($0.speakerUID).inserted ? Choice(id:$0.speakerUID,name:$0.speaker):nil}
+    }
+    func positions(room:UInt32,speaker:UInt32)->[SaffireVRMScene] {
+        scenes.filter {$0.roomUID==room && $0.speakerUID==speaker}
+    }
+    func selecting(room:UInt32,speaker:UInt32?,position:UInt32?)->SaffireVRMScene? {
+        let matching=scenes.filter {$0.roomUID==room}
+        let speakerMatches=matching.filter {$0.speakerUID==speaker}
+        let available=speakerMatches.isEmpty ? matching:speakerMatches
+        return available.first {$0.positionUID==position} ?? available.first
+    }
+    // Same independent-axis projection as VRM Box, using the XML offsets.
+    func point(_ scene:SaffireVRMScene)->(x:Double,y:Double) {
+        let available=positions(room:scene.roomUID,speaker:scene.speakerUID)
+        let x=max(available.map {abs($0.listenerX)}.max() ?? 0,0.000001)
+        let back=max(available.map {-$0.listenerY}.max() ?? 0,0.000001)
+        return (0.5+0.32*scene.listenerX/x,0.55+0.27*(-scene.listenerY)/back)
     }
     func scene(_ state:SaffireEffectsSession) -> SaffireVRMScene? {
         scenes.first { $0.roomUID==state.vrmRoomUID && $0.speakerUID==state.vrmSpeakerUID && $0.positionUID==state.vrmPositionUID }

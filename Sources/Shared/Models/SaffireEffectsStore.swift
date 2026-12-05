@@ -5,6 +5,8 @@ import Combine
 final class SaffireEffectsStore: ObservableObject {
     @Published private(set) var revision=0
     @Published private(set) var gainReduction=[0.0,0.0]
+    @Published private(set) var switchingMode:String?
+    func setSwitchingMode(_ mode:String?) {switchingMode=mode;if mode != nil {setGainReduction([0,0])}}
     private(set) var session=SaffireEffectsSession()
     private(set) var ready=false
     private(set) var connected=false
@@ -13,29 +15,46 @@ final class SaffireEffectsStore: ObservableObject {
     private var guid:UInt64?
     private var adoptionKey:Data?
     var onEdit:((SaffireEffectsChange)->Bool)?
-    func clear() {adoptionKey=nil;connected=false;ready=false;gainReduction=[0,0];revision += 1}
+    var onReadRequested:(()->Void)?
+    func readFromHardware() {adoptionKey=nil;onReadRequested?()}
+    func clear() {switchingMode=nil;adoptionKey=nil;connected=false;ready=false;gainReduction=[0,0];revision += 1}
     func adopt(_ snapshot:SaffireMixerSnapshot) {
         guard let hardware=snapshot.effectsHardware else {clear();return}
-        if guid != snapshot.device.guid {session=Self.load(snapshot.device.guid) ?? SaffireEffectsSession();ready=false;adoptionKey=nil;guid=snapshot.device.guid}
+        let wasConnected=connected && guid==snapshot.device.guid
+        if guid != snapshot.device.guid {connected=false;session=Self.load(snapshot.device.guid) ?? SaffireEffectsSession();ready=false;adoptionKey=nil;guid=snapshot.device.guid}
         var key=Data()
         if hardware.modelID==8,hardware.raw.count>=0x5e0 {
             key.append(hardware.raw[0x70..<0x80]);key.append(hardware.raw[0x190..<0x5e0])
         } else {key=hardware.raw}
+        let encoder=JSONEncoder();encoder.outputFormatting=[.sortedKeys]
+        if let saved=hardware.savedParameters,let encoded=try? encoder.encode(saved) {key.append(encoded)}
+        key.append(snapshot.global.sourceLocked ? 1:0)
         key.append(SaffireWire.bytes(snapshot.global.nominalRateIndex));key.append(SaffireWire.bytes(snapshot.global.clockRateIndex))
         guard adoptionKey != key else {return};adoptionKey=key
         let previousRate=session.rate
         if hardware.modelID==8 {
-            let candidate=(hardware.savedParameters.flatMap {matches($0,hardware:hardware) ? $0:nil}) ?? session
-            ready=matches(candidate,hardware:hardware)
-            if ready {session=candidate}
-            message=ready ? nil:"Current FX knob values are unavailable. Use FX defaults only if you want to replace the current effects."
+            let rateIndex=Int(snapshot.global.sourceLocked ? snapshot.global.nominalRateIndex:snapshot.global.clockRateIndex)
+            let rates=[32000,44100,48000,88200,96000,176400,192000]
+            let rate=rates.indices.contains(rateIndex) ? rates[rateIndex]:session.rate
+            var currentHint=session;currentHint.rate=rate
+            var savedHint=hardware.savedParameters;savedHint?.rate=rate
+            let hint=savedHint ?? currentHint
+            var unreadable="the current FX settings"
+            let candidate=savedHint.flatMap {matches($0,hardware:hardware) ? $0:nil}
+                ?? (matches(currentHint,hardware:hardware) ? currentHint:nil)
+                ?? SaffireEffectsSnapshot.liveParameters(hardware,rate:rate,hint:hint,onFailure:{unreadable=$0})
+            ready=candidate != nil
+            if let candidate {session=candidate}
+            message=ready ? nil:"Could not read \(unreadable) from the device. Read FX again to retry. Hardware settings have not been changed."
         } else {ready=true;message=nil}
         SaffireEffectsSnapshot.read(hardware,into:&session)
         let index=Int(snapshot.global.sourceLocked ? snapshot.global.nominalRateIndex:snapshot.global.clockRateIndex)
         let rates=[32000,44100,48000,88200,96000,176400,192000]
         if rates.indices.contains(index) {session.rate=rates[index]}
         connected=hardware.running
-        if hardware.modelID==8,session.dspMode=="VRM",previousRate != session.rate {
+        resolveVRMNames()
+        if hardware.modelID==8,session.dspMode=="VRM" {message=nil}
+        if wasConnected,hardware.modelID==8,session.dspMode=="VRM",previousRate != session.rate {
             if library != nil {
                 let expected=session
                 DispatchQueue.main.async { [weak self] in
@@ -71,9 +90,9 @@ final class SaffireEffectsStore: ObservableObject {
         guard next != previous else {return}
         submit(previous:previous,current:next)
     }
-    private func submit(previous:SaffireEffectsSession,current:SaffireEffectsSession,force:Bool=false) {
+    private func submit(previous:SaffireEffectsSession,current:SaffireEffectsSession,force:Bool=false,forceVRM:Bool=false) {
         guard connected || force else {return}
-        let change=SaffireEffectsChange(previous:previous,current:current,forceFX:force,library:library)
+        let change=SaffireEffectsChange(previous:previous,current:current,forceFX:force,forceVRM:forceVRM,library:library)
         if onEdit?(change)==true {session=current;message=nil;revision += 1}
     }
     func dsp(_ index:Int,_ edit:(inout SaffireChannelEffects)->Void) {
@@ -87,9 +106,11 @@ final class SaffireEffectsStore: ObservableObject {
         if mode=="VRM",let library,library.scene(session)==nil,let first=library.scenes.first {selectScene(first)}
         else {update {$0.dspMode=mode}}
     }
-    func defaults() {
-        var next=SaffireEffectsSession();next.rate=session.rate;next.dspMode="FX"
-        submit(previous:session,current:next,force:true)
+    // Starting an idle FX program must not require factory settings. The
+    // existing cold-start transaction stages the verified live controls.
+    func activateFX() {
+        guard ready,session.dspMode=="FX",!connected else {return}
+        submit(previous:session,current:session,force:true)
     }
     func loadBundledLibrary(resources:URL?=Bundle.main.resourceURL) {
         guard library==nil else {return}
@@ -102,14 +123,32 @@ final class SaffireEffectsStore: ObservableObject {
         catch {message=error.localizedDescription;revision += 1}
     }
     private func installLibrary(_ imported:SaffireVRMLibrary) {
-        library=imported;message=nil;revision += 1
-        if connected,session.dspMode=="VRM",imported.scene(session) != nil {
-            var previous=session;previous.rate=0
-            submit(previous:previous,current:session)
-        }
+        library=imported
+        resolveVRMNames()
+        if session.dspMode=="VRM" {message=nil}
+        revision += 1
+    }
+    private func resolveVRMNames() {
+        guard let scene=library?.scene(session) else {return}
+        session.room=scene.room;session.speaker=scene.speaker
+    }
+    func selectRoom(_ room:UInt32) {
+        guard let scene=library?.selecting(room:room,speaker:session.vrmSpeakerUID,position:session.vrmPositionUID) else {return}
+        selectScene(scene)
+    }
+    func selectSpeaker(_ speaker:UInt32) {
+        guard let library,let room=library.scene(session)?.roomUID ?? library.rooms.first?.id,
+              library.speakers(room:room).contains(where:{$0.id==speaker}),
+              let scene=library.selecting(room:room,speaker:speaker,position:session.vrmPositionUID) else {return}
+        selectScene(scene)
     }
     func selectScene(_ scene:SaffireVRMScene) {
-        update {$0.vrmRoomUID=scene.roomUID;$0.vrmSpeakerUID=scene.speakerUID;$0.vrmPositionUID=scene.positionUID;$0.room=scene.room;$0.speaker=scene.speaker;$0.dspMode="VRM"}
+        guard library?.scenes.contains(scene)==true else {return}
+        var next=session
+        next.vrmRoomUID=scene.roomUID;next.vrmSpeakerUID=scene.speakerUID;next.vrmPositionUID=scene.positionUID
+        next.room=scene.room;next.speaker=scene.speaker;next.dspMode="VRM"
+        // Device IDs describe metadata, not proof that these DAT bytes are active.
+        submit(previous:session,current:next,forceVRM:true)
     }
     func setGainReduction(_ values:[Double]) {if gainReduction != values {gainReduction=values}}
 }

@@ -21,8 +21,8 @@ class CombinedPackageTests(unittest.TestCase):
         self.installer = self.root / package.INSTALLER
         self.panel = self.root / package.PANEL
         self.driver = self.installer / package.DRIVER_REL
-        for app, bundle, executable in [(self.installer, 'be.kdbo.saffire', 'Saffire Driver Installer'),
-                                        (self.panel, 'be.kdbo.saffire.controlpanel', 'Saffire Control Panel')]:
+        for app, bundle, executable in [(self.installer, 'be.kdbo.saffire', 'Safwire Driver Installer'),
+                                        (self.panel, 'be.kdbo.saffire.controlpanel', 'Safwire Control Panel')]:
             (app / 'Contents').mkdir(parents=True)
             (app / 'Contents/Info.plist').write_bytes(plistlib.dumps(dict(
                 CFBundleIdentifier=bundle, CFBundleVersion='1027', CFBundleExecutable=executable)))
@@ -58,10 +58,10 @@ class CombinedPackageTests(unittest.TestCase):
         with mock.patch.object(package.subprocess, 'check_output', return_value='x86_64 arm64'):
             with self.assertRaisesRegex(ValueError, 'minimal installer'):
                 package.validate_bundles(self.installer, self.panel, 1027)
-        data['CFBundleExecutable'] = 'Saffire Driver Installer';host.write_bytes(plistlib.dumps(data))
+        data['CFBundleExecutable'] = 'Safwire Driver Installer';host.write_bytes(plistlib.dumps(data))
         (self.driver.parent / 'extra.dext').mkdir()
         with mock.patch.object(package.subprocess, 'check_output', return_value='x86_64 arm64'):
-            with self.assertRaisesRegex(ValueError, 'exactly the Saffire driver'):
+            with self.assertRaisesRegex(ValueError, 'exactly the Safwire driver'):
                 package.validate_bundles(self.installer, self.panel, 1027)
 
     def test_marketing_version_must_match_the_beta_base_for_all_three_bundles(self):

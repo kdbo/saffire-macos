@@ -18,7 +18,7 @@ enum SaffireEffectsCodec {
         if switching {actions += [.patch(0x70,1,new.dspMode=="VRM" ? 1:0),.notice(0x1c)]}
         if new.dspMode=="VRM" {
             let selectionChanged = old.rate != new.rate || old.vrmRoomUID != new.vrmRoomUID || old.vrmSpeakerUID != new.vrmSpeakerUID || old.vrmPositionUID != new.vrmPositionUID
-            if switching || selectionChanged {
+            func sceneLoad() throws -> [SaffireDSPAction] {
                 guard let library=change.library,let scene=library.scene(new) else {throw SaffireDSPError.invalid("Load the original VRM library and select a valid scene first.")}
                 // Both coefficient-family slots are staged. The active-family
                 // notification comes after its data and identifier block.
@@ -26,14 +26,27 @@ enum SaffireEffectsCodec {
                 let active=try library.coefficients(scene:scene,family44:family44)
                 let alternate=try library.coefficients(scene:scene,family44:!family44)
                 let activeOffset=family44 ? 0x45f0:0x145f0
-                actions += [.write(0x5e0,SaffireWire.bytes(UInt32(active.count/2))),.write(activeOffset,active)]
                 var ids=Data()
                 for value in [scene.roomUID,scene.positionUID,scene.speakerUID,UInt32(new.rate)] {ids.append(SaffireWire.bytes(value))}
-                actions += [.write(0x5d0,ids),.notice(0x1b),.write(family44 ? 0x145f0:0x45f0,alternate)]
                 // STORE_INSITU (0x1e) is issued by the explicit hardware-save
                 // path; a scene audition must not implicitly wear flash.
+                return [.write(0x5e0,SaffireWire.bytes(UInt32(active.count/2))),.write(activeOffset,active),
+                        .write(0x5d0,ids),.notice(0x1b),.write(family44 ? 0x145f0:0x45f0,alternate)]
             }
-            if switching || old.vrmBypass != new.vrmBypass {actions += [.write(0x7c,SaffireWire.bytes(new.vrmBypass ? 0:1)),.notice(5)]}
+            let bypass:[SaffireDSPAction]=[.write(0x7c,SaffireWire.bytes(new.vrmBypass ? 0:1)),.notice(5)]
+            if switching {
+                // MixControl's enableInSitu (0x10003e0cc) stages the scene and
+                // bypass before DSP_REBOOT, so the VRM program boots with a valid
+                // scene. The boot may still restore stored coefficients, so the
+                // same load is activated again once the VRM program reports running.
+                // Without both, VRM could run on no valid scene and produce noise
+                // until the next scene selection.
+                let load=try sceneLoad()
+                actions += load+bypass+[.notice(0x20),.waitRunning("VRM")]+load+bypass
+            } else {
+                if selectionChanged || change.forceVRM {actions += try sceneLoad()}
+                if old.vrmBypass != new.vrmBypass {actions += bypass}
+            }
         } else {
             let force=change.forceFX
             for channel in 0..<2 {
@@ -60,8 +73,29 @@ enum SaffireEffectsCodec {
                     }
                 }
                 if force || a.compressorInput != b.compressorInput || a.makeup != b.makeup || a.threshold != b.threshold || a.ratio != b.ratio || a.attack != b.attack || a.release != b.release {
+                    let active=SaffireDSPMath.rates.firstIndex(of:Float(new.rate))!
+                    func existingPole(_ bank:Int,_ slot:Int)->Float {
+                        Float(bitPattern:hardware.word((0x64+bank*0x44+channel*0x22+slot)*4))
+                    }
+                    func validPole(_ pole:Float,_ attack:Bool)->Bool {
+                        pole.isFinite && (attack ? pole > -1 && pole < 0:pole > 0 && pole < 1)
+                    }
+                    func sameTiming(_ value:Double,_ slot:Int)->Bool {
+                        let pole=existingPole(active,slot),attack=slot==4
+                        guard validPole(pole,attack) else {return false}
+                        let actual = -1000/(Double(new.rate)*log(Double(attack ? -pole:pole)))
+                        return value.isFinite && abs(value-actual)<=max(0.000001,abs(actual)*0.000001)
+                    }
+                    let keepAttack=sameTiming(b.attack,4),keepRelease=sameTiming(b.release,5)
+                    guard force || ((2...100).contains(b.attack) || keepAttack) && ((100...3000).contains(b.release) || keepRelease) else {
+                        throw SaffireDSPError.invalid("Compressor timing is outside the control range. Read the hardware again.")
+                    }
                     for rate in 0..<4 {
-                        let values=try SaffireDSPMath.compressor(input:Float(b.compressorInput ?? 0),output:Float(b.makeup),threshold:Float(b.threshold),ratio:Float(b.ratio),attackMS:Float(b.attack),releaseMS:Float(b.release),rate:SaffireDSPMath.rates[rate])
+                        var values=try SaffireDSPMath.compressor(input:Float(b.compressorInput ?? 0),output:Float(b.makeup),threshold:Float(b.threshold),ratio:Float(b.ratio),attackMS:Float(b.attack),releaseMS:Float(b.release),rate:SaffireDSPMath.rates[rate],hardwareTiming:true)
+                        // A gain/threshold edit must not retune the hardware's
+                        // per-bank timing, including legacy out-of-range poles.
+                        if keepAttack,validPole(existingPole(rate,4),true) {values[4]=existingPole(rate,4)}
+                        if keepRelease,validPole(existingPole(rate,5),false) {values[5]=existingPole(rate,5)}
                         actions.append(.write((0x64+rate*0x44+channel*0x22)*4,try floats(values)))
                     }
                     actions.append(.notice(UInt32(6+channel)))
@@ -87,7 +121,7 @@ enum SaffireEffectsCodec {
                 actions += [0x0b,0x0e,0x11,0x14,0x17,8,0x1a,5].map { .notice(UInt32($0)) }
             }
         }
-        if switching || (change.forceFX && !hardware.running) {
+        if (switching && new.dspMode=="FX") || (change.forceFX && !hardware.running) {
             actions += [.notice(0x20),.waitRunning(new.dspMode)]
             if change.forceFX && !hardware.running { actions += [0x0b,0x0e,0x11,0x14,0x17,8,0x1a,5].map { .notice(UInt32($0)) } }
         }

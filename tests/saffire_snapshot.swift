@@ -35,6 +35,21 @@ import Foundation
             if id==6 {fx=SaffireEffectsSession();fx!.liquid[0].emulation=3;fx!.liquid[1].harmonics=7}
             let data=try SaffireSnapshotFile.encode(state:state,console:console,effects:fx,name:"Test & snapshot")
             let file=try SaffireSnapshotFile(data:data,modelID:id)
+            if id==8 {
+                var padded=state
+                let first=SaffireWire.word(state.routes,4)
+                for word:UInt32 in [0x20f0,0xb0f0,first] {padded.routes.append(SaffireWire.bytes(word))}
+                SaffireWire.replace(&padded.routes,at:0,mask:.max,value:UInt32(state.routeCount+3))
+                let exported=try SaffireSnapshotFile.encode(state:padded,console:console,effects:fx,name:"Padding")
+                let reread=try SaffireSnapshotFile(data:exported,modelID:id)
+                check(reread.routes==file.routes,"Off padding and identical duplicate routes must not break Save As")
+                check(!reread.routes.contains{$0.destination==0xf0},"Off padding is not a physical route")
+                var conflicting=state
+                conflicting.routes.append(SaffireWire.bytes((first & 0xff)|0xb000))
+                SaffireWire.replace(&conflicting.routes,at:0,mask:.max,value:UInt32(state.routeCount+1))
+                rejects {_ = try SaffireSnapshotFile.encode(state:conflicting,console:console,effects:fx,name:"Conflict")}
+            }
+
             check(file.format == (try SaffireSnapshotFormat.model(id)),"Model format")
             check(file.console.layout.channelNames[0]=="Guitar & <amp>","XML name escaping")
             check(file.console.layout.mixNames[0]=="Phones","Mix names")
@@ -53,9 +68,9 @@ import Foundation
         let dspBus=ASFWDriverConnector();dspBus.device.modelId=8
         dspBus.word(dspBus.ext+0x50,0x0a120001)
         let dspState=try dspBus.readSaffireMixer()
-        check(dspState.caps.mixerOutputCount==8,"DSP visible mix count")
+        check(dspState.caps.mixerOutputCount==10,"DSP includes the stereo reverb-send bus")
         let sends=[SaffireGainChange(output:8,input:0,value:8192),SaffireGainChange(output:9,input:1,value:4096)]
-        rejects {_ = try dspBus.changeSaffireMixer(.matrix("sends",sends),guid:dspBus.device.guid,cached:dspState)}
+        _ = try dspBus.changeSaffireMixer(.matrix("sends",sends),guid:dspBus.device.guid,cached:dspState)
         let restored=try dspBus.changeSaffireMixer(.matrix("snapshot",sends),guid:dspBus.device.guid,cached:dspState,restoringSnapshot:true)
         check(restored.gain(output:8,input:0)==8192 && restored.gain(output:9,input:1)==4096,"Snapshot must restore both hidden DSP reverb send buses")
         // All original defaults and Koen's captured file can be checked locally

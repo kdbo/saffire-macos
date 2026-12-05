@@ -124,6 +124,16 @@ targets:
           $SRCROOT/bump.sh
     settings:
       base:
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/ASFWDriver/Audio/Model"
+          - "$(SRCROOT)/ASFWDriver/Audio/Controls"
+        ASFW_AVC_MULTIRATE_VALIDATION: "1"
+        ASFW_DICE_MULTIRATE_VALIDATION: "1"
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - "$(inherited)"
+          - "ASFW_AVC_MULTIRATE_VALIDATION=$(ASFW_AVC_MULTIRATE_VALIDATION)"
+          - "ASFW_DICE_MULTIRATE_VALIDATION=$(ASFW_DICE_MULTIRATE_VALIDATION)"
         SDKROOT: driverkit
         DRIVERKIT_DEPLOYMENT_TARGET: "24.0"
         PRODUCT_NAME: be.kdbo.saffire.driver
@@ -136,6 +146,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: ASFWDriver/Info.plist
         CLANG_CXX_LANGUAGE_STANDARD: gnu++23
+        # Load libc++ placement-new attributes before DriverKit 25.2 forward declarations.
+        OTHER_CPLUSPLUSFLAGS: "$(inherited) -include new"
         CLANG_ENABLE_MODULES: YES
         EXCLUDED_SOURCE_FILE_NAMES: "*.md"
         FRAMEWORK_SEARCH_PATHS:
@@ -223,7 +235,7 @@ targets:
         codeSign: false
     settings:
       base:
-        PRODUCT_NAME: Saffire Driver Installer
+        PRODUCT_NAME: Safwire Driver Installer
         ARCHS: "x86_64 arm64"
         PRODUCT_BUNDLE_IDENTIFIER: be.kdbo.saffire
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -234,7 +246,7 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Saffire Driver Installer
+        INFOPLIST_KEY_CFBundleDisplayName: Safwire Driver Installer
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
         CURRENT_PROJECT_VERSION: 1
         MARKETING_VERSION: "0.3.0"
@@ -255,16 +267,22 @@ targets:
       - path: ASFW/DriverConnectorErrorState.swift
       - path: ASFW/DriverConnectorLogStore.swift
       - path: ASFW/DriverConnectorTransport.swift
+      - path: ASFW/DriverConnectorAsyncMessage.swift
+      - path: ASFW/DriverTransactionCompletions.swift
       - path: ASFW/DriverConnector+Lifecycle.swift
       - path: ASFW/DriverConnector+Discovery.swift
       - path: ASFW/DriverConnector+LegacyIO.swift
       - path: ASFW/DriverConnector+Dice.swift
       - path: ASFW/DriverConnector+Saffire.swift
       - path: ASFW/DriverConnector+SaffireDSP.swift
+      - path: ASFW/DriverConnector+SaffireDcp.swift
+      - path: ASFW/DriverConnector+Dcp.swift
+      - path: ASFW/DriverConnector+SaffireUnitGroup.swift
       - path: ASFW/Models/DriverConnectorModels.swift
       - path: ASFW/Models/BoundedDeque.swift
       - path: ASFW/Models/SaffireMixerModels.swift
       - path: ASFW/Models/SaffireModelCatalog.swift
+      - path: ASFW/Models/SaffireDcp.swift
       - path: ASFW/Models/SaffireDSPMath.swift
       - path: ASFW/Models/SaffireEffectsModels.swift
       - path: ASFW/Models/SaffireEffectsCodec.swift
@@ -280,13 +298,18 @@ targets:
       - path: ASFW/Models/SaffireSnapshotSignals.swift
       - path: ASFW/Views/SaffireSnapshotCommands.swift
       - path: ASFW/Views/SaffireMonitorHelp.swift
+      - path: ASFW/Views/SaffireDriverLogCommands.swift
+      - path: ASFW/DriverConnector+LogRing.swift
+      - path: ASFW/Models/ASFWLogCategoryCatalog.swift
+      - path: ASFW/Models/ASFWLogCategoryDescriptor.swift
+      - path: ASFW/Models/ASFWLogCategoryPreset.swift
       - path: ASFW/ViewModels/DiceRegisterModel.swift
       - path: ASFW/ViewModels/SaffireMixerViewModel.swift
       - path: ASFW/CoreAudio/SaffireSampleRateObserver.swift
       - path: ASFW/Views/SaffireMixerView.swift
     settings:
       base:
-        PRODUCT_NAME: Saffire Control Panel
+        PRODUCT_NAME: Safwire Control Panel
         ARCHS: "x86_64 arm64"
         PRODUCT_BUNDLE_IDENTIFIER: be.kdbo.saffire.controlpanel
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -297,7 +320,7 @@ targets:
         ENABLE_APP_SANDBOX: NO
         ENABLE_HARDENED_RUNTIME: YES
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Saffire Control Panel
+        INFOPLIST_KEY_CFBundleDisplayName: Safwire Control Panel
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.music
         HEADER_SEARCH_PATHS:
           - "$(inherited)"

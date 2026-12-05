@@ -154,6 +154,9 @@ final class SaffireSnapshotFile: @unchecked Sendable {
             }
             let src=try Self.signal(s[0],s[1],model:modelID,bank:bank,source:true)
             let dest=try Self.signal(s[2],s[3],model:modelID,bank:bank,source:false)
+            // Off is padding in fixed-size DICE route tables, not a physical
+            // destination. Multiple padding slots may carry different sources.
+            if dest==0xf0 {continue}
             if let existing=changes.first(where:{$0.destination==dest}) {
                 guard existing.source==src else {throw Self.invalid("Conflicting destination aliases.")}
             } else {changes.append(.init(destination:dest,source:src))}
@@ -285,12 +288,23 @@ extension SaffireSnapshotFile {
         if let old=original?.document.rootElement()?.elements(forName:format.prefix+"Router").first {
             for attr in old.attributes ?? [] where !["version","active"].contains(attr.name ?? "") {router.addAttribute(attr.copy() as! XMLNode)}
         }
-        let xp=element("xpoints",["count":String(state.routeCount)])
+        let xp=element("xpoints",[:])
+        var exported:[UInt8:UInt8]=[:]
+        var exportedCount=0
         for i in 0..<state.routeCount {
             let word=SaffireWire.word(state.routes,4+i*4),dest=UInt8(truncatingIfNeeded:word)
             let src=state.pflOriginalRoutes[dest] ?? UInt8(truncatingIfNeeded:word>>8)
-            xp.addChild(element("xp",["ix":String(i)],try sig(src,source:true)+" "+sig(dest,source:false)))
-        };router.addChild(xp);replace(router)
+            if dest==0xf0 {continue}
+            if let previous=exported[dest] {
+                guard previous==src else {throw invalid("Conflicting live routes for destination 0x\(String(dest,radix:16)).")}
+                continue
+            }
+            exported[dest]=src
+            xp.addChild(element("xp",["ix":String(exportedCount)],try sig(src,source:true)+" "+sig(dest,source:false)))
+            exportedCount += 1
+        }
+        set(xp,"count",String(exportedCount));set(router,"active",String(exportedCount+2))
+        router.addChild(xp);replace(router)
         let mon=element(format.prefix+"Monitor",["version":"3"])
         mon.addChild(element("hwc",[:],state.outputs.hardwareControlled(0) ? "1":"0"))
         let modes=(0..<state.outputs.channelCount).map {i in state.outputs.assigned(i,dim:false) ? 1:(state.outputs.muted(i) ? -1:0)}
@@ -362,7 +376,8 @@ extension SaffireSnapshotFile {
                 if let room=fx.vrmRoomUID,let speaker=fx.vrmSpeakerUID,let position=fx.vrmPositionUID,room != 0,speaker != 0,position != 0 {
                     update(element("InSitu",["vers":"1","room":String(room),"spkr":String(speaker),"list":"2","v1list":String(position),"pass":fx.vrmBypass ? "1":"0"]))
                 }
-                set(router,"InSitu",fx.dspMode=="VRM" ? "1":"0");set(router,"HPLink","0")
+                set(router,"InSitu",fx.dspMode=="VRM" ? "1":"0")
+                set(router,"HPLink",fx.dspMode=="VRM" && SaffireDSPRouting.headphoneLink(state)==true ? "1":"0")
             };replace(custom)
         } else if state.device.modelId==6 {
             guard let fx=effects else {throw invalid("Liquid preamp settings are unavailable.")}
@@ -404,7 +419,13 @@ enum SaffireSnapshotFX {
                 if band==0 || band==3 {values.insert(p.pass[band==0 ? 0:1] ? 1:0,at:0)}
                 node.addChild(e(names[band],[:],try text(values)))
             };eq.addChild(node)
-            comp.addChild(e("c\(i)",["act":p.compressor ? "1":"0"],try text([((p.compressorInput ?? 0)+18)/36,(p.makeup+36)/72,(p.threshold+80)/80,normalized(1-1/p.ratio,0.1,0.99),normalized(p.attack,2,100),normalized(p.release/1000,0.1,3)])))
+            var attributes=["act":p.compressor ? "1":"0"]
+            guard p.attack.isFinite,p.attack>0,p.release.isFinite,p.release>0 else {throw SaffireMixerError.unavailable("Invalid compressor timing.")}
+            // Extra attributes retain timings the legacy normalized fields
+            // cannot represent. Ordinary MixControl-range files stay unchanged.
+            if !(2...100).contains(p.attack) {attributes["saffireAttackMS"]=String(p.attack)}
+            if !(100...3000).contains(p.release) {attributes["saffireReleaseMS"]=String(p.release)}
+            comp.addChild(e("c\(i)",attributes,try text([((p.compressorInput ?? 0)+18)/36,(p.makeup+36)/72,(p.threshold+80)/80,normalized(1-1/p.ratio,0.1,0.99),normalized(min(100,max(2,p.attack)),2,100),normalized(min(3000,max(100,p.release))/1000,0.1,3)])))
         };root.addChild(eq);root.addChild(comp)
         root.addChild(e("RVB",["act":fx.reverb ? "1":"0","mix":"1.000000","size":String(fx.size),"damp":String(fx.air),"tone":String((fx.prefilter+1)/2)],nil));return root
     }

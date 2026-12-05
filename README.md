@@ -1,4 +1,4 @@
-# Saffire macOS
+# Safwire
 
 macOS software for Focusrite Saffire FireWire audio interfaces, built on
 [ASFireWire](https://github.com/mrmidi/ASFireWire).

@@ -46,7 +46,7 @@ import SwiftUI
         let window = NSWindow(contentRect: NSRect(x: -5000, y: -5000, width: width, height: 1030),
                               styleMask: standaloneWindow ? [.titled, .closable, .miniaturizable, .resizable] : [.borderless],
                               backing: .buffered, defer: false)
-        window.title = "Saffire Control Panel"
+        window.title = "Safwire Control Panel"
         window.contentView = host
         window.orderFront(nil)
         let deadline = Date().addingTimeInterval(2)

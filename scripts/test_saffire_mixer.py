@@ -13,21 +13,31 @@ DSP = [APP / 'Models' / (name + '.swift') for name in ['SaffireDSPMath', 'Saffir
 COMMON = [APP / 'ViewModels' / 'DiceRegisterModel.swift', MODEL, CATALOG, *DSP,
           APP / 'Models' / 'SaffireAudioSettingsModels.swift',
           APP / 'Models' / 'SaffireLiveGain.swift', APP/'Models'/'SaffirePFLSession.swift', APP/'Models'/'SaffireSnapshotFile.swift', APP/'Models'/'SaffireSnapshotSignals.swift',
-          APP / 'DriverConnector+Saffire.swift', APP / 'DriverConnector+SaffireDSP.swift', ROOT / 'tests' / 'saffire_mixer_transactions.swift']
+          APP / 'Models' / 'SaffireDcp.swift', APP / 'DriverConnector+SaffireDcp.swift',
+          APP / 'DriverConnector+Saffire.swift', APP / 'DriverConnector+SaffireDSP.swift', APP / 'DriverTransactionCompletions.swift',
+          ROOT / 'tests' / 'saffire_mixer_transactions.swift']
 
 
 def main():
     with tempfile.TemporaryDirectory(prefix='saffire-mixer-tests-') as directory:
         target = Path(directory)
         cases = [
+            ('async-message', [APP/'DriverConnectorAsyncMessage.swift', ROOT/'tests/driver_connector_async_message.swift'], []),
+            ('transaction-completions', [APP/'DriverTransactionCompletions.swift', ROOT/'tests/driver_transaction_completions.swift'], []),
+            ('connector-log', [APP / 'DriverConnectorLogStore.swift', APP / 'Models' / 'BoundedDeque.swift',
+                               ROOT / 'tests' / 'driver_connector_log_forwarding.swift'], []),
             ('connector-errors', [APP / 'DriverConnectorErrorState.swift',
                                   ROOT / 'tests' / 'driver_connector_error_state.swift'], []),
             ('live-io', [APP / 'DriverConnector+LegacyIO.swift',
                          ROOT / 'tests' / 'driver_connector_live_io.swift'], []),
+            ('unit-group', [APP / 'DriverConnector+SaffireUnitGroup.swift',
+                            APP / 'Models' / 'SaffireAudioSettingsModels.swift',
+                            ROOT / 'tests' / 'saffire_unit_group.swift'], []),
             ('discovery-io', [APP / 'Models' / 'DriverConnectorModels.swift',
                               APP / 'DriverConnectorTransport.swift', APP / 'DriverConnector+Discovery.swift',
                               ROOT / 'tests' / 'driver_connector_discovery_io.swift'], []),
             ('wire', [MODEL, APP/'Models/SaffireSnapshotSignals.swift', *DSP, ROOT / 'tests' / 'saffire_mixer_wire.swift'], []),
+            ('dcp', [MODEL, APP/'Models/SaffireSnapshotSignals.swift', *DSP, APP/'Models/SaffireDcp.swift', ROOT/'tests'/'saffire_dcp.swift'], []),
             ('transactions', COMMON, []),
             ('dsp-transactions', COMMON + [ROOT / 'tests' / 'saffire_dsp_transactions.swift'], ['-D', 'MIXER_VIEWMODEL_TEST']),
             ('vrm-transactions', COMMON + [APP/'Models'/'SaffireEffectsStore.swift',ROOT / 'tests' / 'saffire_vrm_transactions.swift'], ['-D', 'MIXER_VIEWMODEL_TEST']),

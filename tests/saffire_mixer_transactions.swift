@@ -14,8 +14,10 @@ struct FWDeviceInfo {
 // Setup/assertions surround the worker's completion handoff; mutable transport
 // state is otherwise confined to the one mixer queue in these fixtures.
 final class ASFWDriverConnector: @unchecked Sendable {
+    let diceNotificationSubject=PassthroughSubject<DiceDeviceNotification,Never>()
     @Published var isConnected = true
     var writeDelay: TimeInterval = 0
+    let transactionCompletions = DriverTransactionCompletions()
     struct Result { var status: UInt32 = 0; var responseCode: UInt8 = 0 }
     var device = FWDeviceInfo()
     var discoveredDevices: [FWDeviceInfo]?
@@ -34,6 +36,78 @@ final class ASFWDriverConnector: @unchecked Sendable {
     var blockWrites = 0
     var onWrite: ((UInt64, Data) -> Void)?
     var onRead: ((UInt64, Int) -> Void)?
+    // DCP device for the Pro 40 TCD3070: (category, command, wire payload) -> reply.
+    var dcp: ((UInt16, UInt16, Data) throws -> Data)?
+    var dcpCommands: [(UInt16, UInt16, Data, Int)] = []
+    var dcpNotices: [UInt32] = []
+    func dcpCommand(_ device: FWDeviceInfo, category: UInt16, command: UInt16,
+                    payload: Data = Data(), length: Int? = nil, timeout: TimeInterval = 4) throws -> Data {
+        dcpCommands.append((category, command, payload, length ?? payload.count))
+        if let dcp { return try dcp(category, command, payload) }
+        return try dcpFromEapMemory(category, command, payload)
+    }
+    // Without an explicit handler, serve TCD3070 DCP commands from the EAP
+    // layout the shared fixtures write (caps 0x4c, mixer 0x64, current_config
+    // 0xd24, application 0x6d64), so they exercise the DCP read path too.
+    func dcpFromEapMemory(_ category: UInt16, _ command: UInt16, _ payload: Data) throws -> Data {
+        func bytes(_ address: UInt64, _ count: Int) -> Data { Data((0..<count).map { memory[address + UInt64($0)] ?? 0 }) }
+        func value(_ address: UInt64) -> UInt32 { SaffireWire.word(bytes(address, 4), 0) }
+        let fields = SaffireDcp.native(payload)
+        let bank = SaffireRateBank(rateIndex: (value(DiceWire.generalBase + 40 + 0x54) >> 8) & 0xf) ?? .low
+        let routes = ext + 0xd24 + UInt64(bank.currentConfigOffset)
+        let routeCount = Int(value(routes))
+        switch (category, command) {
+        case (2, 0):
+            let caps = value(ext + 0x50)
+            return SaffireDcp.wire([UInt8(caps >> 24), UInt8((caps >> 16) & 0xff), 16, 13, 7, 0, 0, 0])
+        case (3, 0):
+            return SaffireDcp.wire(SaffireDcp.le16(UInt16(routeCount)) + SaffireDcp.le16(UInt16(routeCount)) +
+                                   SaffireDcp.le32(0) + SaffireDcp.le32(3))
+        case (3, 1):
+            let start = Int(fields[0]) | Int(fields[1]) << 8
+            return try (start..<start + Int(fields[2])).reduce(into: Data()) { reply, index in
+                guard index < routeCount else { reply += SaffireWire.bytes(0); return }
+                guard let entry = SaffireDcp.dcpEntry(value(routes + 4 + UInt64(index * 4))) else {
+                    throw SaffireMixerError.unavailable("Route has no TCD3070 encoding.")
+                }
+                reply += SaffireWire.bytes(entry)
+            }
+        case (2, 1):
+            let output = Int(fields[0]), first = Int(fields[1]), count = Int(fields[2]) | Int(fields[3]) << 8
+            let gains = (first..<first + count).map { UInt16(value(ext + 0x64 + 4 + UInt64((output * 18 + $0) * 4)) & 0xffff) >> 1 }
+            return SaffireDcp.wire(gains.flatMap { SaffireDcp.le16($0) })
+        case (0x800, 0):
+            return bytes(ext + 0x6d64 + UInt64(SaffireWire.word(payload, 0)), Int(SaffireWire.word(payload, 4)))
+        case (2, 2):
+            let output = Int(fields[0]), first = Int(fields[1])
+            let count = (dcpCommands.last!.3 - 2) / 2
+            for index in 0..<count {
+                let device = Int16(bitPattern: UInt16(fields[2 + index * 2]) | UInt16(fields[3 + index * 2]) << 8)
+                let address = ext + 0x64 + 4 + UInt64((output * 18 + first + index) * 4)
+                word(address, value(address) & 0xffff_0000 | UInt32(UInt16(max(0, Int(device)) << 1)))
+            }
+            return Data()
+        case (3, 2):
+            let buffer = fields[2]
+            let entries = stride(from: 4, to: payload.count, by: 4).map { SaffireWire.word(payload, $0) }.filter { $0 != 0 }
+            let base = ext + 0xd24 + UInt64((buffer == 0 ? SaffireRateBank.low : .mid).currentConfigOffset)
+            word(base, UInt32(entries.count))
+            for (index, entry) in entries.enumerated() {
+                guard let jr = SaffireDcp.jrEntry(entry) else { throw SaffireMixerError.unavailable("Bad router entry.") }
+                word(base + 4 + UInt64(index * 4), jr)
+            }
+            return Data()
+        case (0x800, 1):
+            guard SaffireWire.word(payload, 4) == 4 else { throw SaffireMixerError.unavailable("Bad application write.") }
+            word(ext + 0x6d64 + UInt64(SaffireWire.word(payload, 0)), SaffireWire.word(payload, 8))
+            return Data()
+        case (0x800, 2):
+            dcpNotices.append(SaffireWire.word(payload, 0))
+            return Data()
+        default:
+            throw SaffireMixerError.unavailable("Unexpected DCP command \(category)/\(command).")
+        }
+    }
     let ext = DiceWire.extensionBase
     func getDiscoveredDevices(reportActivity: Bool = true) -> [FWDeviceInfo]? { discoveredDevices ?? [device] }
     func put(_ address: UInt64, _ bytes: Data) {
@@ -136,8 +210,7 @@ final class ASFWDriverConnector: @unchecked Sendable {
         let fixtures: [(UInt32,Int,Int,Int,Int?,Int)] = [
             (7,6,8,0x0c,0x58,0x68), (8,6,10,0x0c,0x58,0x5ec),
             (9,4,6,0x10,0x5c,0x0c), (18,6,8,0x10,nil,0x0c),
-            (5,10,16,0x0c,nil,0x68), (222,10,16,0x0c,nil,0x68),
-            (6,10,16,0x0c,nil,0x2c8)]
+            (5,10,16,0x0c,nil,0x68), (6,10,16,0x0c,nil,0x2c8)]
         for (id,outputs,advertised,outputBase,inputBase,notice) in fixtures {
             for rate: UInt32 in (id==6 ? [2,4,6] : [2,4]) {
                 let io=ASFWDriverConnector()
@@ -154,7 +227,7 @@ final class ASFWDriverConnector: @unchecked Sendable {
                 }
                 let state=try io.readSaffireMixer()
                 assert(state.outputs.channelCount==outputs)
-                assert(state.caps.mixerOutputCount==UInt8(id==8 ? 8 : (id==6 && rate==6 ? 4 : advertised)))
+                assert(state.caps.mixerOutputCount==UInt8(id==6 && rate==6 ? 4 : advertised))
                 let channel=outputs-1
                 let address=io.ext+0x6d64+UInt64(outputBase+8+channel/2*4)
                 io.word(address,0xabcd2020)
@@ -192,7 +265,7 @@ final class ASFWDriverConnector: @unchecked Sendable {
                     assert(io.writes.count==inputWriteCount)
                 }
                 let bus=Int(state.caps.mixerOutputCount)
-                _=try io.changeSaffireMixer(.gain(bus-1,17,1234),guid:io.device.guid)
+                _=try io.changeSaffireMixer(.gain(bus-1,id==8 ? 15:17,1234),guid:io.device.guid)
                 let count=io.writes.count
                 expectFailure { _=try io.changeSaffireMixer(.gain(bus,0,1),guid:io.device.guid) }
                 expectFailure { _=try io.changeSaffireMixer(.matrix("invalid",[.init(output:bus,input:0,value:1)]),guid:io.device.guid) }
@@ -208,10 +281,129 @@ final class ASFWDriverConnector: @unchecked Sendable {
                 assert(io.writes.last!.1==SaffireWire.bytes(0x80000005))
             }
         }
-        print("Live model transactions passed: 7 models, 15 rate banks, physical addresses, notices, preamp gates, mix bounds, routing and flash.")
+        print("Live model transactions passed: 6 EAP models, 13 rate banks, physical addresses, notices, preamp gates, mix bounds, routing and flash.")
+    }
+    // Pro 40 TCD3070: no EAP space; the snapshot comes from DCP and is read-only.
+    static func dcpModelTransactions() throws {
+        let io=ASFWDriverConnector()
+        io.device.modelId=222
+        io.word(DiceWire.generalBase+40+0x54,2<<8|1)
+        func quadlets(_ values: [UInt32]) -> Data { values.reduce(into: Data()) { $0 += SaffireWire.bytes($1) } }
+        // Router table read from a TCD3070 (2026-11-10): 60 entries, capacity 74.
+        let table: [UInt32] = [
+            0x00080400, 0x00081401, 0x00082402, 0x00083403, 0x00084404, 0x00085405, 0x00086406, 0x00087407,
+            0x00180408, 0x00181409, 0x0020040a, 0x0020140b, 0x0020240c, 0x0020340d, 0x0020440e, 0x0020540f,
+            0x00206410, 0x00207411, 0x00200088, 0x00201089, 0x00202086, 0x00203087, 0x00204084, 0x00205085,
+            0x00206082, 0x00207083, 0x00000080, 0x00000081, 0x00000180, 0x00000181, 0x00000200, 0x00000201,
+            0x00000202, 0x00000203, 0x00000204, 0x00000205, 0x00000206, 0x00000207, 0x00000412, 0x00000413,
+            0x00080300, 0x00081301, 0x00082302, 0x00083303, 0x00084304, 0x00085305, 0x00086306, 0x00087307,
+            0x00000308, 0x00000309, 0x0000030a, 0x0000030b, 0x0000030c, 0x0000030d, 0x0000030e, 0x0000030f,
+            0x00400310, 0x00401311, 0x00300000, 0x00301000] + Array(repeating: 0, count: 14)
+        var application = Data(count: 0x206c)
+        application.replaceSubrange(0x14..<0x18, with: SaffireWire.bytes(0x1a1a_2020))
+        io.dcp = { category, command, payload in
+            let fields = SaffireDcp.native(payload)
+            switch (category, command) {
+            case (2, 0): return quadlets([0x0d10_1210, 7])
+            case (3, 0): return quadlets([0x0042_004a, 0, 3])
+            case (3, 1):
+                let start = Int(fields[0]) | Int(fields[1]) << 8, count = Int(fields[2])
+                return quadlets(Array(table[start..<start + count]))
+            case (2, 1):
+                // Unity from input `output` to mix `output`, otherwise silent.
+                let output = Int(fields[0]), count = Int(fields[2])
+                let gains = (0..<count).map { $0 == output ? UInt16(8192) : 0 }
+                return SaffireDcp.wire(gains.flatMap { SaffireDcp.le16($0) })
+            case (0x800, 0):
+                let offset = Int(SaffireWire.word(payload, 0)), length = Int(SaffireWire.word(payload, 4))
+                return application.subdata(in: offset..<offset + length)
+            case (1, 1):
+                // Analog 1 -> Mix input 1 (slot 40) at 1024, Mix 1 -> mute (slot 58) above full scale.
+                let start = Int(fields[0]) | Int(fields[1]) << 8, count = Int(fields[2]) | Int(fields[3]) << 8
+                assert(SaffireWire.word(payload, 4) == 0, "Peak flag 0, as MixControl's DICE III getPeak")
+                return quadlets((start..<start + count).map { [40: 0x400, 58: 0x1_0000][$0] ?? 0 })
+            default: throw SaffireMixerError.unavailable("Unexpected DCP command \(category)/\(command).")
+            }
+        }
+        let state=try io.readSaffireMixer()
+        assert(io.bytesRead==0x28+0x60, "Only the DICE general and global registers are read directly")
+        assert(!state.caps.mixerReadOnly && !state.caps.routerReadOnly && state.caps.storageAvailable && state.caps.peakAvailable)
+        assert(state.caps.mixerInputCount==18 && state.caps.mixerOutputCount==16)
+        assert(state.routeCount==60 && state.source(destination:0x30)==0xb0 && state.source(destination:0xb0)==0x50)
+        assert(state.source(destination:0x40)==0x10 && state.source(destination:0x56)==0xf0, "Monitor 1 and Line 9 follow the write mapping")
+        assert(state.panelConfiguration != nil && state.canRoute)
+        assert(state.gain(output:0,input:0)==16384 && state.gain(output:0,input:1)==0 && state.gain(output:15,input:15)==16384)
+        assert(state.outputs.channelCount==10 && SaffireWire.word(state.outputs.raw,0x08)==0x1a1a_2020)
+        assert(io.dcpCommands.filter { $0.0==2 && $0.1==1 }.count==16, "One mixer read per mix output")
+        let outputs=try io.readSaffireOutputs(state)
+        assert(outputs.raw==state.outputs.raw)
+        let peakReads=io.dcpCommands.count
+        let meters=try io.readSaffireMeters(state)
+        assert(io.dcpCommands[peakReads...].map { [$0.0,$0.1] }==[[1,1]], "One peak read covers the 60 route slots")
+        assert(SaffireDcp.native(io.dcpCommands.last!.2).prefix(4)==[0,0,60,0])
+        assert(abs(meters.inputs[0]!-1024.0/4095)<1e-9 && meters.inputs[1]==0 && meters.mixes[0]==1, "Per-slot peaks, clamped to 12 bits")
+        print("TCD3070 DCP snapshot passed: router translation, mixer rows, application space, meters.")
+    }
+    // TCD3070 writes, against the DCP emulation of the shared EAP memory.
+    static func dcpModelWrites() throws {
+        let io=ASFWDriverConnector()
+        io.device.modelId=222
+        io.word(DiceWire.generalBase+40+0x54,2<<8|1)
+        // Analog 1 -> Mix 1, DAW 1/2 -> Mix 17/18, Mix 1/2 -> Monitor 1/2, Line 9 off.
+        let table: [UInt32]=[0x5020,0xb030,0xb131,0x2040,0x2141,0xf056]
+        io.word(io.ext+0xd24,UInt32(table.count))
+        for (index,entry) in table.enumerated() { io.word(io.ext+0xd28+UInt64(index*4),entry) }
+        let state=try io.readSaffireMixer()
+        assert(!state.caps.mixerReadOnly && state.canRoute && state.caps.storageAvailable)
+        let writes=io.writes.count
+
+        // Output level: application SET, then the notice as NOTIFY, then readback.
+        let level=try io.changeSaffireMixer(.level(0,70),guid:io.device.guid,cached:state)
+        assert(level.outputs.level(0)==70)
+        let tail=io.dcpCommands.suffix(3).map { [$0.0,$0.1] }
+        assert(tail==[[0x800,1],[0x800,2],[0x800,0]], "Write, notify, read back")
+        assert(SaffireWire.word(io.dcpCommands.suffix(3).first!.2,0)==0x14 && io.dcpNotices.last==1)
+
+        // Gains are written at the device's 13-bit scale and read back.
+        let gained=try io.changeSaffireMixer(.gain(0,0,101),guid:io.device.guid,cached:level)
+        assert(gained.gain(output:0,input:0)==100, "Odd UI values quantize to the device scale")
+        let set=io.dcpCommands.last { $0.0==2 && $0.1==2 }!
+        assert(Array(SaffireDcp.native(set.2).prefix(4))==[0,0,50,0] && set.3==4)
+        let cells: [SaffireGainChange]=[.init(output:0,input:2,value:16384),.init(output:0,input:3,value:8192),
+                                         .init(output:1,input:2,value:0)]
+        let before=io.dcpCommands.count
+        let matrix=try io.changeSaffireMixer(.matrix("test",cells),guid:io.device.guid,cached:gained)
+        assert(matrix.gain(output:0,input:2)==16384 && matrix.gain(output:0,input:3)==8192 && matrix.gain(output:1,input:2)==0)
+        let sets=io.dcpCommands[before...].filter { $0.0==2 && $0.1==2 }
+        assert(sets.map { $0.3 }==[6,4], "Adjacent inputs share one 2 + 2n byte command")
+
+        // Live faders: an odd value reads back as written; any other device value does not.
+        let live=io.saffireDcpLiveGainIO(io.device)
+        let offset=4+(2*18+5)*4
+        try live.write(offset..<offset+4,SaffireWire.bytes(1001))
+        let echoed=try live.read(offset..<offset+4)
+        assert(SaffireWire.word(echoed,0)==1001)
+        io.word(io.ext+0x64+UInt64(offset),400)
+        let changed=try live.read(offset..<offset+4)
+        assert(SaffireWire.word(changed,0)==400)
+
+        // Routing: one destination in the device buffer, whole buffer written and read back.
+        let routed=try io.changeSaffireMixer(.routes([.init(destination:0x30,source:0x50)]),guid:io.device.guid,cached:matrix)
+        assert(routed.source(destination:0x30)==0x50 && routed.source(destination:0x31)==0xb1)
+        let routerSet=io.dcpCommands.last { $0.0==3 && $0.1==2 }!
+        assert(SaffireDcp.native(routerSet.2)[2]==0 && routerSet.2.count==4+table.count*4, "Buffer 0, every slot")
+        expectFailure { _=try io.changeSaffireMixer(.routes([.init(destination:0x31,source:0x20)]),guid:io.device.guid,cached:routed) }
+
+        // Save: notice 5.
+        try io.saveSaffireToDevice(guid:io.device.guid)
+        assert(io.dcpNotices.last==5)
+        assert(io.writes.count==writes, "The TCD3070 is never written through EAP addresses")
+        print("TCD3070 DCP writes passed: application write and notice, 13-bit gains, coefficient runs, live faders, router buffer, save.")
     }
     static func main() throws {
         try allModelTransactions()
+        try dcpModelTransactions()
+        try dcpModelWrites()
         let unlocked = ASFWDriverConnector()
         unlocked.word(DiceWire.generalBase + 40 + 0x4c, 0x205) // 48 kHz requested, ADAT source
         unlocked.word(DiceWire.generalBase + 40 + 0x54, 0) // no lock or measured nominal rate

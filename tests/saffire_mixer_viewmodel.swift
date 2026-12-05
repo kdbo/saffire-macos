@@ -20,6 +20,50 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         assert(predicate(), "View model did not complete within the test deadline")
     }
     static func main() {
+        // Exercise the real write path for both reverb-send channels.
+        let reverbBus=ASFWDriverConnector()
+        reverbBus.device.modelId=8
+        reverbBus.word(reverbBus.ext+0x50,0x0a120001)
+        let reverb=SaffireMixerViewModel(connector:reverbBus,sampleRateObserver:TestSampleRateObserver())
+        reverb.startAutoRefresh()
+        waitFor {reverb.snapshot != nil && !reverb.isLoading}
+        assert(reverb.layout.mix(8)==[8,9])
+        for input in [0,1] {
+            for pan:Double in [0,-1,1] {
+                reverb.setStrip(mix:8,inputs:[input],db:0,pan:pan)
+                waitFor {reverb.pendingCount==0 && !reverb.isLoading}
+                assert(reverb.errorMessage==nil)
+                let actual=try! reverbBus.readSaffireMixer(guid:reverbBus.device.guid)
+                assert(actual.gain(output:8,input:input)==(pan==1 ? 0:16384))
+                assert(actual.gain(output:9,input:input)==(pan == -1 ? 0:16384))
+            }
+        }
+        let fxRetryWrites=reverbBus.writes.count,fxRetryReads=reverbBus.bytesRead
+        let mixerBeforeRetry=reverb.snapshot!.mixer,routesBeforeRetry=reverb.snapshot!.routes
+        reverb.effects.readFromHardware()
+        waitFor {!reverb.isLoading}
+        assert(reverbBus.bytesRead>fxRetryReads && reverbBus.writes.count==fxRetryWrites,"FX retry must read hardware without writes")
+        assert(reverb.snapshot!.mixer==mixerBeforeRetry && reverb.snapshot!.routes==routesBeforeRetry,"FX retry must preserve the mixer and routing")
+        reverb.stopAutoRefresh()
+        print("Reverb sends passed: Analog 1/2 write both channels at centre and follow left/right balance.")
+
+        // A mode change hides every held indication immediately. Even a
+        // rejected transaction must release the progress window.
+        let modeBus=ASFWDriverConnector();modeBus.device.modelId=8
+        let modeModel=SaffireMixerViewModel(connector:modeBus,sampleRateObserver:TestSampleRateObserver())
+        modeModel.refresh()
+        waitFor {modeModel.snapshot != nil && !modeModel.isLoading}
+        modeModel.meterState.update(SaffireMeterLevels(inputs:[0:1],mixes:[0:1]))
+        modeModel.effects.setGainReduction([12,8])
+        var vrm=modeModel.effects.session;vrm.dspMode="VRM"
+        modeModel.change(.effects(.init(previous:modeModel.effects.session,current:vrm)))
+        assert(modeModel.effects.switchingMode=="VRM")
+        assert(!modeModel.metersAvailable && modeModel.meters.inputs.isEmpty && modeModel.meters.mixes.isEmpty)
+        assert(modeModel.effects.gainReduction==[0,0])
+        waitFor {!modeModel.isLoading}
+        assert(modeModel.errorMessage != nil,"This fixture has no VRM library and must reject the switch")
+        assert(modeModel.effects.switchingMode==nil,"Failed mode changes must close the progress window")
+
         // Select the second of two real-connector discovery fixtures before
         // the first snapshot. A retry after invalidation must keep that GUID.
         let multi = ASFWDriverConnector()
@@ -44,6 +88,59 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         assert(selected.snapshot?.device.guid == multi.device.guid && observer.guid == multi.device.guid)
         selected.stopAutoRefresh()
         print("Live GUID selection passed: second device, CoreAudio binding, writes and retry after invalidation.")
+
+        // Front-panel changes must reach the UI without a full refresh or a
+        // software write, in both directions and for the DSP model as well.
+        for id:UInt32 in [7,8] {
+            let hardware=ASFWDriverConnector();hardware.device.modelId=id
+            let monitor=SaffireMixerViewModel(connector:hardware,sampleRateObserver:TestSampleRateObserver())
+            monitor.startAutoRefresh()
+            waitFor {monitor.snapshot != nil && !monitor.isLoading}
+            let presentation=SaffireMixerPresentation(monitor)
+            var consoleUpdates=0
+            let consoleSubscription=presentation.objectWillChange.sink {consoleUpdates += 1}
+            let state=monitor.snapshot!,base=hardware.ext+UInt64(state.sections["application"]!.byteOffset+SaffireHardwareModel.find(id)!.outputBase)
+            let writeCount=hardware.writes.count
+            hardware.word(base,1);hardware.word(base+4,1)
+            // Neither an event for another device nor one from an old bus
+            // generation may update this panel. Idle clock polling must not
+            // read output status as a fallback.
+            hardware.diceNotificationSubject.send(.init(sequence:1,guid:state.device.guid+1,generation:state.device.generation,bits:1<<21))
+            hardware.diceNotificationSubject.send(.init(sequence:2,guid:state.device.guid,generation:state.device.generation-1,bits:1<<21))
+            RunLoop.main.run(until:Date().addingTimeInterval(0.65))
+            assert(monitor.snapshot?.outputs.mute==false && monitor.snapshot?.outputs.dim==false)
+            hardware.diceNotificationSubject.send(.init(sequence:3,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+            waitFor {monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true}
+            hardware.word(base,0);hardware.word(base+4,0)
+            hardware.diceNotificationSubject.send(.init(sequence:3,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+            RunLoop.main.run(until:Date().addingTimeInterval(0.65))
+            assert(monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true,"Duplicate events must be ignored")
+            hardware.diceNotificationSubject.send(.init(sequence:4,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+            waitFor {monitor.snapshot?.outputs.mute==false && monitor.snapshot?.outputs.dim==false}
+            assert(hardware.writes.count==writeCount,"Hardware mute/dim notifications must remain read-only")
+            assert(consoleUpdates==0,"Hardware monitor changes must update the monitor panel without rebuilding source menus")
+            hardware.writeDelay=0.02
+            monitor.change(.level(0,33))
+            hardware.word(base,1);hardware.word(base+4,1)
+            for sequence:UInt64 in 5...8 {
+                hardware.diceNotificationSubject.send(.init(sequence:sequence,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+            }
+            waitFor {monitor.pendingCount==0 && monitor.snapshot?.outputs.level(0)==33 && monitor.snapshot?.outputs.mute==true && monitor.snapshot?.outputs.dim==true}
+            assert(hardware.writes.dropFirst(writeCount).allSatisfy{$0.0 != base && $0.0 != base+4},"A notification during an edit must not write mute/dim")
+            var publications=0
+            let subscription=monitor.$snapshot.dropFirst().sink {_ in publications += 1}
+            // A burst of real notifications can contain changing reserved
+            // words without any change to mute, dim or other visible controls.
+            for sequence:UInt64 in 9...13 {
+                hardware.word(base+0x38,UInt32(sequence))
+                hardware.diceNotificationSubject.send(.init(sequence:sequence,guid:state.device.guid,generation:state.device.generation,bits:1<<21))
+                RunLoop.main.run(until:Date().addingTimeInterval(0.1))
+            }
+            assert(publications==0,"Unchanged monitor controls must not republish the mixer or interrupt source menus")
+            subscription.cancel()
+            consoleSubscription.cancel()
+            monitor.stopAutoRefresh()
+        }
 
         let transport = ASFWDriverConnector()
         transport.writeDelay = 0.02
@@ -198,6 +295,55 @@ final class TestSampleRateObserver: SaffireSampleRateObserving {
         waitFor { !meterModel.isLoading && meterModel.pendingCount == 0 }
         meterModel.stopAutoRefresh()
         assert(!meterModel.metersAvailable, "Stopping the visible mixer clears the meter presentation")
+        // A dragged fader updates the running gain stream without republishing
+        // the console (a full redraw per pointer move stalled hardware drags),
+        // and dragging back to the starting value still ends there.
+        let dragBus = ASFWDriverConnector()
+        let drag = SaffireMixerViewModel(connector: dragBus, sampleRateObserver: TestSampleRateObserver())
+        drag.refresh()
+        waitFor { drag.snapshot != nil && !drag.isLoading }
+        let start = drag.strip(mix: 0, inputs: [0])
+        let startGain = drag.snapshot!.gain(output: 0, input: 0)
+        var redraws = 0
+        let redrawCount = drag.objectWillChange.sink { redraws += 1 }
+        drag.setStrip(mix: 0, inputs: [0], db: -20, pan: start.pan, editing: true)
+        let afterStart = redraws
+        for step in 1...20 {
+            drag.setStrip(mix: 0, inputs: [0], db: -20 + Double(step) * 0.6, pan: start.pan, editing: true)
+            RunLoop.main.run(until: Date().addingTimeInterval(0.004))
+        }
+        assert(redraws == afterStart, "Pointer moves while dragging must not republish the console")
+        assert(dragBus.writes.count > 1, "A drag writes while the pointer moves")
+        drag.setStrip(mix: 0, inputs: [0], db: start.db, pan: start.pan)
+        assert(redraws > afterStart, "Releasing the fader republishes once")
+        waitFor { !drag.isLoading && drag.pendingCount == 0 }
+        precondition(drag.errorMessage == nil, drag.errorMessage ?? "")
+        assert(drag.snapshot!.gain(output: 0, input: 0) == startGain, "Dragging back to the start ends at the starting gain")
+        // A hand pauses mid-drag for longer than the stream's 50 ms idle close.
+        // Reopening the stream after every pause republished the console each
+        // time, which froze meters and audible gain until release. The stream
+        // is held open instead, also when the balance knob takes over.
+        redraws = 0
+        let writesBefore = dragBus.writes.count
+        for step in 0...12 {
+            drag.setStrip(mix: 0, inputs: [0], db: -24 + Double(step), pan: start.pan, editing: true)
+            RunLoop.main.run(until: Date().addingTimeInterval(step % 4 == 3 ? 0.12 : 0.004))
+        }
+        assert(drag.isLoading, "The dragged fader's stream stays open across pauses")
+        for step in 1...5 {
+            drag.setStrip(mix: 0, inputs: [0], db: -12, pan: Double(step) * 0.1, editing: true)
+            RunLoop.main.run(until: Date().addingTimeInterval(step == 3 ? 0.12 : 0.004))
+        }
+        assert(redraws == 0, "A paused fader or balance drag must not republish the console, got \(redraws)")
+        assert(dragBus.writes.count > writesBefore + 1, "The paused drag keeps writing while the pointer moves")
+        drag.setStrip(mix: 0, inputs: [0], db: -12, pan: 0.5)
+        waitFor { !drag.isLoading && drag.pendingCount == 0 }
+        precondition(drag.errorMessage == nil, drag.errorMessage ?? "")
+        for cell in SaffireConsole.cells(outputs: drag.layout.mix(0), inputs: [0], level: -12, pan: 0.5) {
+            assert(drag.snapshot!.gain(output: cell.output, input: cell.input) == cell.value,
+                   "The released balance drag ends at the requested pan and level")
+        }
+        redrawCount.cancel()
         print("Mixer UI queue tests passed: immediate preview, coalescing, failure cancellation and event-driven sample rate without register polling.")
     }
 }

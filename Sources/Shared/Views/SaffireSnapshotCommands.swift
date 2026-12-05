@@ -41,7 +41,10 @@ import Combine
         editor = next
         // Forward object changes, including initial read completion and busy
         // flags, rather than observing only changes of the editor reference.
-        editorObserver = next?.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
+        editorObserver = next?.objectWillChange.sink { [weak self,weak next] _ in
+            guard next?.publishingMonitorOnly==false else {return}
+            self?.objectWillChange.send()
+        }
     }
 }
 private struct SaffireSnapshotCommandContextKey: EnvironmentKey {

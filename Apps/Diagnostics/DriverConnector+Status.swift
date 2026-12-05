@@ -167,7 +167,9 @@ extension ASFWDriverConnector {
                 log("⚠️  getTopologySnapshot: topology not valid yet", level: .warning)
                 return nil
             }
-            log("✅ getTopologySnapshot: gen=\(result.generation) nodes=\(result.nodes.count)", level: .success)
+            if shouldLogTopology(generation: result.generation) {
+                log("✅ getTopologySnapshot: gen=\(result.generation) nodes=\(result.nodes.count)", level: .success)
+            }
             return result
         } catch {
             log("❌ getTopologySnapshot: \(error.localizedDescription)", level: .error)

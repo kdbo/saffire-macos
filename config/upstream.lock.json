@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
   "repository": "https://github.com/kdbo/saffire-asfw.git",
-  "commit": "314a7738280bfd3a678ff3c67e3a050ee0500696",
+  "commit": "27bf78f9168474b4e20e2ae0b0a114ba2b438a75",
   "upstream_repository": "https://github.com/mrmidi/ASFireWire.git",
-  "upstream_base": "ac8a124a683d2f8201cd14ee0d2de8265e4834f0",
-  "source_product_commit": "39546b491ceb647cc3582e7ad36ac3c95ff5760e",
-  "source_driver_tree": "26883b167bc7a1b33a8ca32d1aac9695228978bd",
-  "stage": "beta21-parity-composition",
-  "upstream_upgrade": false
+  "upstream_base": "95413cf551893d04cc68d3c44628cbb8a0674af7",
+  "source_product_commit": "7a9aab1a6d47341996fb1524bc30fd3cfd0df06a",
+  "source_driver_tree": "f4f7c21fd614ae28d5aa1b516fc8a32fb46eeada",
+  "stage": "asfw-0.6-integration",
+  "upstream_upgrade": true
 }

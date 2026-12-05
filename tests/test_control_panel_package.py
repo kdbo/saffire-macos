@@ -18,7 +18,7 @@ class ControlPanelPackageTests(unittest.TestCase):
         self.temp=tempfile.TemporaryDirectory();self.addCleanup(self.temp.cleanup)
         self.app=Path(self.temp.name)/package.APP_NAME
         (self.app/'Contents').mkdir(parents=True)
-        self.info=dict(CFBundleIdentifier=package.BUNDLE_ID,CFBundleVersion='1',CFBundleExecutable='Saffire Control Panel')
+        self.info=dict(CFBundleIdentifier=package.BUNDLE_ID,CFBundleVersion='1',CFBundleExecutable='Safwire Control Panel')
         self.write_info()
 
     def write_info(self):
