@@ -22,9 +22,7 @@
 
 ## Control Panel
 
-- [ ] Keep the mixer summary line ("N mixer slots · Analogue: X · ADAT: X · S/PDIF: X · DAW: X")
-  above the channel strips: on some screens it is drawn over the strips. Possibly resolution or
-  window-height related; the strip row has a fixed height of 390 (SaffireMixerView.swift, ~line 642).
+- [x] Keep the mixer summary in the mix toolbar, above the channel strips.
 - [ ] End an inline edit (level readout, unit or channel name) when the user clicks anywhere outside
   the field, not only on Return, Escape or another edit field. Clicking a non-focusable area does
   not take focus away, so the field stays open (SaffireLevelField, SaffireNameField and

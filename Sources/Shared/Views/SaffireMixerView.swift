@@ -629,18 +629,26 @@ struct SaffireMixerView: View {
                 .disabled(state.device.modelId==8 && selectedMix>=8)
                 Text(viewModel.layout.mix(selectedMix).count == 2 ? "STEREO" : "MONO")
                     .font(.system(size: 9, weight: .bold)).tracking(1.4).foregroundStyle(SaffireTheme.secondary)
-                Spacer()
+                    .fixedSize()
+                if let configuration = state.panelConfiguration {
+                    Text("\(state.caps.mixerInputCount) mixer slots · " + configuration.inputSourceSummary)
+                        .font(.system(size: 10))
+                        .foregroundStyle(SaffireTheme.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity)
+                } else {
+                    Spacer()
+                }
                 Menu {
                     ForEach(viewModel.layout.mixes.filter { !$0.contains(selectedMix) && !(state.device.modelId==8 && ($0.contains(8) || selectedMix>=8)) }, id: \.first) { outputs in
                         Button(viewModel.layout.mixName(outputs[0])) { viewModel.copyMix(selectedMix, to: outputs[0]) }
                     }
                 } label: { Label("Copy mix", systemImage: "doc.on.doc") }
                     .fixedSize().menuStyle(.borderlessButton)
-                Button("Clear mix") { viewModel.clearMix(selectedMix) }.foregroundStyle(SaffireTheme.secondary)
-            }
-            if let configuration = state.panelConfiguration {
-                Text("\(state.caps.mixerInputCount) mixer slots · " + configuration.inputSourceSummary)
-                    .font(.system(size: 10)).foregroundStyle(SaffireTheme.secondary)
+                Button("Clear mix") { viewModel.clearMix(selectedMix) }
+                    .foregroundStyle(SaffireTheme.secondary)
+                    .fixedSize()
             }
             HStack(alignment: .top, spacing: 12) {
                 ScrollView(.horizontal,showsIndicators:true) {
@@ -653,9 +661,10 @@ struct SaffireMixerView: View {
                 if let accessory=mixerAccessory,(hasReverbSend && selectedMix==8) || showMixerAccessory {
                     accessory.content.frame(width:accessory.width,height:378)
                 }
-                Rectangle().fill(SaffireTheme.border).frame(width: 1)
+                Rectangle().fill(SaffireTheme.border).frame(width: 1, height: 390)
                 masterStrip
-            }.frame(height: 390)
+            }
+            .fixedSize(horizontal: false, vertical: true)
         }.saffirePanel()
             .disabled(viewModel.isSaving || state.caps.mixerReadOnly || (state.device.modelId==8 && selectedMix>=8 && state.effectsHardware?.mode != "FX"))
     }
